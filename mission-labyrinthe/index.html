@@ -20,7 +20,20 @@ body{background:#fff!important;color:#111!important;font:9pt/1.2 Arial,sans-seri
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">🕹️</div><div><h1>MISSION LABYRINTHE <span style="color:#ffbd37">2D</span></h1><p>ESPACE DE CONCEPTION · PLANIFICATION · SUIVI</p></div></div><div class="row"><span class="pill">TECHNOLOGIE · 4e</span><button class="btn small" id="switch">Changer d'équipe</button></div></header>
 <section class="hero"><h2>Construis ton projet, étape après étape !</h2><p>Prévois les tâches, organise-les dans les séances et fais vivre ton planning pendant le projet.</p></section>
-<div id="login" class="card" style="max-width:560px;margin:35px auto"><h2>🚀 Rejoindre son équipe</h2><p class="muted">Saisis le code commun donné par ton professeur. Les deux membres du binôme utilisent le même code.</p><div class="field"><label>Code du binôme</label><input id="teamCode" placeholder="Ex. LAB-4E-01" maxlength="24"></div><div class="field"><label>Nom du premier élève</label><input id="studentA" placeholder="Prénom et nom"></div><div class="field"><label>Nom du deuxième élève</label><input id="studentB" placeholder="Prénom et nom"></div><button class="btn primary" id="join">Accéder au projet →</button><p class="muted" style="font-size:12px;margin-top:12px">Prototype : les données sont actuellement enregistrées dans le navigateur utilisé. La synchronisation entre plusieurs ordinateurs sera activée lors du raccordement à une base de données.</p><hr style="border-color:#29486d;margin:18px 0"><button class="btn" id="teacherLogin">Accès enseignant</button></div>
+<div id="login" class="card" style="max-width:560px;margin:35px auto">
+<h2>🚀 Mission Labyrinthe — Connexion</h2>
+<p class="muted">Retrouve le projet de ton binôme avec son nom et son mot de passe.</p>
+<div class="field"><label>Nom du projet</label><input id="projectName" placeholder="Nom choisi par le binôme" maxlength="80"></div>
+<div class="field"><label>Mot de passe</label><input id="projectPassword" type="password" placeholder="Mot de passe du binôme" minlength="8" maxlength="72"></div>
+<button class="btn primary" id="loginProject">Se connecter →</button>
+<hr style="border-color:#29486d;margin:18px 0">
+<h3>Première visite ? Créer le projet</h3>
+<p class="muted">Choisissez un nom de projet et un mot de passe à conserver précieusement. Le code de classe est fourni par le professeur.</p>
+<div class="field"><label>Code de classe</label><input id="classCode" placeholder="Code communiqué par le professeur"></div>
+<button class="btn" id="createProject">Créer notre projet</button>
+<p id="authMessage" class="muted" role="status" style="font-size:13px;margin-top:12px"></p>
+<hr style="border-color:#29486d;margin:18px 0"><button class="btn" id="teacherLogin">Accès enseignant</button>
+</div>
 <div id="app" class="hidden">
 <div class="row between"><div><strong id="teamTitle">Équipe</strong><div class="muted" id="teamNames" style="font-size:13px"></div></div><div class="row"><span class="pill" id="completion">0 % terminé</span><span class="pill" id="taskCount">0 tâche</span></div></div>
 <nav class="tabs" id="tabs"><button class="tab active" data-tab="home">🏠 Tableau de bord</button><button class="tab" data-tab="game">🎮 Mon jeu</button><button class="tab" data-tab="tasks">🧩 Mes tâches</button><button class="tab" data-tab="plan">📅 Mon planning</button><button class="tab" data-tab="history">🕘 Historique</button><button class="tab" data-tab="teacher">👩‍🏫 Espace enseignant</button></nav>
@@ -34,6 +47,57 @@ body{background:#fff!important;color:#111!important;font:9pt/1.2 Arial,sans-seri
 <div id="teacherModal" class="modal hidden"><div class="modalbox"><h2>👩‍🏫 Accès enseignant</h2><p class="muted">Saisis le code enseignant pour afficher les validations.</p><div class="field"><label>Code enseignant</label><input id="teacherCode" type="password" placeholder="Code communiqué par l'enseignant"></div><div class="row"><button class="btn primary" id="teacherEnter">Entrer</button><button class="btn" id="teacherCancel">Annuler</button></div><p class="muted" style="font-size:11px">Prototype : le code est un verrou d'interface, pas une authentification sécurisée.</p></div></div>
 <script>
 const KEY='missionLabyrinthePrototypeV1',TEACHER='PROF-4E';
+const SUPABASE_URL='https://qeokvyybzodkluwaikre.supabase.co';
+const SUPABASE_KEY='sb_publishable_B0w1YPP51Dw5vJDIAviN1A_tZxbOBLi';
+let authSession=null,saveTimer=null;
+function setAuthMessage(message,isError=false){$('authMessage').textContent=message;$('authMessage').style.color=isError?'#ff9aaa':'#a9bdd9'}
+function normalizedProjectName(name){return name.normalize('NFKC').trim().toLowerCase()}
+async function projectEmail(name){
+ const bytes=new TextEncoder().encode(normalizedProjectName(name));
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ const hash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+ return `projet-${hash}@mission-labyrinthe.invalid`;
+}
+async function authRequest(path,body,token){
+ const headers={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
+ if(token)headers.Authorization='Bearer '+token;
+ const response=await fetch(SUPABASE_URL+path,{method:'POST',headers,body:JSON.stringify(body)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Erreur de connexion ('+response.status+').');
+ return data;
+}
+async function signIn(name,password){
+ const email=await projectEmail(name);
+ return await authRequest('/auth/v1/token?grant_type=password',{email,password});
+}
+async function loadRemoteProject(session,projectName){
+ const response=await fetch(SUPABASE_URL+'/rest/v1/projects?id=eq.'+encodeURIComponent(session.user.id)+'&select=id,project_name,project_data',{
+  headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token}
+ });
+ const rows=await response.json().catch(()=>[]);
+ if(!response.ok)throw new Error(rows.message||rows.hint||'Impossible de charger le projet ('+response.status+').');
+ if(!rows.length)throw new Error('Aucun projet associé à ce compte. Vérifie les règles RLS de la table projects.');
+ const data=rows[0].project_data||{};
+ data.game=data.game||{};data.tasks=Array.isArray(data.tasks)?data.tasks:[];
+ data.history=Array.isArray(data.history)?data.history:[];
+ data.approvals=data.approvals||{planning:null,functions:null,final:null};
+ data.auditDone=!!data.auditDone;data.planSubmitted=!!data.planSubmitted;
+ db={};team=rows[0].project_name||projectName;db[team]=data;
+}
+async function persistRemoteProject(){
+ if(!authSession||!team||!db[team])return;
+ const response=await fetch(SUPABASE_URL+'/rest/v1/projects?id=eq.'+encodeURIComponent(authSession.user.id),{
+  method:'PATCH',
+  headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+authSession.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify({project_data:db[team],updated_at:new Date().toISOString()})
+ });
+ if(!response.ok){const e=await response.json().catch(()=>({}));console.error('Sauvegarde Supabase impossible',e);setAuthMessage('Attention : sauvegarde en ligne impossible. '+(e.message||e.hint||response.status),true);}
+}
+function scheduleRemoteSave(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ if(!authSession)return;
+ clearTimeout(saveTimer);saveTimer=setTimeout(persistRemoteProject,650);
+}
 const reference=[
 ['Créer les décors et les six écrans du jeu','Graphisme et sons','graph'],
 ['Créer le personnage, les murs et les éléments du labyrinthe','Graphisme et sons','graph'],
@@ -55,12 +119,31 @@ const reference=[
 let db={},team='',teacher=false;
 const $=id=>document.getElementById(id);
 function load(){try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{db={}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
-function blank(code,a,b){return {code,a,b,game:{},tasks:[],history:[],approvals:{planning:null,functions:null,final:null},auditDone:false,planSubmitted:false}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));scheduleRemoteSave()}
+function blank(){return {game:{},tasks:[],history:[],approvals:{planning:null,functions:null,final:null},auditDone:false,planSubmitted:false}}
 function log(msg){teamData().history.unshift({date:new Date().toLocaleString('fr-FR'),msg});save()}
 function teamData(){return db[team]}
-function join(){const code=$('teamCode').value.trim().toUpperCase(),a=$('studentA').value.trim(),b=$('studentB').value.trim();if(!code||!a||!b){alert('Renseigne le code du binôme et les deux noms.');return}if(!db[code])db[code]=blank(code,a,b);else{if(db[code].a!==a||db[code].b!==b){if(!confirm('Ce code existe déjà avec d’autres noms. Continuer avec les noms déjà enregistrés ?'))return}}team=code;save();openApp()}
-function openApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('teamTitle').textContent='ÉQUIPE '+team;$('teamNames').textContent=teamData().a+' · '+teamData().b;renderAll()}
+async function join(){
+ const name=$('projectName').value.trim(),password=$('projectPassword').value;
+ if(!name||!password){setAuthMessage('Renseigne le nom du projet et le mot de passe.',true);return}
+ try{
+  setAuthMessage('Connexion en cours…');
+  const session=await signIn(name,password);
+  authSession=session;await loadRemoteProject(session,name);openApp();
+ }catch(error){authSession=null;setAuthMessage(error.message,true)}
+}
+async function createProject(){
+ const name=$('projectName').value.trim(),password=$('projectPassword').value,classCode=$('classCode').value.trim();
+ if(!name||!password||!classCode){setAuthMessage('Renseigne le nom du projet, le mot de passe et le code de classe.',true);return}
+ if(password.length<8||password.length>72){setAuthMessage('Le mot de passe doit contenir entre 8 et 72 caractères.',true);return}
+ try{
+  setAuthMessage('Création du projet en cours…');
+  await authRequest('/functions/v1/create-student-project',{projectName:name,password,classCode});
+  const session=await signIn(name,password);authSession=session;
+  await loadRemoteProject(session,name);openApp();
+ }catch(error){authSession=null;setAuthMessage(error.message,true)}
+}
+function openApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('teamTitle').textContent='PROJET : '+team;$('teamNames').textContent='Espace partagé du binôme';renderAll()}
 function showTab(id){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='plan')renderGantt();if(id==='history')renderHistory();if(id==='teacher')renderTeacher()}
 function renderAll(){renderHome();renderGame();renderTasks();renderApprovals();renderAudit()}
 function progress(){let t=teamData().tasks;return t.length?Math.round(t.filter(x=>x.status==='Validée').length/t.length*100):0}
@@ -88,9 +171,9 @@ function renderTeacher(){$('teacherApprovals').innerHTML=renderApprovalControls(
 function renderApprovalControls(){let a=teamData().approvals,labels={planning:'Recensement des tâches et planning',functions:'Fonctions obligatoires opérationnelles',final:'Projet final'};return Object.keys(labels).map(k=>'<p><strong>'+labels[k]+'</strong><br><span class="tag '+(a[k]?.status==='approved'?'ok':'warn')+'">'+(a[k]?.status==='approved'?'Validée':a[k]?.status==='pending'?'En attente':'À valider')+'</span> '+(a[k]?.note?'<small>'+esc(a[k].note)+'</small>':'')+'</p>').join('')}
 function saveApproval(){let k=$('approvalStage').value,status=$('approvalDecision').value,note=$('approvalNote').value.trim();teamData().approvals[k]={status,note,date:new Date().toLocaleString('fr-FR')};log('Validation enseignant : '+k+' — '+(status==='approved'?'validée':'à reprendre')+(note?' ('+note+')':''));save();renderAll();renderTeacher();alert('Décision enregistrée.')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('join').onclick=join;$('saveGame').onclick=saveGame;$('addTask').onclick=addTask;$('audit').onclick=audit;$('submitPlan').onclick=submitPlan;$('refreshPlan').onclick=renderGantt;$('printPlan').onclick=()=>window.print();$('saveApproval').onclick=saveApproval;
+$('loginProject').onclick=join;$('createProject').onclick=createProject;$('projectPassword').addEventListener('keydown',e=>{if(e.key==='Enter')join()});$('saveGame').onclick=saveGame;$('addTask').onclick=addTask;$('audit').onclick=audit;$('submitPlan').onclick=submitPlan;$('refreshPlan').onclick=renderGantt;$('printPlan').onclick=()=>window.print();$('saveApproval').onclick=saveApproval;
 $('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
-$('switch').onclick=()=>{team='';teacher=false;$('app').classList.add('hidden');$('login').classList.remove('hidden')};
+$('switch').onclick=()=>{team='';teacher=false;authSession=null;clearTimeout(saveTimer);$('app').classList.add('hidden');$('login').classList.remove('hidden');$('projectPassword').value='';setAuthMessage('')};
 $('teacherLogin').onclick=()=>$('teacherModal').classList.remove('hidden');$('teacherCancel').onclick=()=>$('teacherModal').classList.add('hidden');$('teacherEnter').onclick=()=>{if($('teacherCode').value!==TEACHER){alert('Code incorrect.');return}teacher=true;$('teacherModal').classList.add('hidden');$('app').classList.remove('hidden');$('login').classList.add('hidden');showTab('teacher')};
 load();
 </script></body></html>
