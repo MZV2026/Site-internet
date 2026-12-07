@@ -90,3 +90,17 @@ Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connect�
 - Les champs d'affectation analogique et numérique restent alignés depuis la PR #8 ; ils n'ont pas été modifiés dans cette intervention.
 - Aucun test sur carte Arduino n'a été réalisé.
 - Prochaine étape : l'enseignant doit inventorier les capteurs disponibles afin de préparer un test réel du code généré sur Arduino Uno R3.
+
+
+## 8 décembre 2026 — Reprise du chantier VAUBLOCKS : préparation des tests sans matériel
+
+- Relecture du journal, du tableau de bord et du fichier réellement publié `vaublocks/index.html` avant de définir la suite.
+- L'enseignant ne dispose pas actuellement de la carte Arduino Uno R3, du Grove Base Shield, du capteur de luminosité et de la DEL : le test physique est donc reporté. Aucun essai matériel n'est revendiqué.
+- Le code actuel contient déjà un premier générateur C++ et les blocs de démarrage, boucle, lecture de luminosité, commande de DEL, attente, condition, comparaison et valeur numérique.
+- Vérification statique du générateur : le contenu de « Au démarrage de la carte » est bien ajouté à `setup()` dans la version actuelle. Cela corrige le défaut décrit dans l'entrée du 28 novembre.
+- Limites repérées à traiter avant tout essai matériel : la génération des conditions ne couvre qu'un cas limité de comparaison dans `controls_if` ; les booléens, les comparaisons hors de ce cas, les blocs imbriqués plus complexes et les alternatives de type « sinon » ne sont pas correctement pris en charge par le générateur actuel. La liste des blocs visibles dans la boîte à outils est donc plus large que ce que le générateur sait réellement traduire.
+- Décision : ne pas ajouter de nouveaux composants ni reprendre l'interface à ce stade. Fiabiliser d'abord la chaîne Blockly → code C++ et préparer des scénarios de vérification reproductibles, sans prétendre remplacer le test sur carte.
+- Prochaines étapes ordonnées : (1) établir la matrice blocs / code attendu ; (2) corriger et sécuriser le générateur ; (3) vérifier les programmes de référence et les cas limites ; (4) préparer le protocole de test Arduino ; (5) effectuer compilation, téléversement et essais réels dès que le matériel sera disponible ; (6) seulement après validation, étendre les blocs et engager les modes LIVE et UPLOAD.
+- Fichiers de suivi actualisés : `JOURNAL_PROJET.md` et `suivi-projet.html`. Aucun fichier de l'application VAUBLOCKS n'a été modifié pendant cette séance.
+- Niveau de validation : lecture du code et audit statique uniquement ; aucune exécution automatisée, compilation Arduino ou validation matérielle.
+
