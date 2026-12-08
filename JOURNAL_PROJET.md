@@ -104,3 +104,32 @@ Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connect�
 - Fichiers de suivi actualisés : `JOURNAL_PROJET.md` et `suivi-projet.html`. Aucun fichier de l'application VAUBLOCKS n'a été modifié pendant cette séance.
 - Niveau de validation : lecture du code et audit statique uniquement ; aucune exécution automatisée, compilation Arduino ou validation matérielle.
 
+
+## 8 décembre 2026 — Audit complet du dépôt et corrections VAUBLOCKS (reprise par Claude)
+
+**Audit du dépôt (lecture de toutes les branches, de toutes les PR et de l'arborescence)**
+
+- **Fiches et blocs des 30 composants absents du dépôt :** aucune fiche JSON, aucune fiche composant ni définition de bloc en dehors du capteur de luminosité et de la DEL n'existe sur GitHub, dans aucune branche. Ce travail, conçu dans des conversations ChatGPT, doit être récupéré et déposé avant de pouvoir être intégré.
+- **VAUBLOCKS :** 2 composants intégrés sur 30 prévus (capteur de luminosité, DEL). Configurateur automatique, détection des conflits, modes LIVE et UPLOAD : non commencés.
+- **Systèmes intelligents et connectés :** rubrique Capteurs avec 3 fiches complètes (ultrasons v27, luminosité v11, PIR v6) et 2 pages en préparation (bouton, température). Actionneurs, Cartes et Communication : page d'accueil seule. Les 3 illustrations SVG de capteurs sont décoratives et doivent être refaites à l'échelle réelle des modules Grove.
+- **Tutoriels :** page avec 4 thèmes, tous « à ajouter ».
+- **Suivi :** PR #2 (second détecteur PIR, références 101020353 et 101020020) et PR #4 encore ouvertes et dépassées ; décompte du catalogue incohérent (30 sur le site, 31 dans la PR #2) ; 10 branches déjà fusionnées pouvant être supprimées.
+
+**Corrections apportées à `vaublocks/index.html`**
+
+- **Port D4 de la DEL :** l'option était mal écrite (`<option>D4 selected>D4</option>`). En choisissant D4, le code généré devenait `pinMode(4 selected>D4, OUTPUT)` et ne pouvait pas compiler. Corrigé en `<option selected>D4</option>` ; D4 est désormais le port proposé par défaut, comme dans les blocs.
+- **Alignement des champs d'affectation :** trois règles CSS commençaient par les caractères `\n` au lieu d'un retour à la ligne (`.port-field`, `.port-field label`, `.port-field select`). Le navigateur les ignorait : l'alignement prévu par la PR #8 n'était donc pas appliqué. Corrigé ; le rendu des deux champs peut légèrement changer.
+- Aucune autre modification de l'application.
+- Tableau de bord `suivi-projet.html` actualisé (journal de bord).
+
+**Niveau de validation**
+
+- Vérifié : syntaxe JavaScript contrôlée automatiquement ; différence avec l'ancien fichier limitée aux deux corrections.
+- À vérifier par l'enseignant : rendu dans le navigateur (ordinateur et mobile) et choix du port D4 dans le code généré.
+- Aucun test sur carte Arduino.
+
+**Prochaines étapes**
+
+1. Récupérer les fiches et blocs conçus avec ChatGPT et les déposer dans le dépôt.
+2. Fermer les PR #2 et #4 après report de l'information utile (deux PIR distincts) ; fixer le décompte exact du catalogue.
+3. Corriger le générateur (booléens, « sinon », imbrications) selon la matrice blocs / code attendu.
