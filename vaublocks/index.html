@@ -86,23 +86,55 @@ const stmt=(b,n)=>b&&b.getInputTargetBlock(n);
 function syncLabels(){ws.getAllBlocks(false).forEach(b=>{if(b.type==='vb_light_read')b.setFieldValue($('lightPort').value,'PORT_LABEL');if(b.type==='vb_led_on'||b.type==='vb_led_off')b.setFieldValue($('ledPort').value,'PORT_LABEL');});}
 $('lightPort').addEventListener('change',()=>{syncLabels();generate(false);});
 $('ledPort').addEventListener('change',()=>{syncLabels();generate(false);});
-function valCode(b){if(!b)return '0';if(b.type==='vb_light_read')return 'analogRead('+analogPin($('lightPort').value)+')';if(b.type==='math_number')return String(Number(b.getFieldValue('NUM'))||0);return '0';}
+// --- générateur VAUBLOCKS : blocs -> C++ Arduino ---
+const OPS={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='};
+let warnings=[];
+function warn(m){if(!warnings.includes(m))warnings.push(m);}
 function analogPin(p){return p;}
-function chain(b){let s='';while(b){s+=codeBlock(b);b=b.getNextBlock();}return s;}
-function codeBlock(b){
-if(b.type==='vb_led_on')return '  digitalWrite('+digitalPin($('ledPort').value)+', HIGH);\n';
-if(b.type==='vb_led_off')return '  digitalWrite('+digitalPin($('ledPort').value)+', LOW);\n';
-if(b.type==='vb_delay')return '  delay('+Math.max(0,Number(b.getFieldValue('MS'))||0)+');\n';
-if(b.type==='controls_if'){let c=valCode(stmt(b,'IF0'));let comp=stmt(b,'IF0');if(comp&&comp.type==='logic_compare'){const a=valCode(stmt(comp,'A')),z=valCode(stmt(comp,'B')),op=({EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='})[comp.getFieldValue('OP')];c=a+' '+op+' '+z;}return '  if ('+c+') {\n'+chain(stmt(b,'DO0'))+'  }\n';}
-return '';
-}
 function digitalPin(p){return p.slice(1);}
-function generate(show=true){
-syncLabels();const tops=ws.getTopBlocks(true),setup=tops.find(b=>b.type==='vb_setup'),loop=tops.find(b=>b.type==='vb_loop');
-const setupBody=setup?chain(stmt(setup,'DO')):'',loopBody=loop?chain(stmt(loop,'DO')):'';
-const code='// Programme généré par VAUBLOCKS — prototype Grove\n// Arduino Uno R3 + Grove Base Shield V2.1\n\nvoid setup() {\n  pinMode('+digitalPin($('ledPort').value)+', OUTPUT);\n'+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
-$('code').textContent=code;if(show)$('status').textContent='Code généré · '+ws.getAllBlocks(false).length+' blocs';return code;
+function valCode(b){
+if(!b){warn('Une comparaison est incomplète : une case vide a été remplacée par 0.');return '0';}
+if(b.type==='vb_light_read')return 'analogRead('+analogPin($('lightPort').value)+')';
+if(b.type==='math_number')return String(Number(b.getFieldValue('NUM'))||0);
+if(b.type==='logic_boolean')return b.getFieldValue('BOOL')==='TRUE'?'true':'false';
+if(b.type==='logic_compare')return '('+valCode(stmt(b,'A'))+' '+OPS[b.getFieldValue('OP')]+' '+valCode(stmt(b,'B'))+')';
+warn('Le bloc « '+b.type+' » n\'est pas encore traduit en code.');return '0';
 }
+function cond(b){
+if(!b){warn('Un bloc « si » n\'a pas de condition : sa partie « faire » ne s\'exécutera jamais.');return 'false';}
+const c=valCode(b);return b.type==='logic_compare'?c.slice(1,-1):c;
+}
+function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}return s;}
+function codeBlock(b,ind){
+const pin=digitalPin($('ledPort').value);
+if(b.type==='vb_led_on')return ind+'digitalWrite('+pin+', HIGH);\n';
+if(b.type==='vb_led_off')return ind+'digitalWrite('+pin+', LOW);\n';
+if(b.type==='vb_delay')return ind+'delay('+Math.max(0,Number(b.getFieldValue('MS'))||0)+');\n';
+if(b.type==='controls_if'){
+let s='',n=0;
+while(b.getInput('IF'+n)){s+=(n===0?ind+'if (':' else if (')+cond(stmt(b,'IF'+n))+') {\n'+chain(stmt(b,'DO'+n),ind+'  ')+ind+'}';n++;}
+if(b.getInput('ELSE'))s+=' else {\n'+chain(stmt(b,'ELSE'),ind+'  ')+ind+'}';
+return s+'\n';
+}
+warn('Le bloc « '+b.type+' » n\'est pas encore traduit en code.');return ind+'// bloc non traduit : '+b.type+'\n';
+}
+function generate(show=true){
+syncLabels();warnings=[];
+const tops=ws.getTopBlocks(true),setups=tops.filter(b=>b.type==='vb_setup'),loops=tops.filter(b=>b.type==='vb_loop');
+if(setups.length>1)warn('Il y a plusieurs blocs « Au démarrage de la carte » : seul le premier est utilisé.');
+if(loops.length>1)warn('Il y a plusieurs blocs « Répéter indéfiniment » : seul le premier est utilisé.');
+if(tops.length&&!loops.length)warn('Il manque le bloc « Répéter indéfiniment » : la boucle principale est vide.');
+const lost=tops.filter(b=>b.type!=='vb_setup'&&b.type!=='vb_loop').length;
+if(lost)warn(lost>1?lost+' groupes de blocs sont posés en dehors du programme : ils sont ignorés.':'Un bloc est posé en dehors du programme : il est ignoré.');
+const setupBody=setups[0]?chain(stmt(setups[0],'DO'),'  '):'',loopBody=loops[0]?chain(stmt(loops[0],'DO'),'  '):'';
+const head=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
+const code=head+'// Programme généré par VAUBLOCKS — prototype Grove\n// Arduino Uno R3 + Grove Base Shield V2.1\n\nvoid setup() {\n  pinMode('+digitalPin($('ledPort').value)+', OUTPUT);\n'+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
+$('code').textContent=code;
+if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
+else if(show)$('status').textContent='Code généré · '+ws.getAllBlocks(false).length+' blocs';
+return code;
+}
+// --- fin générateur ---
 ws.addChangeListener(e=>{if(!e.isUiEvent)generate(false);});
 $('generate').onclick=()=>generate(true);
 $('reset').onclick=()=>{if(confirm('Effacer le programme ?')){ws.clear();generate(false);}};

@@ -133,3 +133,41 @@ Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connect�
 1. Récupérer les fiches et blocs conçus avec ChatGPT et les déposer dans le dépôt.
 2. Fermer les PR #2 et #4 après report de l'information utile (deux PIR distincts) ; fixer le décompte exact du catalogue.
 3. Corriger le générateur (booléens, « sinon », imbrications) selon la matrice blocs / code attendu.
+
+
+## 8 décembre 2026 — Étapes 1 et 2 : audit bloc par bloc et fiabilisation du générateur
+
+**Étape 1 — Matrice blocs / code (avant correction)**
+
+| Bloc | Code attendu | État avant correction |
+|---|---|---|
+| Au démarrage de la carte | contenu dans `setup()` | correct |
+| Répéter indéfiniment | contenu dans `loop()` | correct |
+| Allumer / éteindre la DEL | `digitalWrite(4, HIGH/LOW);` | correct |
+| Attendre … ms | `delay(…);` | correct |
+| Lire la luminosité | `analogRead(A0)` | correct |
+| Nombre | valeur | correct |
+| Comparer | `a < b`… | partiel : seulement placé directement dans un « si » |
+| Vrai / faux | `true` / `false` | faux : produisait toujours `0` |
+| Si … alors | `if (…) { }` | correct |
+| Sinon / sinon si | `else` / `else if` | absent : ignoré sans avertissement |
+
+Autres défauts : blocs posés hors du programme et second bloc « Répéter » ignorés sans avertissement ; condition vide transformée en `if (0)` ; indentation incorrecte des « si » imbriqués.
+
+**Étape 2 — Corrections dans `vaublocks/index.html` (apparence inchangée)**
+
+- Booléens traduits en `true` / `false` ; comparaisons traduites où qu'elles soient placées.
+- « sinon si » et « sinon » pris en charge.
+- Indentation correcte des blocs imbriqués.
+- Avertissements visibles en tête du code (`// ATTENTION : …`) et dans la barre d'état pour : condition vide, case vide dans une comparaison, bloc hors programme, bloc « Répéter » manquant ou en double, bloc non traduit. Le code n'est plus produit silencieusement incomplet.
+- Ajout de `vaublocks/tests/test-generateur.js` : 9 programmes de référence (clignotement, seuil avec sinon, sinon si, booléen, si imbriqué, démarrage + boucle, condition vide, bloc hors programme, case vide).
+
+**Niveau de validation**
+
+- Testé hors navigateur : les 9 programmes de référence produisent le code attendu (9/9).
+- Vérifié : un programme combinant démarrage, sinon si, si imbriqué, booléen et sinon passe la vérification de syntaxe C++ (g++ avec des fonctions Arduino simulées). Ce n'est pas une compilation Arduino réelle.
+- À vérifier par l'enseignant : fonctionnement dans le navigateur (le mutateur « si » de Blockly pour ajouter « sinon si » et « sinon »).
+- Aucun test sur carte.
+- Tableau de bord `suivi-projet.html` actualisé.
+
+**Prochaine étape :** étape 3 complétée en partie par ces tests ; préparer ensuite le protocole de test matériel (étape 4).
