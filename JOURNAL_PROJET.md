@@ -181,6 +181,6 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Fiches : fiches d'inventaire seulement.** Nom, référence Grove et type de connexion sont renseignés, presque tous en `to_verify`. Brochages, tensions, courants, bibliothèques et code de génération sont vides.
 - **Bibliothèques et versions : absentes.** Couleurs des blocs et code C++ des six blocs moteurs : non retrouvés.
 - Constat : la mention « définition des blocs largement réalisée » du tableau de bord était surestimée. Il existe un inventaire et des intentions de blocs, pas des spécifications prêtes à intégrer.
-- Point à surveiller dans le profil du shield : le connecteur A3 utilise A3/A4, et A4 est aussi la ligne SDA de l'I²C. A3 et l'I²C ne doivent pas être utilisés en même temps.
+- Point à vérifier dans le profil du shield (corrigé le même jour, formulation initiale trop affirmative) : selon la convention Grove, le connecteur A3 porterait A3 (fil jaune) et A4 (fil blanc), et A4 est aussi la ligne SDA de l'I²C sur l'Uno. Non confirmé sur la documentation officielle du Base Shield V2 : à vérifier au multimètre ou sur le schéma. Même dans ce cas, le conflit ne concerne que les modules qui utilisent le fil blanc (par exemple le joystick), pas les capteurs à un seul signal.
 
 **Niveau de validation :** fichiers relus et JSON contrôlé ; aucune donnée technique vérifiée sur fiche fabricant ni sur le matériel.
