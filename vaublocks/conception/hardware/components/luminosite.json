@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1-draft",
+  "id": "luminosite",
+  "name": {
+    "value": "Capteur de luminosité Grove",
+    "reliability": "to_verify"
+  },
+  "manufacturer": {
+    "value": "Seeed Studio / Grove, à confirmer selon référence",
+    "reliability": "to_verify"
+  },
+  "reference": {
+    "value": "101020132",
+    "reliability": "to_verify"
+  },
+  "family": {
+    "value": "capteurs",
+    "reliability": "estimated"
+  },
+  "connection": {
+    "type": "analogique",
+    "reliability": "to_verify"
+  },
+  "board_compatibility": [
+    "arduino_uno_r3",
+    "grove_base_shield_v2"
+  ],
+  "pins": {
+    "assignment": null,
+    "reliability": "to_verify"
+  },
+  "electrical": {
+    "voltage": null,
+    "current": null,
+    "logic_level": null,
+    "reliability": "to_verify"
+  },
+  "programming": {
+    "blocks": [
+      "grove_light_read"
+    ],
+    "libraries": [],
+    "generator": "analogRead",
+    "notes": "Prototype : capteur sélectionnable A0–A5."
+  },
+  "visuals": {
+    "icon": null,
+    "image": null
+  },
+  "validation": {
+    "datasheet_checked": false,
+    "pin_mapping_checked": false,
+    "electrical_limits_checked": false,
+    "physical_tested": false
+  },
+  "status": "partial",
+  "notes": "Fiche d’inventaire : les caractéristiques techniques détaillées n’ont pas été retrouvées comme validées."
+}

@@ -1,0 +1,214 @@
+{
+  "status": "partial",
+  "blocks": [
+    {
+      "id": "vb_setup",
+      "text": "Au démarrage",
+      "inputs": [],
+      "colour": null,
+      "status": "prototype_present",
+      "arduino_cpp_example": "void setup() {\\n  // instructions de démarrage\\n}",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "vb_loop",
+      "text": "En boucle",
+      "inputs": [],
+      "colour": null,
+      "status": "prototype_present",
+      "arduino_cpp_example": "void loop() {\\n  // instructions répétées\\n}",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "vb_light_read",
+      "text": "Lire la luminosité sur [port] dans [variable]",
+      "inputs": [
+        "port A0–A5",
+        "variable"
+      ],
+      "colour": null,
+      "status": "prototype_present",
+      "arduino_cpp_example": "int valeurLuminosite = analogRead(A0); // exemple",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "vb_led_on",
+      "text": "Allumer la DEL",
+      "inputs": [
+        "port de sortie D2–D8"
+      ],
+      "colour": null,
+      "status": "prototype_present",
+      "arduino_cpp_example": "digitalWrite(LED_PIN, HIGH);",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "vb_led_off",
+      "text": "Éteindre la DEL",
+      "inputs": [
+        "port de sortie D2–D8"
+      ],
+      "colour": null,
+      "status": "prototype_present",
+      "arduino_cpp_example": "digitalWrite(LED_PIN, LOW);",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "vb_delay",
+      "text": "Attendre [durée] ms",
+      "inputs": [
+        "durée"
+      ],
+      "colour": null,
+      "status": "prototype_present",
+      "arduino_cpp_example": "delay(duree);",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "controls_if",
+      "text": "Si [condition] alors",
+      "inputs": [
+        "condition",
+        "instructions"
+      ],
+      "colour": null,
+      "status": "prototype_partial",
+      "arduino_cpp_example": "if (condition) { /* instructions */ }",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "logic_compare",
+      "text": "[valeur] [opérateur] [valeur]",
+      "inputs": [
+        "A",
+        "opérateur",
+        "B"
+      ],
+      "colour": null,
+      "status": "prototype_partial",
+      "arduino_cpp_example": "(A <op> B)",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "logic_boolean",
+      "text": "vrai / faux",
+      "inputs": [],
+      "colour": null,
+      "status": "toolbox_partial",
+      "arduino_cpp_example": "true / false",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "math_number",
+      "text": "nombre [valeur]",
+      "inputs": [
+        "valeur"
+      ],
+      "colour": null,
+      "status": "toolbox_partial",
+      "arduino_cpp_example": "valeur",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "joystick_read_x",
+      "text": "Lire la position X du joystick",
+      "inputs": [
+        "entrée analogique",
+        "variable"
+      ],
+      "colour": null,
+      "status": "concept_defined",
+      "arduino_cpp_example": "int joystickX = analogRead(A0);",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "joystick_read_y",
+      "text": "Lire la position Y du joystick",
+      "inputs": [
+        "entrée analogique",
+        "variable"
+      ],
+      "colour": null,
+      "status": "concept_defined",
+      "arduino_cpp_example": "int joystickY = analogRead(A1);",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "joystick_button_pressed",
+      "text": "Le bouton du joystick est-il appuyé ?",
+      "inputs": [
+        "seuil / valeur X"
+      ],
+      "colour": null,
+      "status": "concept_defined",
+      "arduino_cpp_example": "(joystickX >= 1000)",
+      "generation_note": "Couleur exacte non retrouvée. Génération à auditer avant utilisation en classe."
+    },
+    {
+      "id": "motor_run_one",
+      "text": "Piloter le moteur [A] à la vitesse [75] % dans le sens [avant]",
+      "inputs": [
+        "moteur",
+        "vitesse (%)",
+        "sens"
+      ],
+      "colour": null,
+      "status": "concept_validated",
+      "arduino_cpp_example": null,
+      "generation_note": "Palette moteurs validée conceptuellement ; API, brochage et génération C++ non figés. Moteur CC via TB6612FNG évoqué."
+    },
+    {
+      "id": "motor_run_both",
+      "text": "Piloter les deux moteurs à [75] % dans le sens [avant]",
+      "inputs": [
+        "vitesse (%)",
+        "sens"
+      ],
+      "colour": null,
+      "status": "concept_validated",
+      "arduino_cpp_example": null,
+      "generation_note": "Palette moteurs validée conceptuellement ; API, brochage et génération C++ non figés. Moteur CC via TB6612FNG évoqué."
+    },
+    {
+      "id": "motor_stop_one",
+      "text": "Arrêter le moteur [A]",
+      "inputs": [
+        "moteur"
+      ],
+      "colour": null,
+      "status": "concept_validated",
+      "arduino_cpp_example": null,
+      "generation_note": "Palette moteurs validée conceptuellement ; API, brochage et génération C++ non figés. Moteur CC via TB6612FNG évoqué."
+    },
+    {
+      "id": "motor_stop_both",
+      "text": "Arrêter les deux moteurs",
+      "inputs": [],
+      "colour": null,
+      "status": "concept_validated",
+      "arduino_cpp_example": null,
+      "generation_note": "Palette moteurs validée conceptuellement ; API, brochage et génération C++ non figés. Moteur CC via TB6612FNG évoqué."
+    },
+    {
+      "id": "motor_brake_one",
+      "text": "Freiner le moteur [A]",
+      "inputs": [
+        "moteur"
+      ],
+      "colour": null,
+      "status": "concept_validated",
+      "arduino_cpp_example": null,
+      "generation_note": "Palette moteurs validée conceptuellement ; API, brochage et génération C++ non figés. Moteur CC via TB6612FNG évoqué."
+    },
+    {
+      "id": "motor_brake_both",
+      "text": "Freiner les deux moteurs",
+      "inputs": [],
+      "colour": null,
+      "status": "concept_validated",
+      "arduino_cpp_example": null,
+      "generation_note": "Palette moteurs validée conceptuellement ; API, brochage et génération C++ non figés. Moteur CC via TB6612FNG évoqué."
+    }
+  ],
+  "note": "Aucune couleur exacte de bloc retrouvée. Le générateur des conditions reste incomplet ; les six blocs moteurs n’ont pas de code final."
+}

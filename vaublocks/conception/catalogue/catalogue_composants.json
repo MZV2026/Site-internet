@@ -1,0 +1,386 @@
+{
+  "inventory_count": 28,
+  "requested_count": "30 ou 31",
+  "status": "partial",
+  "note": "28 composants seulement ont été retrouvés dans les échanges. Les 2 ou 3 entrées manquantes ne sont pas reconstituées.",
+  "families": [
+    "commandes manuelles",
+    "capteurs",
+    "affichage/signalisation",
+    "actionneurs",
+    "communication/identification"
+  ],
+  "connection_types": [
+    "analogique",
+    "numérique",
+    "PWM",
+    "I2C",
+    "UART"
+  ],
+  "components": [
+    {
+      "id": "bouton_poussoir",
+      "name": "Bouton Grove",
+      "grove_reference": "101020003",
+      "family": "commandes manuelles",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "interrupteur",
+      "name": "Interrupteur Grove",
+      "grove_reference": "101020004",
+      "family": "commandes manuelles",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "microrupteur",
+      "name": "Microrupteur Grove",
+      "grove_reference": "102020143",
+      "family": "commandes manuelles",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "touche_tactile",
+      "name": "Touche tactile Grove",
+      "grove_reference": "101020037",
+      "family": "commandes manuelles",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "potentiometre",
+      "name": "Potentiomètre Grove",
+      "grove_reference": "101020017",
+      "family": "commandes manuelles",
+      "connection_type": "analogique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "joystick",
+      "name": "Joystick Grove",
+      "grove_reference": "101020028",
+      "family": "commandes manuelles",
+      "connection_type": "analogique + numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "luminosite",
+      "name": "Capteur de luminosité Grove",
+      "grove_reference": "101020132",
+      "family": "capteurs",
+      "connection_type": "analogique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "temperature",
+      "name": "Capteur de température Grove",
+      "grove_reference": "101020015",
+      "family": "capteurs",
+      "connection_type": "analogique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "pir_mini",
+      "name": "Détecteur PIR miniature Grove",
+      "grove_reference": "101020353",
+      "family": "capteurs",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "pir",
+      "name": "Détecteur PIR Grove",
+      "grove_reference": "101020020",
+      "family": "capteurs",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "ir_reflechissant",
+      "name": "Capteur IR réfléchissant Grove",
+      "grove_reference": "101020174",
+      "family": "capteurs",
+      "connection_type": "analogique / numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "suiveur_ligne",
+      "name": "Capteur suiveur de ligne Grove",
+      "grove_reference": "101020172",
+      "family": "capteurs",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "humidite_sol_resistif",
+      "name": "Capteur humidité sol résistif Grove",
+      "grove_reference": "101020008",
+      "family": "capteurs",
+      "connection_type": "analogique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "humidite_sol_capacitif",
+      "name": "Capteur humidité sol capacitif Grove",
+      "grove_reference": "101020614",
+      "family": "capteurs",
+      "connection_type": "analogique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "dht11",
+      "name": "Capteur température/humidité DHT11 Grove",
+      "grove_reference": "101020011",
+      "family": "capteurs",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "niveau_eau",
+      "name": "Capteur niveau d’eau Grove",
+      "grove_reference": "101020018",
+      "family": "capteurs",
+      "connection_type": "analogique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "ultrason",
+      "name": "Télémètre ultrason Grove",
+      "grove_reference": "101020010",
+      "family": "capteurs",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "led",
+      "name": "DEL Grove",
+      "grove_reference": "104030005",
+      "family": "affichage/signalisation",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "buzzer",
+      "name": "Buzzer Grove",
+      "grove_reference": "107020000",
+      "family": "affichage/signalisation",
+      "connection_type": "numérique / PWM",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "afficheur_led",
+      "name": "Afficheur LED Grove",
+      "grove_reference": "104030003",
+      "family": "affichage/signalisation",
+      "connection_type": "I2C à confirmer",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "lcd",
+      "name": "Écran LCD Grove",
+      "grove_reference": "104020001",
+      "family": "affichage/signalisation",
+      "connection_type": "I2C à confirmer",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "relais",
+      "name": "Relais Grove",
+      "grove_reference": "103020005",
+      "family": "actionneurs",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "servo",
+      "name": "Servomoteur Grove",
+      "grove_reference": "316010005",
+      "family": "actionneurs",
+      "connection_type": "PWM",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "pompe",
+      "name": "Pompe PM3V",
+      "grove_reference": "PM3V",
+      "family": "actionneurs",
+      "connection_type": "numérique via étage de puissance",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "driver_moteur",
+      "name": "Contrôleur moteur Grove",
+      "grove_reference": "108020103",
+      "family": "actionneurs",
+      "connection_type": "PWM + numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "emetteur_ir",
+      "name": "Émetteur infrarouge Grove",
+      "grove_reference": "101020026",
+      "family": "communication/identification",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "recepteur_ir",
+      "name": "Récepteur infrarouge Grove",
+      "grove_reference": "101020016",
+      "family": "communication/identification",
+      "connection_type": "numérique",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    },
+    {
+      "id": "bluetooth",
+      "name": "Module Bluetooth Grove",
+      "grove_reference": "113020008",
+      "family": "communication/identification",
+      "connection_type": "UART",
+      "reliability": {
+        "name": "to_verify",
+        "grove_reference": "to_verify",
+        "family": "estimated",
+        "connection_type": "to_verify"
+      }
+    }
+  ]
+}

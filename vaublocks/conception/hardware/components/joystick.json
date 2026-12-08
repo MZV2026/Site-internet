@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.1-draft",
+  "id": "grove_joystick_101020028",
+  "name": {
+    "value": "Joystick Grove",
+    "reliability": "manufacturer_declared"
+  },
+  "manufacturer": {
+    "value": "Seeed Studio",
+    "reliability": "manufacturer_declared"
+  },
+  "reference": {
+    "value": "101020028",
+    "reliability": "manufacturer_declared"
+  },
+  "family": {
+    "value": "commandes manuelles",
+    "reliability": "estimated"
+  },
+  "connection": {
+    "signals": [
+      {
+        "name": "joystick_x",
+        "type": "analogique",
+        "pin": "A0 exemple",
+        "reliability": "to_verify"
+      },
+      {
+        "name": "joystick_y",
+        "type": "analogique",
+        "pin": "A1 exemple",
+        "reliability": "to_verify"
+      },
+      {
+        "name": "button",
+        "type": "dérivé de X",
+        "pin": null,
+        "reliability": "estimated"
+      }
+    ],
+    "reliability": "to_verify"
+  },
+  "board_compatibility": [
+    "arduino_uno_r3",
+    "grove_base_shield_v2"
+  ],
+  "pins": {
+    "assignment": null,
+    "reliability": "to_verify"
+  },
+  "electrical": {
+    "voltage": null,
+    "current": null,
+    "logic_level": null,
+    "reliability": "to_verify"
+  },
+  "programming": {
+    "blocks": [
+      "joystick_read_x",
+      "joystick_read_y",
+      "joystick_button_pressed"
+    ],
+    "libraries": [],
+    "generator": "grove_joystick"
+  },
+  "visuals": {
+    "icon": null,
+    "image": null
+  },
+  "validation": {
+    "datasheet_checked": true,
+    "pin_mapping_checked": true,
+    "dimensions_checked": true,
+    "button_detection_tested": false,
+    "illustration_verified": false
+  },
+  "status": "partial",
+  "notes": "Seuil de bouton évoqué : joystickX >= 1000 ; non validé matériellement."
+}

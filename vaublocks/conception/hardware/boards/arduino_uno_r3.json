@@ -1,0 +1,30 @@
+{
+  "id": "arduino_uno_r3",
+  "name": "Arduino Uno R3",
+  "status": "partial",
+  "pins": {
+    "digital": "D0–D13",
+    "analog": "A0–A5",
+    "pwm": [
+      "D3",
+      "D5",
+      "D6",
+      "D9",
+      "D10",
+      "D11"
+    ],
+    "i2c": {
+      "SDA": "A4",
+      "SCL": "A5"
+    },
+    "uart": {
+      "RX": "D0",
+      "TX": "D1"
+    }
+  },
+  "reliability": "Modèle choisi confirmé dans les échanges ; brochage et alimentation à vérifier sur la documentation de la carte exacte.",
+  "constraints": [
+    "D0/D1 partagés avec UART",
+    "A4/A5 partagés avec I2C"
+  ]
+}

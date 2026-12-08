@@ -1,0 +1,5 @@
+{
+  "status": "absent",
+  "libraries": [],
+  "note": "Aucun registre fiable de noms exacts et versions n’a été retrouvé. Le joystick avait libraries: []. Les appels analogRead/digitalWrite/delay/setup/loop relèvent du cœur Arduino."
+}
