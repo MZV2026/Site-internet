@@ -171,3 +171,16 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Tableau de bord `suivi-projet.html` actualisé.
 
 **Prochaine étape :** étape 3 complétée en partie par ces tests ; préparer ensuite le protocole de test matériel (étape 4).
+
+
+## 8 décembre 2026 — Récupération de la conception VAUBLOCKS (export ChatGPT)
+
+- Ajout de `vaublocks/conception/` : archive de conception exportée de ChatGPT par l'enseignant (39 fichiers, JSON tous valides). Dossier documentaire : il n'est pas utilisé par l'application.
+- Contenu : catalogue, 28 fiches composants, profils Arduino Uno R3 et Grove Base Shield V2.1, liste des blocs, notes de générateur, cahier des charges.
+- **Catalogue : 28 composants retrouvés, et non 30 ou 31.** Les entrées manquantes n'ont pas été reconstituées.
+- **Fiches : fiches d'inventaire seulement.** Nom, référence Grove et type de connexion sont renseignés, presque tous en `to_verify`. Brochages, tensions, courants, bibliothèques et code de génération sont vides.
+- **Bibliothèques et versions : absentes.** Couleurs des blocs et code C++ des six blocs moteurs : non retrouvés.
+- Constat : la mention « définition des blocs largement réalisée » du tableau de bord était surestimée. Il existe un inventaire et des intentions de blocs, pas des spécifications prêtes à intégrer.
+- Point à surveiller dans le profil du shield : le connecteur A3 utilise A3/A4, et A4 est aussi la ligne SDA de l'I²C. A3 et l'I²C ne doivent pas être utilisés en même temps.
+
+**Niveau de validation :** fichiers relus et JSON contrôlé ; aucune donnée technique vérifiée sur fiche fabricant ni sur le matériel.

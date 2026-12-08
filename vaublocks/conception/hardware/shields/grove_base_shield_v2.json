@@ -1,0 +1,78 @@
+{
+  "id": "grove_base_shield_v2",
+  "name": "Grove Base Shield V2.1",
+  "status": "partial",
+  "connectors": {
+    "A0": [
+      "A0",
+      "A1"
+    ],
+    "A1": [
+      "A1",
+      "A2"
+    ],
+    "A2": [
+      "A2",
+      "A3"
+    ],
+    "A3": [
+      "A3",
+      "A4"
+    ],
+    "D2": [
+      "D2",
+      "D3"
+    ],
+    "D3": [
+      "D3",
+      "D4"
+    ],
+    "D4": [
+      "D4",
+      "D5"
+    ],
+    "D5": [
+      "D5",
+      "D6"
+    ],
+    "D6": [
+      "D6",
+      "D7"
+    ],
+    "D7": [
+      "D7",
+      "D8"
+    ],
+    "D8": [
+      "D8",
+      "D9"
+    ],
+    "I2C1": {
+      "SDA": "A4",
+      "SCL": "A5"
+    },
+    "I2C2": {
+      "SDA": "A4",
+      "SCL": "A5"
+    },
+    "I2C3": {
+      "SDA": "A4",
+      "SCL": "A5"
+    },
+    "I2C4": {
+      "SDA": "A4",
+      "SCL": "A5"
+    },
+    "UART": {
+      "RX": "D0",
+      "TX": "D1"
+    }
+  },
+  "power_switch": "5V",
+  "conflict_policy": {
+    "pins": "Connectors exposing the same physical Arduino pin are in conflict.",
+    "I2C": "I2C connectors share SDA/SCL; multiple devices may coexist if addresses differ. Detect address collisions.",
+    "UART": "D0/D1 shared with hardware serial; possible conflict with serial upload/communication."
+  },
+  "reliability": "Mapping rapporté dans les échanges, à vérifier sur schéma fabricant exact V2.1."
+}

@@ -1,0 +1,28 @@
+{
+  "id": "arduino_cpp_generator",
+  "status": "partial",
+  "output": "Arduino C++ / .ino",
+  "observed": [
+    "setup()",
+    "loop()",
+    "analogRead()",
+    "digitalWrite()",
+    "delay()",
+    "if"
+  ],
+  "known_defects": "Conditions limitées : booléens, comparaisons hors cas prévu, imbrication et else non correctement couverts.",
+  "setup_loop": "Le contenu du bloc de démarrage a été corrigé pour être inséré dans setup() dans le prototype examiné le 07/12/2026.",
+  "tests": {
+    "static_audit": true,
+    "automated": false,
+    "compile": false,
+    "hardware": false
+  },
+  "next": [
+    "matrice blocs/code",
+    "corriger générateur",
+    "tests logiciels sans carte",
+    "compilation Uno R3",
+    "test physique"
+  ]
+}
