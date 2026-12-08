@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'histoire d'Ariane</title>
+<meta name="claude:search" content="Page ressource pour élèves de 5e retraçant l'évolution de la fusée européenne Ariane, d'Ariane 1 (1979) à Ariane 6. Chaque modèle a sa carte d'identité : dates, hauteur, diamètre, masse, charge utile et lancements réussis, avec des silhouettes à l'échelle. Sert de support pour construire un tableau comparatif et une frise chronologique sur l'évolution des objets techniques.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un dossier de mission clair et vivant pour des élèves de 12 ans
+   IDEA: le carnet de bord d'une base de lancement : fiches modèle par modèle
+   PICTURE: les six Ariane alignées à l'échelle sur le pas de tir, de nuit
+   COLOUR and TYPE: bleu nuit de Kourou, blanc lanceur, orange flamme ; Barlow Condensed + Barlow
+   LAYOUT: bandeau nocturne avec la ligne de fusées, puis un chapitre par modèle avec sa carte d'identité */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fc,#0a1328);--ink:light-dark(#0d1a33,#e8eefb);--soft:light-dark(#4a5873,#a8b5cf);--card:light-dark(#ffffff,#121d38);--line:light-dark(#d6deec,#26345a);--fl:#ff6a1a;--sky:light-dark(#1d5fd1,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+p{max-width:68ch}a{color:var(--sky)}html{scroll-padding-top:72px}.scroll{overflow-x:auto}.scroll a{flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(120% 90% at 70% 0%,#1b2f63 0%,#0a1328 60%,#060b19 100%);color:#eef3ff}
+.hero .wrap{display:grid;gap:24px}
+.hero h1{font-size:clamp(36px,6vw,52px)}
+.hero .lead{font-size:18px;color:#c7d3ee;margin:12px 0 0}
+.fig{position:relative;min-height:340px;border-radius:14px;overflow:hidden;background:linear-gradient(#0d1a3d,#13244d 75%,#1c2b45 75%)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:14px;color:#9fb0d4;margin:4px 0 0}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Ariane : 45 ans d'évolution d'une fusée européenne</h1>
+      <p class="lead">De 1979 à aujourd'hui, six générations de lanceurs se sont succédé à Kourou, en Guyane. Chacune répond à un nouveau besoin : emporter des satellites plus lourds, en lancer plusieurs à la fois, coûter moins cher. Lis l'histoire de chaque modèle et relève ses caractéristiques.</p>
+    </div>
+    <div class="fig" id="lineup" role="img" aria-label="Les six fusées Ariane dessinées à la même échelle, de 47 à 62 mètres de haut"></div>
+    <p class="note">Silhouettes simplifiées, dessinées à la même échelle (hauteur et diamètre). Ariane 4 est représentée dans sa version la plus puissante (44L), Ariane 5 en version ECA et Ariane 6 en version A64.</p>
+  </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;text-decoration:none;color:var(--ink);font-weight:600;white-space:nowrap}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--fl);outline-offset:-2px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Sommaire"><div class="scroll">
+  <a href="#origines">Les origines</a><a href="#ariane-1">Ariane 1</a><a href="#ariane-2-3">Ariane 2 et 3</a><a href="#ariane-4">Ariane 4</a><a href="#ariane-5">Ariane 5</a><a href="#ariane-6">Ariane 6</a><a href="#mots">Vocabulaire</a><a href="#photos">Trouver les photos</a>
+</div></nav>
+
+<style>
+.ch{border-bottom:1px solid var(--line)}
+.ch .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.ch h2{font-size:clamp(32px,4.5vw,46px)}
+.yr{font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--fl);font-weight:700;margin:0 0 4px}
+.id{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.id h3{font-size:22px;margin-bottom:8px}
+.id dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.id dt{color:var(--soft);font-size:15px}.id dd{margin:0;font-weight:600;text-align:right;white-space:nowrap}
+.fact{border-left:4px solid var(--fl);padding:6px 0 6px 14px;margin:18px 0 0;color:var(--soft)}
+.fact strong{color:var(--ink)}
+@media(max-width:760px){.ch .wrap{grid-template-columns:1fr}.id dd{white-space:normal}}
+</style>
+
+<section class="band ch" id="origines"><div class="wrap">
+  <div>
+    <p class="yr">1973</p>
+    <h2>Pourquoi l'Europe a voulu sa propre fusée</h2>
+    <p>Au début des années 1970, seuls les États-Unis et l'URSS savent lancer de gros satellites. Quand la France et l'Allemagne veulent mettre en orbite leurs satellites de télécommunication <em>Symphonie</em>, les Américains acceptent… à condition qu'ils ne servent pas à des usages commerciaux. L'Europe comprend qu'elle dépend des autres pour accéder à l'espace.</p>
+    <p>En 1973, dix pays européens décident de construire leur propre lanceur. Il s'appellera <strong>Ariane</strong>, du nom de l'héroïne grecque qui aide Thésée à sortir du labyrinthe. Les fusées décollent du <strong>Centre spatial guyanais de Kourou</strong>, proche de l'équateur : la rotation de la Terre y donne un « coup de pouce » gratuit au lanceur.</p>
+  </div>
+  <aside class="id"><h3>À retenir</h3>
+    <p style="margin:0">Une fusée (on dit aussi un <strong>lanceur</strong>) est un objet technique qui répond à un besoin : <strong>transporter une charge utile</strong> (satellite, sonde, ravitaillement) jusqu'à une orbite précise. Chaque nouvelle version d'Ariane améliore une ou plusieurs solutions techniques pour mieux répondre à ce besoin.</p>
+  </aside>
+</div></section>
+
+<section class="band ch" id="ariane-1"><div class="wrap">
+  <div>
+    <p class="yr">1979 – 1986</p>
+    <h2>Ariane 1, le cadeau de Noël de l'Europe</h2>
+    <p>Le <strong>24 décembre 1979</strong>, Ariane 1 réussit son premier vol. C'est une fusée à <strong>trois étages</strong> empilés : quand un étage a brûlé tout son carburant, il se détache et le suivant s'allume. Les deux premiers étages utilisent des moteurs <strong>Viking</strong> à ergols liquides ; le troisième fonctionne à l'hydrogène et à l'oxygène liquides, très froids (on parle d'étage <strong>cryogénique</strong>).</p>
+    <p>Ariane 1 connaît des débuts difficiles (deux échecs), mais elle prouve que l'Europe sait faire. En 1985, elle lance la sonde <strong>Giotto</strong> qui ira photographier le noyau de la comète de Halley.</p>
+    <p class="fact"><strong>Innovation :</strong> pour la première fois, l'Europe dispose d'un lanceur capable de placer un satellite en orbite de transfert géostationnaire (à 36 000 km d'altitude).</p>
+  </div>
+  <aside class="id"><h3>Carte d'identité : Ariane 1</h3><dl>
+    <dt>Premier vol</dt><dd>24 décembre 1979</dd>
+    <dt>Dernier vol</dt><dd>22 février 1986</dd>
+    <dt>Hauteur</dt><dd>47,4 m</dd>
+    <dt>Diamètre</dt><dd>3,8 m</dd>
+    <dt>Masse au décollage</dt><dd>210 t</dd>
+    <dt>Charge utile (GTO)</dt><dd>1 850 kg</dd>
+    <dt>Lancements</dt><dd>11 dont 9 réussis</dd>
+  </dl></aside>
+</div></section>
+
+<section class="band ch" id="ariane-2-3"><div class="wrap">
+  <div>
+    <p class="yr">1984 – 1989</p>
+    <h2>Ariane 2 et Ariane 3, des sœurs plus puissantes</h2>
+    <p>Les satellites deviennent plus lourds. Les ingénieurs ne repartent pas de zéro : ils <strong>améliorent Ariane 1</strong>. Les réservoirs du troisième étage sont allongés et les moteurs Viking poussent plus fort.</p>
+    <p><strong>Ariane 3</strong> (premier vol le 4 août 1984) reçoit en plus <strong>deux propulseurs d'appoint</strong> à poudre fixés sur le premier étage : ils donnent un surplus de poussée au décollage. Elle peut emporter <strong>deux satellites à la fois</strong> grâce à une structure appelée SYLDA. <strong>Ariane 2</strong> (premier vol le 31 mai 1986) est la même fusée, sans les propulseurs d'appoint, pour les charges plus légères.</p>
+    <p class="fact"><strong>Innovation :</strong> les propulseurs d'appoint et le lancement double, qui divise le coût par satellite.</p>
+  </div>
+  <div style="display:grid;gap:14px">
+  <aside class="id"><h3>Carte d'identité : Ariane 2</h3><dl>
+    <dt>Premier vol</dt><dd>31 mai 1986</dd>
+    <dt>Dernier vol</dt><dd>2 avril 1989</dd>
+    <dt>Hauteur</dt><dd>49,4 m</dd>
+    <dt>Diamètre</dt><dd>3,8 m</dd>
+    <dt>Masse au décollage</dt><dd>219 t</dd>
+    <dt>Charge utile (GTO)</dt><dd>2 175 kg</dd>
+    <dt>Lancements</dt><dd>6 dont 5 réussis</dd>
+  </dl></aside>
+  <aside class="id"><h3>Carte d'identité : Ariane 3</h3><dl>
+    <dt>Premier vol</dt><dd>4 août 1984</dd>
+    <dt>Dernier vol</dt><dd>12 juillet 1989</dd>
+    <dt>Hauteur</dt><dd>49,4 m</dd>
+    <dt>Diamètre</dt><dd>3,8 m</dd>
+    <dt>Masse au décollage</dt><dd>237 t</dd>
+    <dt>Charge utile (GTO)</dt><dd>2 700 kg</dd>
+    <dt>Lancements</dt><dd>11 dont 10 réussis</dd>
+  </dl></aside>
+  </div>
+</div></section>
+
+<section class="band ch" id="ariane-4"><div class="wrap">
+  <div>
+    <p class="yr">1988 – 2003</p>
+    <h2>Ariane 4, la fusée « à la carte »</h2>
+    <p>Ariane 4 garde le même diamètre que ses aînées mais devient <strong>modulaire</strong> : selon la masse du satellite, on lui fixe 0, 2 ou 4 propulseurs d'appoint, à poudre (P) ou à liquide (L). Il existe ainsi <strong>six versions</strong>, de la 40 (sans propulseur) à la 44L (quatre propulseurs à liquide), la plus puissante.</p>
+    <p>Fiable et adaptable, Ariane 4 réalise 113 vols réussis sur 116 dont une longue série sans échec. Dans les années 1990, elle lance environ <strong>la moitié des satellites commerciaux du monde</strong>.</p>
+    <p class="fact"><strong>Innovation :</strong> la modularité. Une même base technique, plusieurs configurations : on choisit la version adaptée au besoin.</p>
+  </div>
+  <aside class="id"><h3>Carte d'identité : Ariane 4</h3><dl>
+    <dt>Premier vol</dt><dd>15 juin 1988</dd>
+    <dt>Dernier vol</dt><dd>15 février 2003</dd>
+    <dt>Hauteur</dt><dd>jusqu'à 58,7 m</dd>
+    <dt>Diamètre</dt><dd>3,8 m</dd>
+    <dt>Masse au décollage</dt><dd>240 à 470 t</dd>
+    <dt>Charge utile (GTO)</dt><dd>2 000 à 4 800 kg</dd>
+    <dt>Lancements</dt><dd>116 dont 113 réussis</dd>
+  </dl></aside>
+</div></section>
+
+<section class="band ch" id="ariane-5"><div class="wrap">
+  <div>
+    <p class="yr">1996 – 2023</p>
+    <h2>Ariane 5, un lanceur lourd entièrement nouveau</h2>
+    <p>Pour lancer des satellites de plus en plus gros, il faut changer d'architecture. Ariane 5 est conçue <strong>à partir d'une feuille blanche</strong> : un étage principal plus large (5,4 m) avec un moteur cryogénique <strong>Vulcain</strong>, encadré par deux énormes <strong>propulseurs à poudre</strong> de plus de 30 m qui fournissent l'essentiel de la poussée au décollage.</p>
+    <p>Son premier vol, le <strong>4 juin 1996</strong>, se termine par une explosion 37 secondes après le décollage. La cause ? Un <strong>bug informatique</strong> : un programme repris d'Ariane 4 a calculé un nombre trop grand pour la mémoire prévue. Cet échec célèbre montre l'importance de tester un programme dans les conditions réelles de l'objet.</p>
+    <p>Ensuite, Ariane 5 devient l'un des lanceurs les plus fiables au monde. Elle a lancé la sonde <strong>Rosetta</strong> vers une comète (2004), les cargos <strong>ATV</strong> vers la Station spatiale internationale, le télescope <strong>James Webb</strong> le 25 décembre 2021 et la sonde <strong>Juice</strong> vers Jupiter (2023). Elle a existé en cinq versions, la plus utilisée étant l'<strong>ECA</strong>.</p>
+    <p class="fact"><strong>Innovation :</strong> un lanceur lourd capable d'emporter deux gros satellites ou un véhicule de près de 20 tonnes en orbite basse.</p>
+  </div>
+  <aside class="id"><h3>Carte d'identité : Ariane 5</h3><dl>
+    <dt>Premier vol</dt><dd>4 juin 1996</dd>
+    <dt>Dernier vol</dt><dd>5 juillet 2023</dd>
+    <dt>Hauteur</dt><dd>jusqu'à 55 m</dd>
+    <dt>Diamètre</dt><dd>5,4 m</dd>
+    <dt>Masse au décollage</dt><dd>environ 780 t</dd>
+    <dt>Charge utile (GTO)</dt><dd>6 700 à 10 500 kg</dd>
+    <dt>Lancements</dt><dd>117 dont 112 réussis</dd>
+  </dl></aside>
+</div></section>
+
+<section class="band ch" id="ariane-6"><div class="wrap">
+  <div>
+    <p class="yr">2024 – aujourd'hui</p>
+    <h2>Ariane 6, plus modulaire et moins chère</h2>
+    <p>Face à la concurrence (notamment les fusées réutilisables de SpaceX), l'Europe a besoin d'un lanceur <strong>moins coûteux</strong> à fabriquer. Ariane 6 reprend le diamètre d'Ariane 5 et retrouve l'idée de modularité d'Ariane 4 : la version <strong>A62</strong> a 2 propulseurs d'appoint, la version <strong>A64</strong> en a 4.</p>
+    <p>Son étage supérieur utilise le moteur <strong>Vinci</strong>, qui peut <strong>se rallumer plusieurs fois</strong> en vol : la fusée peut ainsi déposer des satellites sur des orbites différentes au cours d'une même mission. Les propulseurs P120C sont aussi utilisés par la petite fusée Vega C : partager les mêmes pièces permet de réduire les coûts. En 2026, des propulseurs encore plus puissants (P160C) ont été mis en service.</p>
+    <p>Premier vol le <strong>9 juillet 2024</strong>. Premier vol de la version A64 le 12 février 2026, pour la constellation de satellites Amazon Leo.</p>
+    <p class="fact"><strong>Innovation :</strong> un moteur réallumable et des coûts de fabrication réduits d'environ 40 % par rapport à Ariane 5.</p>
+  </div>
+  <aside class="id"><h3>Carte d'identité : Ariane 6</h3><dl>
+    <dt>Premier vol</dt><dd>9 juillet 2024</dd>
+    <dt>Statut</dt><dd>en service</dd>
+    <dt>Hauteur</dt><dd>jusqu'à 62 m</dd>
+    <dt>Diamètre</dt><dd>5,4 m</dd>
+    <dt>Masse au décollage</dt><dd>540 t (A62), 870 t (A64)</dd>
+    <dt>Charge utile (GTO)</dt><dd>4 500 kg (A62), 11 500 kg (A64)</dd>
+    <dt>Lancements</dt><dd>10 dont 10 réussis*</dd>
+  </dl>
+  <p style="font-size:14px;color:var(--soft);margin:10px 0 0">* Bilan au 8 décembre 2026 (dernier vol : 24 novembre 2026). Le prochain lancement est prévu mi-décembre 2026 : pense à vérifier le chiffre à jour.</p>
+  </aside>
+</div></section>
+
+<style>
+.mots .wrap{display:grid;gap:18px}.mots h2{font-size:clamp(32px,4.5vw,46px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.grid div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grid b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px;margin-bottom:2px}
+</style>
+<section class="band mots" id="mots"><div class="wrap">
+  <h2>Les mots pour comprendre</h2>
+  <div class="grid">
+    <div><b>Charge utile</b>Ce que la fusée transporte pour la mission : satellites, sonde, cargo. Elle est placée sous la coiffe, tout en haut.</div>
+    <div><b>GTO</b>Orbite de transfert géostationnaire. C'est l'orbite de référence pour comparer les lanceurs : de là, les satellites de télécommunication rejoignent leur position à 36 000 km.</div>
+    <div><b>Masse au décollage</b>Masse totale de la fusée pleine, sur le pas de tir. Les ergols (carburant + comburant) représentent l'essentiel de cette masse.</div>
+    <div><b>Étage</b>Partie de la fusée avec ses réservoirs et son moteur. Un étage vide est largué pour alléger le lanceur.</div>
+    <div><b>Propulseur d'appoint</b>Aussi appelé booster. Moteur fixé sur le côté qui ajoute de la poussée au décollage, puis se détache.</div>
+    <div><b>Cryogénique</b>Qui utilise des ergols très froids : hydrogène liquide (−253 °C) et oxygène liquide (−183 °C).</div>
+  </div>
+</div></section>
+
+<style>
+.ph{background:light-dark(#eaf0fb,#0e1830)}.ph h2{font-size:clamp(30px,4vw,40px);margin-bottom:10px}
+.ph ul{padding-left:20px;margin:10px 0 0}.ph li{margin:6px 0}
+</style>
+<section class="band ph" id="photos"><div class="wrap">
+  <h2>Où trouver une photo de chaque modèle ?</h2>
+  <p>Pour ta frise, cherche une photo officielle de chaque Ariane. Choisis une image où l'on voit la fusée entière et note toujours la source (le crédit) sous la photo.</p>
+  <ul>
+    <li><a href="https://www.esa.int/ESA_Multimedia/Images">Galerie d'images de l'Agence spatiale européenne (ESA)</a> : tape « Ariane 1 », « Ariane 4 »… dans la recherche.</li>
+    <li><a href="https://cnes.fr/">Site du CNES</a> : rubrique Transport spatial, pages Ariane 5 et Ariane 6.</li>
+    <li><a href="https://commons.wikimedia.org/wiki/Category:Ariane_(rocket_family)">Wikimedia Commons, catégorie de la famille Ariane</a> : photos libres de droits, avec leur crédit indiqué.</li>
+  </ul>
+  <p style="font-size:14px;color:var(--soft)">Les valeurs données sur cette page sont arrondies ; elles peuvent varier légèrement selon les sources et les versions d'un même modèle.</p>
+</div></section>
+
+<script>
+{
+const R=[
+ {n:"Ariane 1",y:"1979",h:47.4,d:3.8,b:0},
+ {n:"Ariane 2",y:"1986",h:49.4,d:3.8,b:0},
+ {n:"Ariane 3",y:"1984",h:49.4,d:3.8,b:1,bh:9.4,bw:1.1},
+ {n:"Ariane 4",y:"1988",h:58.7,d:3.8,b:2,bh:19,bw:2.2},
+ {n:"Ariane 5",y:"1996",h:55,d:5.4,b:1,bh:31.6,bw:3},
+ {n:"Ariane 6",y:"2024",h:62,d:5.4,b:2,bh:13.5,bw:3.4}
+];
+const s=document.getElementById('lineup');
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,ground=H*0.75,top=24;
+ const k=(ground-top)/66,narrow=W<520;
+ const step=W/(R.length+0.6);
+ let g=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bd" x1="0" x2="1"><stop offset="0" stop-color="#b9c4dc"/><stop offset=".35" stop-color="#ffffff"/><stop offset="1" stop-color="#8e9bb8"/></linearGradient></defs>`;
+ for(let m=0;m<=60;m+=10){const y=ground-m*k;g+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#ffffff" stroke-opacity="${m?0.08:0.3}"/>`;if(!narrow||m%20===0)g+=`<text x="6" y="${y-4}" fill="#8ea2cc" font-size="12" font-family="Barlow">${m} m</text>`;}
+ R.forEach((r,i)=>{
+  const cx=step*(i+0.8),w=r.d*k,h=r.h*k,x=cx-w/2,yt=ground-h,nose=Math.min(h*0.14,w*2.6);
+  let sh="";
+  const boost=(bx,bw,bh)=>`<rect x="${bx}" y="${ground-bh}" width="${bw}" height="${bh}" fill="url(#bd)"/><path d="M${bx} ${ground-bh} Q${bx+bw/2} ${ground-bh-bw*1.6} ${bx+bw} ${ground-bh}Z" fill="#dfe6f4"/>`;
+  if(r.b){const bw=r.bw*k,bh=r.bh*k;
+   if(r.b===2){sh+=boost(x-bw*1.6,bw,bh)+boost(x+w+bw*0.6,bw,bh);}
+   sh+=boost(x-bw,bw,bh)+boost(x+w,bw,bh);}
+  sh+=`<rect x="${x}" y="${yt+nose}" width="${w}" height="${h-nose}" fill="url(#bd)"/>`;
+  sh+=`<path d="M${x} ${yt+nose} C${x} ${yt+nose*0.35} ${cx-w*0.15} ${yt} ${cx} ${yt} C${cx+w*0.15} ${yt} ${x+w} ${yt+nose*0.35} ${x+w} ${yt+nose}Z" fill="#f4f7fd"/>`;
+  sh+=`<rect x="${x}" y="${yt+nose+h*0.04}" width="${w}" height="${Math.max(2,h*0.012)}" fill="#ff6a1a"/>`;
+  g+=sh;
+  g+=`<text x="${cx}" y="${ground+22}" fill="#eef3ff" font-size="${narrow?12:15}" font-weight="600" text-anchor="middle" font-family="Barlow">${narrow?r.n.replace('Ariane ','A'):r.n}</text>`;
+  g+=`<text x="${cx}" y="${ground+40}" fill="#ff8a4a" font-size="${narrow?12:14}" text-anchor="middle" font-family="Barlow">${r.y}</text>`;
+  if(!narrow)g+=`<text x="${cx}" y="${yt-8}" fill="#c7d3ee" font-size="13" text-anchor="middle" font-family="Barlow">${String(r.h).replace('.',',')} m</text>`;
+ });
+ s.innerHTML=g+`</svg>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
