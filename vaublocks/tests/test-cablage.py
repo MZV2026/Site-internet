@@ -47,6 +47,16 @@ with sync_playwright() as p:
     res["débranché -> avertissement"] = "n'est branché sur aucun connecteur" in pg.locator("#code").inner_text()
     pg.click('[data-mod="light"]')
     pg.screenshot(path="cablage-test.png", clip={"x": 0, "y": 380, "width": 900, "height": 330})
+    # règle : aucun câble ne doit en croiser un autre, pour toutes les combinaisons
+    croisements = []
+    for a_port in ["A0", "A1", "A2", "A3"]:
+        for d_port in ["D2", "D3", "D4", "D5", "D6", "D7", "D8"]:
+            pg.select_option("#lightPort", a_port); pg.select_option("#ledPort", d_port)
+            n = pg.get_attribute("#wiring svg", "data-crossings")
+            if n != "0": croisements.append(a_port + "+" + d_port)
+    res["combinaisons avec croisement (sur 28)"] = croisements
+    pg.select_option("#lightPort", "A3"); pg.select_option("#ledPort", "D2")
+    pg.screenshot(path="cablage-test.png", clip={"x": 0, "y": 380, "width": 900, "height": 560})
     res["erreurs JS"] = errors
     for k, v in res.items():
         print(k, ":", v)

@@ -31,7 +31,7 @@ button{border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:point
 .port-field select{display:block;min-height:38px}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{width:100%;padding:9px;border:1px solid #d8d1ca;border-radius:7px;background:#fff;color:var(--ink)}
 .note{font-size:12px;color:var(--muted);padding:0 14px 14px;margin:0}
-.wiring-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;padding:14px 14px 0}#wiring{flex:0 1 504px;min-width:0}.wiring-side{flex:1 1 220px;font-size:13px}#wiringMsg{min-height:2.6em;margin:0 0 8px;color:var(--ink)}#unplug{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#wiring [tabindex]:focus{outline:none}#wiring [tabindex]:focus-visible rect{stroke:#07999b;stroke-width:.8}
+.wiring-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;padding:14px 14px 0}#wiring{flex:0 1 632px;min-width:0}.wiring-side{flex:1 1 220px;font-size:13px}#wiringMsg{min-height:2.6em;margin:0 0 8px;color:var(--ink)}#unplug{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#wiring [tabindex]:focus{outline:none}#wiring [tabindex]:focus-visible rect{stroke:#07999b;stroke-width:.8}
 #code{margin:0;padding:14px;min-height:270px;max-height:420px;overflow:auto;background:#202a32;color:#e6f0f3;font:12px/1.55 Consolas,monospace;white-space:pre}
 .code-actions{padding:10px;display:flex;gap:8px;border-top:1px solid var(--line)}
 .info{padding:14px;font-size:13px;color:var(--muted)}
@@ -138,32 +138,54 @@ return code;
 }
 // --- fin générateur ---
 // --- câblage graphique : shield Grove et modules à l'échelle (unités SVG = millimètres) ---
-const SH={x:4,y:4,w:69,h:53};
+const SH={x:34,y:6,w:69,h:53},VBW=158,VBH=128;
 const CONN={};
 [{x:8,ids:['A0','A1','A2','A3'],kind:'A'},{x:29.5,ids:['D2','D3','D4','D5'],kind:'D'},{x:51,ids:['D6','D7','D8','UART'],kind:'D'}].forEach(c=>c.ids.forEach((id,i)=>{CONN[id]={x:SH.x+c.x,y:SH.y+16+i*9,kind:id==='UART'?'U':c.kind};}));
 [1,2,3,4].forEach(i=>{CONN['I2C'+i]={x:SH.x+7+(i-1)*14.5,y:SH.y+2.5,kind:'I'};});
+// emplacements des modules branchés : 3 à gauche du shield, 3 à droite
+const SLOTS=[0,1,2].map(k=>({side:-1,x:6,y:2+k*31})).concat([0,1,2].map(k=>({side:1,x:VBW-26,y:2+k*31})));
 const MODS=[
-{id:'light',name:'Capteur de luminosité',kind:'A',sel:'lightPort',types:['vb_light_read'],x:100,y:6,port:'A0'},
-{id:'led',name:'DEL',kind:'D',sel:'ledPort',types:['vb_led_on','vb_led_off'],x:100,y:37,port:'D4'}
+{id:'light',name:'Capteur de luminosité',kind:'A',sel:'lightPort',types:['vb_light_read'],port:'A0'},
+{id:'led',name:'DEL',kind:'D',sel:'ledPort',types:['vb_led_on','vb_led_off'],port:'D4'}
 ];
 const KIND_MSG={A:'est une entrée analogique : branche-le sur un connecteur A0 à A3.',D:'est une sortie numérique : branche-la sur un connecteur D2 à D8.'};
-let picked=null;
+let picked=null,lastCrossings=0;
 function wiringWarnings(w){
 const used=t=>ws.getAllBlocks(false).some(b=>t.includes(b.type));
 MODS.forEach(m=>{if(!m.port&&used(m.types))w('Le module « '+m.name+' » est utilisé dans le programme mais n\'est branché sur aucun connecteur.');});
 }
-function moduleSVG(m){
-const bg='#ffffff',pcb='<rect width="20" height="20" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.4"/><circle cx="10" cy="2.3" r="1.1" fill="'+bg+'"/><circle cx="10" cy="17.7" r="1.1" fill="'+bg+'"/><circle cx="0" cy="10" r="1.6" fill="'+bg+'"/><circle cx="20" cy="10" r="1.6" fill="'+bg+'"/><rect x="1.6" y="5.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[7,9,11,13].map(y=>'<circle cx="3.6" cy="'+y+'" r="0.45" fill="#e0a11b"/>').join('');
-let part='';
-if(m.id==='light')part='<circle cx="13.8" cy="12.6" r="3.6" fill="#f1dcc0" stroke="#8a6a4a" stroke-width="0.35"/><path d="M11.6 11.2h4.4M11.6 12.6h4.4M11.6 14h4.4M16 11.2v1.4M11.6 12.6v1.4" stroke="#d9771e" stroke-width="0.35" fill="none"/><circle cx="14.6" cy="5.6" r="1.2" fill="#fff"/><path d="M14.6 3.4v.8M14.6 7v.8M12.4 5.6h.8M16 5.6h.8M13 4l.5.5M15.7 6.7l.5.5M16.2 4l-.5.5M13.5 6.7l-.5.5" stroke="#fff" stroke-width="0.35"/>';
-else part='<rect x="12.4" y="4" width="3.6" height="3.6" rx="0.5" fill="#f4f1ea"/><circle cx="14.2" cy="5.8" r="1.3" fill="#e8a23a"/><path d="M13.5 5.8h1.4M14.2 5.1v1.4" stroke="#7a4b00" stroke-width="0.3"/><circle cx="14.2" cy="13" r="3" fill="#d32f2f" stroke="#8e1b1b" stroke-width="0.35"/><circle cx="13.2" cy="12" r="0.8" fill="#ff8a80"/>';
-return pcb+part;
+// tracé d'un câble : du connecteur du shield au connecteur du module, côté shield
+function cableEnds(m,slot){const c=CONN[m.port];return {cx:c.x+5,cy:c.y+2.5,px:slot.side>0?slot.x+1.6:slot.x+18.4,py:slot.y+10,dir:slot.side};}
+function cablePath(e){return 'M'+e.cx+' '+e.cy+'C'+(e.cx+e.dir*14)+' '+e.cy+' '+(e.px-e.dir*14)+' '+e.py+' '+e.px+' '+e.py;}
+function cablePoints(e){const pts=[],x1=e.cx+e.dir*14,x2=e.px-e.dir*14;for(let i=0;i<=24;i++){const t=i/24,u=1-t;pts.push([u*u*u*e.cx+3*u*u*t*x1+3*u*t*t*x2+t*t*t*e.px,u*u*u*e.cy+3*u*u*t*e.cy+3*u*t*t*e.py+t*t*t*e.py]);}return pts;}
+function segCross(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);return d1*d2<0&&d3*d4<0;}
+function curvesCross(p,q){for(let i=0;i<p.length-1;i++)for(let j=0;j<q.length-1;j++)if(segCross(p[i],p[i+1],q[j],q[j+1]))return true;return false;}
+// choisit, parmi toutes les dispositions possibles, la plus courte sans croisement
+function layout(){
+const placed=MODS.filter(m=>m.port);let best=null;
+(function tryAll(i,used,assign){
+if(i===placed.length){const ends=placed.map((m,k)=>cableEnds(m,SLOTS[assign[k]])),pts=ends.map(cablePoints);let cross=0,len=0;
+for(let a=0;a<pts.length;a++){for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;for(let s=0;s<pts[a].length-1;s++)len+=Math.hypot(pts[a][s+1][0]-pts[a][s][0],pts[a][s+1][1]-pts[a][s][1]);}
+if(!best||cross<best.cross||(cross===best.cross&&len<best.len))best={cross,len,assign:assign.slice()};return;}
+for(let s=0;s<SLOTS.length;s++)if(!used[s]){used[s]=true;assign.push(s);tryAll(i+1,used,assign);assign.pop();used[s]=false;}
+})(0,[],[]);
+const pos={};placed.forEach((m,k)=>{pos[m.id]=SLOTS[best.assign[k]];});
+MODS.filter(m=>!m.port).forEach((m,k)=>{pos[m.id]={side:1,x:6+k*28,y:VBH-30,free:true};});
+lastCrossings=best?best.cross:0;return pos;
+}
+function moduleSVG(m,flip){
+const bg='#ffffff';let g='<rect width="20" height="20" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.4"/><circle cx="10" cy="2.3" r="1.1" fill="'+bg+'"/><circle cx="10" cy="17.7" r="1.1" fill="'+bg+'"/><circle cx="0" cy="10" r="1.6" fill="'+bg+'"/><circle cx="20" cy="10" r="1.6" fill="'+bg+'"/><rect x="1.6" y="5.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[7,9,11,13].map(y=>'<circle cx="3.6" cy="'+y+'" r="0.45" fill="#e0a11b"/>').join('');
+if(m.id==='light')g+='<circle cx="13.8" cy="12.6" r="3.6" fill="#f1dcc0" stroke="#8a6a4a" stroke-width="0.35"/><path d="M11.6 11.2h4.4M11.6 12.6h4.4M11.6 14h4.4M16 11.2v1.4M11.6 12.6v1.4" stroke="#d9771e" stroke-width="0.35" fill="none"/><circle cx="14.6" cy="5.6" r="1.2" fill="#fff"/><path d="M14.6 3.4v.8M14.6 7v.8M12.4 5.6h.8M16 5.6h.8M13 4l.5.5M15.7 6.7l.5.5M16.2 4l-.5.5M13.5 6.7l-.5.5" stroke="#fff" stroke-width="0.35"/>';
+else g+='<rect x="12.4" y="4" width="3.6" height="3.6" rx="0.5" fill="#f4f1ea"/><circle cx="14.2" cy="5.8" r="1.3" fill="#e8a23a"/><path d="M13.5 5.8h1.4M14.2 5.1v1.4" stroke="#7a4b00" stroke-width="0.3"/><circle cx="14.2" cy="13" r="3" fill="#d32f2f" stroke="#8e1b1b" stroke-width="0.35"/><circle cx="13.2" cy="12" r="0.8" fill="#ff8a80"/>';
+return flip?'<g transform="translate(20 0) scale(-1 1)">'+g+'</g>':g;
 }
 function drawWiring(){
-let s='<svg viewBox="0 0 126 68" width="504" height="272" role="group" aria-label="Schéma de câblage : Grove Base Shield et modules" style="max-width:100%;height:auto;display:block">';
+const pos=layout();
+let s='<svg viewBox="0 0 '+VBW+' '+VBH+'" width="632" height="512" data-crossings="'+lastCrossings+'" role="group" aria-label="Schéma de câblage : Grove Base Shield et modules" style="max-width:100%;height:auto;display:block">';
 s+='<rect x="'+SH.x+'" y="'+SH.y+'" width="'+SH.w+'" height="'+SH.h+'" rx="2" fill="#2f3a45" stroke="#1d252d" stroke-width="0.4"/>';
 s+='<circle cx="'+(SH.x+3)+'" cy="'+(SH.y+SH.h-3)+'" r="1.6" fill="#fff"/><circle cx="'+(SH.x+SH.w-3)+'" cy="'+(SH.y+SH.h-3)+'" r="1.6" fill="#fff"/>';
 s+='<text x="'+(SH.x+SH.w/2)+'" y="'+(SH.y+SH.h+5)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Grove Base Shield V2.1 · 69 × 53 mm</text><text x="'+(SH.x+SH.w/2)+'" y="'+(SH.y+SH.h+8.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">disposition des connecteurs indicative</text>';
+if(MODS.some(m=>!m.port))s+='<text x="6" y="'+(VBH-33)+'" font-size="2.6" fill="#77716c">Modules à brancher</text>';
 const target=picked&&MODS.find(m=>m.id===picked);
 Object.keys(CONN).forEach(id=>{const c=CONN[id],used=MODS.find(m=>m.port===id),ok=target&&c.kind===target.kind&&!used;
 s+='<g data-conn="'+id+'" tabindex="0" role="button" aria-label="Connecteur '+id+(used?', utilisé par '+used.name:'')+'" style="cursor:pointer">';
@@ -171,23 +193,23 @@ s+='<rect x="'+(c.x-1)+'" y="'+(c.y-1)+'" width="12" height="7" rx="1" fill="'+(
 s+='<rect x="'+c.x+'" y="'+c.y+'" width="10" height="5" rx="0.6" fill="'+(c.kind==='I'||c.kind==='U'?'#cfc8bd':'#f3efe6')+'" stroke="'+(used?'#20b9b7':'none')+'" stroke-width="0.6"/>';
 s+=[1.75,3.92,6.08,8.25].map(dx=>'<circle cx="'+(c.x+dx)+'" cy="'+(c.y+2.5)+'" r="0.45" fill="#e0a11b"/>').join('');
 s+='<text x="'+(c.x+5)+'" y="'+(c.y+(c.kind==='I'?8.6:7.8))+'" font-size="2.4" fill="#fff" text-anchor="middle">'+id+'</text></g>';});
-MODS.forEach(m=>{if(!m.port)return;const c=CONN[m.port],mx=m.x+1.6,my=m.y+10,cx=c.x+5,cy=c.y+2.5;
-const d='M'+mx+' '+my+'C'+(mx-22)+' '+my+' '+(cx+18)+' '+(cy+10)+' '+cx+' '+cy;
+MODS.forEach(m=>{if(!m.port)return;const d=cablePath(cableEnds(m,pos[m.id]));
 s+='<path d="'+d+'" stroke="#2b2b2b" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.9"/><path d="'+d+'" stroke="#f2c230" stroke-width="0.4" fill="none" opacity="0.9"/>';});
-MODS.forEach(m=>{const sel=picked===m.id;
-s+='<g data-mod="'+m.id+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+m.name+(m.port?', branché sur '+m.port:', non branché')+'" style="cursor:pointer" transform="translate('+m.x+' '+m.y+')">';
-s+='<rect x="-1.4" y="-1.4" width="22.8" height="22.8" rx="2.4" fill="none" stroke="'+(sel?'#07999b':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(m);
+MODS.forEach(m=>{const sel=picked===m.id,p=pos[m.id];
+s+='<g data-mod="'+m.id+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+m.name+(m.port?', branché sur '+m.port:', non branché')+'" style="cursor:pointer" transform="translate('+p.x+' '+p.y+')">';
+s+='<rect x="-1.4" y="-1.4" width="22.8" height="22.8" rx="2.4" fill="none" stroke="'+(sel?'#07999b':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(m,p.side<0);
 s+='<text x="10" y="24.6" font-size="2.6" fill="#302d2b" text-anchor="middle">'+m.name+'</text><text x="10" y="27.8" font-size="2.4" fill="'+(m.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(m.port?'branché sur '+m.port:'non branché')+'</text></g>';});
 s+='</svg>';
 $('wiring').innerHTML=s;
 $('unplug').innerHTML=MODS.filter(m=>m.port).map(m=>'<button type="button" data-unplug="'+m.id+'">Débrancher : '+m.name+'</button>').join('');
+if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de câbles n\'a été trouvée pour ce montage.');
 }
 function wiringMsg(t){$('wiringMsg').textContent=t;}
 function wiringClick(e){
 const mod=e.target.closest('[data-mod]'),con=e.target.closest('[data-conn]');
 if(mod){picked=picked===mod.dataset.mod?null:mod.dataset.mod;wiringMsg(picked?'Choisis maintenant un connecteur du shield (en surbrillance).':'');drawWiring();return;}
 if(con){const id=con.dataset.conn,c=CONN[id];
-if(!picked){const u=MODS.find(m=>m.port===id);wiringMsg(u?'Connecteur '+id+' : '+u.name+'.':'Choisis d\'abord un module, à droite du shield.');return;}
+if(!picked){const u=MODS.find(m=>m.port===id);wiringMsg(u?'Connecteur '+id+' : '+u.name+'.':'Choisis d\'abord un module.');return;}
 const m=MODS.find(x=>x.id===picked),u=MODS.find(x=>x.port===id&&x!==m);
 if(c.kind==='I'||c.kind==='U'){wiringMsg('Le connecteur '+id+' est réservé '+(c.kind==='I'?'aux modules I²C':'à la liaison série')+'. Le module « '+m.name+' » '+KIND_MSG[m.kind]);return;}
 if(c.kind!==m.kind){wiringMsg('Le module « '+m.name+' » '+KIND_MSG[m.kind]);return;}
