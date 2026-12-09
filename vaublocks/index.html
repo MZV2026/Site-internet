@@ -13,7 +13,8 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:6px 18px;disp
 .brand img{display:block;width:min(350px,100%);height:auto;max-height:112px;object-fit:contain}.header-brand{display:flex;align-items:center;gap:14px;min-width:0}.sub{font-size:12px;color:var(--muted)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
 .step{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:9px;font-weight:700}
-.step b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1686b5;color:#fff;flex:none}
+.step b,.panel h2 .num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1686b5;color:#fff;flex:none;font-weight:700}
+.panel h2{display:flex;align-items:center;gap:10px}
 .step small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
 .modebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:9px}
 .modebar .hint{font-size:12px;color:var(--muted);margin-left:auto}
@@ -48,7 +49,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 </div>
 <div class="toolbar"><button class="primary" id="generate">Générer le code</button><button id="reset">Nouveau programme</button><span class="status" id="status">Initialisation…</span></div>
 <div class="modebar"><strong>Mode d'exécution :</strong><button disabled title="Fonctionnalité en cours de développement">LIVE — direct USB (à développer)</button><button disabled title="Fonctionnalité en cours de développement">UPLOAD — téléverser (à développer)</button><span class="hint">Les deux modes sont prévus ; aucun n'est encore opérationnel.</span></div>
-<section class="panel config-wide"><h2>① Affectation des entrées / sorties — configuration matérielle</h2>
+<section class="panel config-wide"><h2><b class="num" aria-hidden="true">1</b>Affectation des entrées / sorties — configuration matérielle</h2>
 <div class="wiring-wrap"><div id="wiring"></div><div class="wiring-side"><p><strong>Câblage :</strong> clique sur un module, puis sur le connecteur du shield où tu le branches.</p><p id="wiringMsg" aria-live="polite"></p><div id="unplug"></div></div></div>
 <div class="config">
 <div class="port-field"><label for="lightPort">Capteur de luminosité Grove — entrée analogique</label><select id="lightPort"><option>A0</option><option>A1</option><option>A2</option><option>A3</option></select></div>
@@ -56,9 +57,9 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 </div><p class="note">L'élève branche chaque module sur le schéma, ou choisit le port dans les listes : les deux restent synchronisés. VAUBLOCKS réutilise ensuite automatiquement ces ports dans les blocs et le code. Le contrôle des conflits sera renforcé avec le configurateur matériel.</p>
 </section>
 <div class="layout">
-<section class="panel"><h2>② Programmation — glisse les blocs dans l'espace de travail</h2><div id="blocklyDiv"></div></section>
+<section class="panel"><h2><b class="num" aria-hidden="true">2</b>Programmation — glisse les blocs dans l'espace de travail</h2><div id="blocklyDiv"></div></section>
 <div class="side">
-<section class="panel"><h2>③ Code Arduino C++ généré</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div></section>
+<section class="panel"><h2><b class="num" aria-hidden="true">3</b>Code Arduino C++ généré</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div></section>
 <section class="panel"><h2>À savoir pour ce prototype</h2><div class="info">Le capteur fournit une mesure analogique brute (0 à 1023), pas une valeur en lux. Le seuil du programme est réglable par l'élève. La génération du code est locale. Les modes LIVE (exécution directe avec communication USB) et UPLOAD (compilation et téléversement) sont prévus mais ne sont pas encore activés. Le mode direct nécessitera un firmware de communication préinstallé sur la carte.</div></section>
 </div></div>
 </main>
