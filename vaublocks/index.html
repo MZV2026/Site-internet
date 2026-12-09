@@ -31,6 +31,7 @@ button{border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:point
 .port-field select{display:block;min-height:38px}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{width:100%;padding:9px;border:1px solid #d8d1ca;border-radius:7px;background:#fff;color:var(--ink)}
 .note{font-size:12px;color:var(--muted);padding:0 14px 14px;margin:0}
+.wiring-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;padding:14px 14px 0}#wiring{flex:0 1 504px;min-width:0}.wiring-side{flex:1 1 220px;font-size:13px}#wiringMsg{min-height:2.6em;margin:0 0 8px;color:var(--ink)}#unplug{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#wiring [tabindex]:focus{outline:none}#wiring [tabindex]:focus-visible rect{stroke:#07999b;stroke-width:.8}
 #code{margin:0;padding:14px;min-height:270px;max-height:420px;overflow:auto;background:#202a32;color:#e6f0f3;font:12px/1.55 Consolas,monospace;white-space:pre}
 .code-actions{padding:10px;display:flex;gap:8px;border-top:1px solid var(--line)}
 .info{padding:14px;font-size:13px;color:var(--muted)}
@@ -48,10 +49,11 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 <div class="toolbar"><button class="primary" id="generate">Générer le code</button><button id="reset">Nouveau programme</button><span class="status" id="status">Initialisation…</span></div>
 <div class="modebar"><strong>Mode d'exécution :</strong><button disabled title="Fonctionnalité en cours de développement">LIVE — direct USB (à développer)</button><button disabled title="Fonctionnalité en cours de développement">UPLOAD — téléverser (à développer)</button><span class="hint">Les deux modes sont prévus ; aucun n'est encore opérationnel.</span></div>
 <section class="panel config-wide"><h2>① Affectation des entrées / sorties — configuration matérielle</h2>
+<div class="wiring-wrap"><div id="wiring"></div><div class="wiring-side"><p><strong>Câblage :</strong> clique sur un module, puis sur le connecteur du shield où tu le branches.</p><p id="wiringMsg" aria-live="polite"></p><div id="unplug"></div></div></div>
 <div class="config">
-<div class="port-field"><label for="lightPort">Capteur de luminosité Grove — entrée analogique</label><select id="lightPort"><option>A0</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option><option>A5</option></select></div>
+<div class="port-field"><label for="lightPort">Capteur de luminosité Grove — entrée analogique</label><select id="lightPort"><option>A0</option><option>A1</option><option>A2</option><option>A3</option></select></div>
 <div class="port-field"><label for="ledPort">DEL Grove — sortie numérique</label><select id="ledPort"><option>D2</option><option>D3</option><option selected>D4</option><option>D5</option><option>D6</option><option>D7</option><option>D8</option></select></div>
-</div><p class="note">L'élève affecte d'abord chaque composant au connecteur utilisé sur le montage. VAUBLOCKS réutilise ensuite automatiquement ces ports dans les blocs et le code. Le contrôle des conflits sera renforcé avec le configurateur matériel.</p>
+</div><p class="note">L'élève branche chaque module sur le schéma, ou choisit le port dans les listes : les deux restent synchronisés. VAUBLOCKS réutilise ensuite automatiquement ces ports dans les blocs et le code. Le contrôle des conflits sera renforcé avec le configurateur matériel.</p>
 </section>
 <div class="layout">
 <section class="panel"><h2>② Programmation — glisse les blocs dans l'espace de travail</h2><div id="blocklyDiv"></div></section>
@@ -119,7 +121,7 @@ return s+'\n';
 warn('Le bloc « '+b.type+' » n\'est pas encore traduit en code.');return ind+'// bloc non traduit : '+b.type+'\n';
 }
 function generate(show=true){
-syncLabels();warnings=[];
+syncLabels();warnings=[];if(typeof wiringWarnings==='function')wiringWarnings(warn);
 const tops=ws.getTopBlocks(true),setups=tops.filter(b=>b.type==='vb_setup'),loops=tops.filter(b=>b.type==='vb_loop');
 if(setups.length>1)warn('Il y a plusieurs blocs « Au démarrage de la carte » : seul le premier est utilisé.');
 if(loops.length>1)warn('Il y a plusieurs blocs « Répéter indéfiniment » : seul le premier est utilisé.');
@@ -135,6 +137,69 @@ else if(show)$('status').textContent='Code généré · '+ws.getAllBlocks(false)
 return code;
 }
 // --- fin générateur ---
+// --- câblage graphique : shield Grove et modules à l'échelle (unités SVG = millimètres) ---
+const SH={x:4,y:4,w:69,h:53};
+const CONN={};
+[{x:8,ids:['A0','A1','A2','A3'],kind:'A'},{x:29.5,ids:['D2','D3','D4','D5'],kind:'D'},{x:51,ids:['D6','D7','D8','UART'],kind:'D'}].forEach(c=>c.ids.forEach((id,i)=>{CONN[id]={x:SH.x+c.x,y:SH.y+16+i*9,kind:id==='UART'?'U':c.kind};}));
+[1,2,3,4].forEach(i=>{CONN['I2C'+i]={x:SH.x+7+(i-1)*14.5,y:SH.y+2.5,kind:'I'};});
+const MODS=[
+{id:'light',name:'Capteur de luminosité',kind:'A',sel:'lightPort',types:['vb_light_read'],x:100,y:6,port:'A0'},
+{id:'led',name:'DEL',kind:'D',sel:'ledPort',types:['vb_led_on','vb_led_off'],x:100,y:37,port:'D4'}
+];
+const KIND_MSG={A:'est une entrée analogique : branche-le sur un connecteur A0 à A3.',D:'est une sortie numérique : branche-la sur un connecteur D2 à D8.'};
+let picked=null;
+function wiringWarnings(w){
+const used=t=>ws.getAllBlocks(false).some(b=>t.includes(b.type));
+MODS.forEach(m=>{if(!m.port&&used(m.types))w('Le module « '+m.name+' » est utilisé dans le programme mais n\'est branché sur aucun connecteur.');});
+}
+function moduleSVG(m){
+const bg='#ffffff',pcb='<rect width="20" height="20" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.4"/><circle cx="10" cy="2.3" r="1.1" fill="'+bg+'"/><circle cx="10" cy="17.7" r="1.1" fill="'+bg+'"/><circle cx="0" cy="10" r="1.6" fill="'+bg+'"/><circle cx="20" cy="10" r="1.6" fill="'+bg+'"/><rect x="1.6" y="5.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[7,9,11,13].map(y=>'<circle cx="3.6" cy="'+y+'" r="0.45" fill="#e0a11b"/>').join('');
+let part='';
+if(m.id==='light')part='<circle cx="13.8" cy="12.6" r="3.6" fill="#f1dcc0" stroke="#8a6a4a" stroke-width="0.35"/><path d="M11.6 11.2h4.4M11.6 12.6h4.4M11.6 14h4.4M16 11.2v1.4M11.6 12.6v1.4" stroke="#d9771e" stroke-width="0.35" fill="none"/><circle cx="14.6" cy="5.6" r="1.2" fill="#fff"/><path d="M14.6 3.4v.8M14.6 7v.8M12.4 5.6h.8M16 5.6h.8M13 4l.5.5M15.7 6.7l.5.5M16.2 4l-.5.5M13.5 6.7l-.5.5" stroke="#fff" stroke-width="0.35"/>';
+else part='<rect x="12.4" y="4" width="3.6" height="3.6" rx="0.5" fill="#f4f1ea"/><circle cx="14.2" cy="5.8" r="1.3" fill="#e8a23a"/><path d="M13.5 5.8h1.4M14.2 5.1v1.4" stroke="#7a4b00" stroke-width="0.3"/><circle cx="14.2" cy="13" r="3" fill="#d32f2f" stroke="#8e1b1b" stroke-width="0.35"/><circle cx="13.2" cy="12" r="0.8" fill="#ff8a80"/>';
+return pcb+part;
+}
+function drawWiring(){
+let s='<svg viewBox="0 0 126 68" width="504" height="272" role="group" aria-label="Schéma de câblage : Grove Base Shield et modules" style="max-width:100%;height:auto;display:block">';
+s+='<rect x="'+SH.x+'" y="'+SH.y+'" width="'+SH.w+'" height="'+SH.h+'" rx="2" fill="#2f3a45" stroke="#1d252d" stroke-width="0.4"/>';
+s+='<circle cx="'+(SH.x+3)+'" cy="'+(SH.y+SH.h-3)+'" r="1.6" fill="#fff"/><circle cx="'+(SH.x+SH.w-3)+'" cy="'+(SH.y+SH.h-3)+'" r="1.6" fill="#fff"/>';
+s+='<text x="'+(SH.x+SH.w/2)+'" y="'+(SH.y+SH.h+5)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Grove Base Shield V2.1 · 69 × 53 mm</text><text x="'+(SH.x+SH.w/2)+'" y="'+(SH.y+SH.h+8.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">disposition des connecteurs indicative</text>';
+const target=picked&&MODS.find(m=>m.id===picked);
+Object.keys(CONN).forEach(id=>{const c=CONN[id],used=MODS.find(m=>m.port===id),ok=target&&c.kind===target.kind&&!used;
+s+='<g data-conn="'+id+'" tabindex="0" role="button" aria-label="Connecteur '+id+(used?', utilisé par '+used.name:'')+'" style="cursor:pointer">';
+s+='<rect x="'+(c.x-1)+'" y="'+(c.y-1)+'" width="12" height="7" rx="1" fill="'+(ok?'#20b9b7':'transparent')+'" opacity="0.55"/>';
+s+='<rect x="'+c.x+'" y="'+c.y+'" width="10" height="5" rx="0.6" fill="'+(c.kind==='I'||c.kind==='U'?'#cfc8bd':'#f3efe6')+'" stroke="'+(used?'#20b9b7':'none')+'" stroke-width="0.6"/>';
+s+=[1.75,3.92,6.08,8.25].map(dx=>'<circle cx="'+(c.x+dx)+'" cy="'+(c.y+2.5)+'" r="0.45" fill="#e0a11b"/>').join('');
+s+='<text x="'+(c.x+5)+'" y="'+(c.y+(c.kind==='I'?8.6:7.8))+'" font-size="2.4" fill="#fff" text-anchor="middle">'+id+'</text></g>';});
+MODS.forEach(m=>{if(!m.port)return;const c=CONN[m.port],mx=m.x+1.6,my=m.y+10,cx=c.x+5,cy=c.y+2.5;
+const d='M'+mx+' '+my+'C'+(mx-22)+' '+my+' '+(cx+18)+' '+(cy+10)+' '+cx+' '+cy;
+s+='<path d="'+d+'" stroke="#2b2b2b" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.9"/><path d="'+d+'" stroke="#f2c230" stroke-width="0.4" fill="none" opacity="0.9"/>';});
+MODS.forEach(m=>{const sel=picked===m.id;
+s+='<g data-mod="'+m.id+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+m.name+(m.port?', branché sur '+m.port:', non branché')+'" style="cursor:pointer" transform="translate('+m.x+' '+m.y+')">';
+s+='<rect x="-1.4" y="-1.4" width="22.8" height="22.8" rx="2.4" fill="none" stroke="'+(sel?'#07999b':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(m);
+s+='<text x="10" y="24.6" font-size="2.6" fill="#302d2b" text-anchor="middle">'+m.name+'</text><text x="10" y="27.8" font-size="2.4" fill="'+(m.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(m.port?'branché sur '+m.port:'non branché')+'</text></g>';});
+s+='</svg>';
+$('wiring').innerHTML=s;
+$('unplug').innerHTML=MODS.filter(m=>m.port).map(m=>'<button type="button" data-unplug="'+m.id+'">Débrancher : '+m.name+'</button>').join('');
+}
+function wiringMsg(t){$('wiringMsg').textContent=t;}
+function wiringClick(e){
+const mod=e.target.closest('[data-mod]'),con=e.target.closest('[data-conn]');
+if(mod){picked=picked===mod.dataset.mod?null:mod.dataset.mod;wiringMsg(picked?'Choisis maintenant un connecteur du shield (en surbrillance).':'');drawWiring();return;}
+if(con){const id=con.dataset.conn,c=CONN[id];
+if(!picked){const u=MODS.find(m=>m.port===id);wiringMsg(u?'Connecteur '+id+' : '+u.name+'.':'Choisis d\'abord un module, à droite du shield.');return;}
+const m=MODS.find(x=>x.id===picked),u=MODS.find(x=>x.port===id&&x!==m);
+if(c.kind==='I'||c.kind==='U'){wiringMsg('Le connecteur '+id+' est réservé '+(c.kind==='I'?'aux modules I²C':'à la liaison série')+'. Le module « '+m.name+' » '+KIND_MSG[m.kind]);return;}
+if(c.kind!==m.kind){wiringMsg('Le module « '+m.name+' » '+KIND_MSG[m.kind]);return;}
+if(u){wiringMsg('Le connecteur '+id+' est déjà utilisé par « '+u.name+' ».');return;}
+m.port=id;$(m.sel).value=id;picked=null;wiringMsg('« '+m.name+' » branché sur '+id+'.');syncLabels();generate(false);drawWiring();}
+}
+$('wiring').addEventListener('click',wiringClick);
+$('wiring').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wiringClick(e);}});
+$('unplug').addEventListener('click',e=>{const b=e.target.closest('[data-unplug]');if(!b)return;const m=MODS.find(x=>x.id===b.dataset.unplug);m.port=null;wiringMsg('« '+m.name+' » débranché.');generate(false);drawWiring();});
+MODS.forEach(m=>$(m.sel).addEventListener('change',()=>{const u=MODS.find(x=>x!==m&&x.port===$(m.sel).value);if(u){u.port=null;}m.port=$(m.sel).value;drawWiring();generate(false);}));
+drawWiring();
+// --- fin câblage graphique ---
 ws.addChangeListener(e=>{if(!e.isUiEvent)generate(false);});
 $('generate').onclick=()=>generate(true);
 $('reset').onclick=()=>{if(confirm('Effacer le programme ?')){ws.clear();generate(false);}};
