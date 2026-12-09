@@ -185,20 +185,20 @@ else g+='<rect x="12.4" y="4" width="3.6" height="3.6" rx="0.5" fill="#f4f1ea"/>
 return flip?'<g transform="translate(20 0) scale(-1 1)">'+g+'</g>':g;
 }
 function shieldSVG(){const X=SH.x,Y=SH.y,P=(x,y)=>(X+x)+' '+(Y+y);let t='';
-t+='<path d="M'+P(0,0)+'L'+P(66.04,0)+'L'+P(66.04,13.2)+'L'+P(68.58,15.7)+'L'+P(68.58,47.6)+'L'+P(66.04,50.2)+'L'+P(66.04,53.34)+'L'+P(0,53.34)+'Z" fill="#161616" stroke="#000" stroke-width="0.3"/>';
-[[15.24,2.54],[66.04,17.78],[66.04,45.72]].forEach(([x,y])=>{t+='<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="1.6" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.25"/>';});
-const hdr=(x1,x2,y)=>{let h='<rect x="'+(X+x1)+'" y="'+(Y+y)+'" width="'+(x2-x1)+'" height="2.4" fill="#1f5fd6"/>';for(let x=x1+1.27;x<x2-0.5;x+=2.54)h+='<rect x="'+(X+x-0.45)+'" y="'+(Y+y+0.75)+'" width="0.9" height="0.9" fill="#0b2a66"/>';return h;};
+t+='<path d="M'+P(0,0)+'L'+P(66.04,0)+'L'+P(66.04,13.2)+'L'+P(68.58,15.7)+'L'+P(68.58,47.6)+'L'+P(66.04,50.2)+'L'+P(66.04,53.34)+'L'+P(0,53.34)+'Z" fill="#23272d" stroke="#0e1013" stroke-width="1.1" stroke-linejoin="round"/>';
+[[15.24,2.54],[66.04,17.78],[66.04,45.72]].forEach(([x,y])=>{t+='<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="2.1" fill="#3a3f46"/><circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="1.45" fill="#ffffff" stroke="#0e1013" stroke-width="0.35"/>';});
+const hdr=(x1,x2,y)=>{let h='<rect x="'+(X+x1)+'" y="'+(Y+y)+'" width="'+(x2-x1)+'" height="2.4" rx="0.6" fill="#2f74e6" stroke="#1a4aa8" stroke-width="0.35"/>';for(let x=x1+1.27;x<x2-0.5;x+=2.54)h+='<rect x="'+(X+x-0.45)+'" y="'+(Y+y+0.75)+'" width="0.9" height="0.9" rx="0.2" fill="#0d2d6e"/>';return h;};
 t+=hdr(18.0,42.9,0.9)+hdr(44.5,65.4,0.9)+hdr(26.2,47.4,49.6)+hdr(49.4,64.8,49.6);
-t+='<rect x="'+(X+3.5)+'" y="'+(Y+50)+'" width="5.6" height="2.6" rx="0.3" fill="#c9c9c9"/><rect x="'+(X+6.6)+'" y="'+(Y+50.4)+'" width="1.9" height="1.8" fill="#555"/><text x="'+(X+6.3)+'" y="'+(Y+49.2)+'" font-size="1.4" fill="#fff" text-anchor="middle">3V3 · VCC · 5V</text>';
-t+='<rect x="'+(X+13.4)+'" y="'+(Y+50)+'" width="4.2" height="2.6" rx="0.4" fill="#d8d8d8"/><circle cx="'+(X+15.5)+'" cy="'+(Y+51.3)+'" r="0.9" fill="#8a8a8a"/><text x="'+(X+15.5)+'" y="'+(Y+49.2)+'" font-size="1.4" fill="#fff" text-anchor="middle">RST</text>';
-t+='<circle cx="'+(X+22.6)+'" cy="'+(Y+50.6)+'" r="1.2" fill="#3ddc5a"/><text x="'+(X+22.6)+'" y="'+(Y+48.6)+'" font-size="1.3" fill="#fff" text-anchor="middle">PWR</text>';
-t+='<rect x="'+(X+61.2)+'" y="'+(Y+21)+'" width="5" height="7.4" fill="#2a2a2a" stroke="#fff" stroke-width="0.2"/>';[0,1].forEach(i=>[0,1,2].forEach(j=>{t+='<circle cx="'+(X+62.5+i*2.54)+'" cy="'+(Y+22.3+j*2.4)+'" r="0.55" fill="#d9a520"/>';}));t+='<text x="'+(X+63.7)+'" y="'+(Y+20.2)+'" font-size="1.5" fill="#fff" text-anchor="middle">ISP</text>';
+t+='<rect x="'+(X+3.5)+'" y="'+(Y+50)+'" width="5.6" height="2.6" rx="0.7" fill="#d6d6d6" stroke="#8c8c8c" stroke-width="0.3"/><rect x="'+(X+6.6)+'" y="'+(Y+50.4)+'" width="1.9" height="1.8" rx="0.4" fill="#4a4a4a"/><text x="'+(X+6.3)+'" y="'+(Y+49.2)+'" font-size="1.4" fill="#fff" text-anchor="middle">3V3 · VCC · 5V</text>';
+t+='<rect x="'+(X+13.4)+'" y="'+(Y+50)+'" width="4.2" height="2.6" rx="0.7" fill="#e2e2e2" stroke="#8c8c8c" stroke-width="0.3"/><circle cx="'+(X+15.5)+'" cy="'+(Y+51.3)+'" r="0.95" fill="#6d6d6d"/><text x="'+(X+15.5)+'" y="'+(Y+49.2)+'" font-size="1.4" fill="#fff" text-anchor="middle">RST</text>';
+t+='<circle cx="'+(X+22.6)+'" cy="'+(Y+50.6)+'" r="1.3" fill="#2fc24f" stroke="#17742d" stroke-width="0.3"/><circle cx="'+(X+22.2)+'" cy="'+(Y+50.2)+'" r="0.4" fill="#b9f5c6"/><text x="'+(X+22.6)+'" y="'+(Y+48.6)+'" font-size="1.3" fill="#fff" text-anchor="middle">PWR</text>';
+t+='<rect x="'+(X+61.2)+'" y="'+(Y+21)+'" width="5" height="7.4" rx="0.6" fill="#2c3036" stroke="#d0d0d0" stroke-width="0.25"/>';[0,1].forEach(i=>[0,1,2].forEach(j=>{t+='<circle cx="'+(X+62.5+i*2.54)+'" cy="'+(Y+22.3+j*2.4)+'" r="0.55" fill="#d9a520"/>';}));t+='<text x="'+(X+63.7)+'" y="'+(Y+20.2)+'" font-size="1.5" fill="#fff" text-anchor="middle">ISP</text>';
 t+='<text x="'+(X+SH.w/2)+'" y="'+(Y+SH.h+5)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Grove Base Shield V2 · 68,6 × 53,3 mm</text><text x="'+(X+SH.w/2)+'" y="'+(Y+SH.h+8.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">d\'après la vue de dessus du fabricant</text>';
 return t;}
 function connSVG(id,c,ok,used){let t='<g data-conn="'+id+'" tabindex="0" role="button" aria-label="Connecteur '+id+(used?', utilisé par '+used.name:'')+'" style="cursor:pointer">';
 t+='<rect x="'+(c.x-0.9)+'" y="'+(c.y-0.9)+'" width="'+(c.w+1.8)+'" height="'+(c.h+1.8)+'" rx="1" fill="'+(ok?'#20b9b7':'transparent')+'" opacity="0.6"/>';
-t+='<rect x="'+c.x+'" y="'+c.y+'" width="'+c.w+'" height="'+c.h+'" rx="0.5" fill="#f2efe8" stroke="'+(used?'#20b9b7':'#bdb6aa')+'" stroke-width="'+(used?0.7:0.2)+'"/>';
-const sx=c.side?c.x+0.7:c.x+1,sw=c.side?4.6:c.w-2;t+='<rect x="'+sx+'" y="'+(c.y+1)+'" width="'+sw+'" height="'+(c.h-2)+'" rx="0.3" fill="#ddd6c9"/>';
+t+='<rect x="'+(c.x+0.3)+'" y="'+(c.y+0.4)+'" width="'+c.w+'" height="'+c.h+'" rx="0.9" fill="#0b0d10" opacity="0.5"/><rect x="'+c.x+'" y="'+c.y+'" width="'+c.w+'" height="'+c.h+'" rx="0.9" fill="#f6f3ec" stroke="'+(used?'#20b9b7':'#a9a193')+'" stroke-width="'+(used?0.8:0.35)+'"/>';
+const sx=c.side?c.x+0.7:c.x+1,sw=c.side?4.6:c.w-2;t+='<rect x="'+sx+'" y="'+(c.y+1)+'" width="'+sw+'" height="'+(c.h-2)+'" rx="0.5" fill="#e4ddd0"/>';
 const px=c.side?c.x+3:c.x+c.w/2;[0,1,2,3].forEach(k=>{t+='<circle cx="'+px+'" cy="'+(c.y+2.1+k*2)+'" r="0.45" fill="#d9a520"/>';});
 const lx=c.side?c.x+c.w+0.4:c.x+c.w+0.6;c.pins.forEach((p,k)=>{t+='<text x="'+lx+'" y="'+(c.y+2.5+k*2)+'" font-size="'+(c.side?1:1.15)+'" fill="#e8e8e8">'+p+'</text>';});
 const name=id.startsWith('I2C')?'I2C':id;
