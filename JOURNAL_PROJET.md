@@ -184,3 +184,23 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Point à vérifier dans le profil du shield (corrigé le même jour, formulation initiale trop affirmative) : selon la convention Grove, le connecteur A3 porterait A3 (fil jaune) et A4 (fil blanc), et A4 est aussi la ligne SDA de l'I²C sur l'Uno. Non confirmé sur la documentation officielle du Base Shield V2 : à vérifier au multimètre ou sur le schéma. Même dans ce cas, le conflit ne concerne que les modules qui utilisent le fil blanc (par exemple le joystick), pas les capteurs à un seul signal.
 
 **Niveau de validation :** fichiers relus et JSON contrôlé ; aucune donnée technique vérifiée sur fiche fabricant ni sur le matériel.
+
+
+## 9 décembre 2026 — Prototype du câblage graphique (luminosité + DEL)
+
+- Objectif : remplacer progressivement les listes déroulantes de l'étape ① par un schéma de câblage, en attendant le test matériel.
+- Règles de dessin reprises des échanges avec ChatGPT : vue de dessus, cinq formats Grove (1×1 = 20 × 20 mm, 1×2 = 20 × 40 mm, 1×3 = 20 × 60 mm, 2×2 = 40 × 40 mm, 2×3 = 40 × 60 mm), proportions identiques entre tous les modules ; style des planches validées (circuit bleu, connecteur blanc à gauche, trous de fixation et encoches).
+- Ajout dans `vaublocks/index.html` :
+  - Grove Base Shield V2.1 dessiné à 69 × 53 mm, avec ses 16 connecteurs (A0–A3, D2–D8, 4 × I²C, UART) ; capteur de luminosité et DEL au format 1×1 (20 × 20 mm), à la même échelle (1 unité du dessin = 1 mm).
+  - Branchement au clic : module, puis connecteur. Câble dessiné entre les deux.
+  - Contrôles : module analogique uniquement sur A0–A3, sortie numérique uniquement sur D2–D8, connecteurs I²C et UART refusés pour ces modules, connecteur déjà occupé refusé ; message explicatif à chaque refus.
+  - Synchronisation dans les deux sens avec les listes, les étiquettes des blocs et le code généré ; avertissement dans le code si un module utilisé n'est pas branché.
+  - Liste du capteur de luminosité limitée à A0–A3 (le shield n'a pas de connecteur Grove A4 ou A5).
+  - Utilisable au clavier (Tab puis Entrée).
+- **Limite :** la disposition des connecteurs sur le shield est indicative (planche ChatGPT) et doit être calée sur une photo ou le schéma de la carte réelle. Les formats des autres modules restent à associer à leur référence.
+- Tests : `vaublocks/tests/test-cablage.py` (Chrome sans connexion, Blockly simulé) : branchement, refus des mauvais connecteurs, synchronisation liste ↔ schéma ↔ code, débranchement ; aucune erreur JavaScript. Les 9 programmes de référence du générateur restent conformes.
+- À vérifier par l'enseignant : utilisation réelle dans le navigateur avec Blockly, sur ordinateur et sur tablette. Aucun test sur carte.
+- **Règle ajoutée par l'enseignant : les câbles ne doivent pas se croiser.** Les modules branchés se placent désormais automatiquement à gauche ou à droite du shield (3 emplacements de chaque côté). VAUBLOCKS essaie toutes les dispositions et retient la plus courte sans aucun croisement ; s'il n'en existe pas, un message le signale. Testé sur les 28 combinaisons luminosité (A0–A3) × DEL (D2–D8) : aucun croisement.
+- Limite connue : un câble peut encore passer au-dessus d'un autre connecteur du shield (sans croiser de câble).
+- **Shield redessiné d'après la vue de dessus du fabricant** fournie par l'enseignant (avec règles graduées) : position et taille de chaque connecteur mesurées sur l'image (échelle 4,92 px/mm), contour de l'Arduino Uno (68,58 × 53,34 mm), carte noire, barrettes bleues, 4 connecteurs analogiques sur le bord gauche (A3 en haut, A0 en bas), grille de 12 connecteurs (D4 D3 D2 UART / D8 D7 D6 D5 / 4 × I2C), sélecteur 3V3/5V, RST, voyant PWR, connecteur ISP, broches sérigraphiées à côté de chaque connecteur. Les trois trous de fixation visibles concordent avec les cotes standard de l'Uno.
+- **Conflit A3 / I²C confirmé par la sérigraphie** : le connecteur A3 porte « GND VCC A4 A3 », il utilise donc bien A4 (SDA). Le conflit ne concerne toujours que les modules qui se servent du deuxième fil. Profil `grove_base_shield_v2.json` passé en `manufacturer_declared`.

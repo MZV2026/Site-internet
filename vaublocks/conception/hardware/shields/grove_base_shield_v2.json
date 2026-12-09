@@ -74,5 +74,5 @@
     "I2C": "I2C connectors share SDA/SCL; multiple devices may coexist if addresses differ. Detect address collisions.",
     "UART": "D0/D1 shared with hardware serial; possible conflict with serial upload/communication."
   },
-  "reliability": "Mapping rapporté dans les échanges, à vérifier sur schéma fabricant exact V2.1."
+  "reliability": "manufacturer_declared : brochage des connecteurs lu sur la sérigraphie de la vue de dessus du fabricant (9 décembre 2026), par exemple A3 = A3/A4, D4 = D4/D5, I2C = SDA/SCL, UART = RX/TX. Reste à confirmer sur la carte physique."
 }
