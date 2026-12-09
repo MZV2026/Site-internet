@@ -206,3 +206,4 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Conflit A3 / I²C confirmé par la sérigraphie** : le connecteur A3 porte « GND VCC A4 A3 », il utilise donc bien A4 (SDA). Le conflit ne concerne toujours que les modules qui se servent du deuxième fil. Profil `grove_base_shield_v2.json` passé en `manufacturer_declared`.
 - **9 décembre 2026 — Essai par l'enseignant :** le câblage graphique a été essayé en ligne avec le vrai Blockly (PR #15 fusionnée) ; retour positif. Reste non testé sur carte.
 - **9 décembre 2026 — Repères d'étapes :** les pastilles bleues numérotées 1, 2, 3 du parcours sont reprises devant le titre de chaque fenêtre (Affectation, Programmation, Code généré), à la place des caractères ①②③.
+- Fenêtre 3 renommée « Code à téléverser sur la carte », pour correspondre à l'étape 3 « Test sur la carte ».
