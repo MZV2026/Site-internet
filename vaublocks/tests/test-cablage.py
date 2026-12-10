@@ -41,16 +41,22 @@ with sync_playwright() as p:
     tb = pg.evaluate("JSON.stringify(window.__toolbox)")
     res["blocs bleus proposés"] = sorted(set(x for x in ["vb_light_read","vb_temp_read","vb_button_pressed","vb_pir_detect","vb_ultra_cm","vb_led_on","vb_pot_read"] if x in tb))
     # règle : pas de croisement, sur des montages tirés au hasard
-    random.seed(1); bad = []; ultra_top = 0
+    random.seed(1); bad = []; ultra_top = 0; act_ok = act_n = sens_ok = sens_n = 0
+    SIDES = "()=>VB_TEST.insts().filter(i=>i.port).map(i=>{const r=document.querySelector('[data-mod=\"'+i.uid+'\"]').getBoundingClientRect(),s=document.querySelector('#wiring svg path').getBoundingClientRect();return [i.type,r.bottom<s.top+5?'haut':r.left>s.right-5?'droite':r.right<s.left+5?'gauche':'bas'];})"
     A = ["A0","A1","A2","A3"]; D = ["D2","D3","D4","D5","D6","D7","D8"]
     for essai in range(40):
         a = random.sample(A, 2); d = random.sample(D, 4)
         ports = {"m1": a[0], "m4": a[1], "m3": d[0], "m5": d[1], "m6": d[2], "m2": d[3]}
         pg.evaluate("p=>{VB_TEST.insts().forEach(i=>i.port=p[i.uid]||null);VB_TEST.refreshAll();}", ports)
         if pg.get_attribute("#wiring svg", "data-crossings") != "0": bad.append(ports)
+        for typ, side in pg.evaluate(SIDES):
+            if typ == "led": act_n += 1; act_ok += side == "haut"
+            elif typ != "ultra": sens_n += 1; sens_ok += side in ("gauche", "droite")
         if pg.evaluate("()=>{const r=document.querySelector('[data-mod=\"m6\"]').getBoundingClientRect(),s=document.querySelector('#wiring svg path').getBoundingClientRect();return r.bottom<s.top+5;}"): ultra_top += 1
     res["montages à 6 modules avec croisement (sur 40)"] = len(bad)
     res["télémètre placé au-dessus du shield (sur 40)"] = ultra_top
+    res["actionneurs au-dessus du shield"] = "%d/%d" % (act_ok, act_n)
+    res["capteurs sur les côtés"] = "%d/%d" % (sens_ok, sens_n)
     pg.evaluate("p=>{VB_TEST.insts().forEach(i=>i.port=p[i.uid]||null);VB_TEST.refreshAll();}", {"m1":"A0","m4":"A2","m3":"D2","m5":"D4","m6":"D7","m2":"D6"})
     pg.locator("#wiring svg").screenshot(path="cablage-test.png")
     # retirer un module

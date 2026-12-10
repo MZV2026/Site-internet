@@ -248,3 +248,9 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Nouveau fichier `vaublocks/conception/RESSOURCES.md`** : Gotronic (catalogue Grove et fiches déjà utilisées : ultrasons, température, joystick, Base Shield) et Seeed Studio (wiki Grove System : 5 formats, couleurs et brochage des connecteurs ; wiki du joystick).
 - **Joystick redessiné à 40 × 33 mm** d'après la fiche Gotronic (40 × 33 × 20 mm ; ce n'est pas un format 2×2 standard, la cote de 33 mm reste à contrôler sur le module réel). Plage indiquée dans l'aide des blocs corrigée : 200 à 700 (fiche Gotronic), 1023 quand on appuie.
 - Statut : dimension **documentée (distributeur)**, non mesurée sur le matériel.
+
+## 10 décembre 2026 — Règle de disposition : actionneurs en haut, capteurs sur les côtés
+
+- **Règle validée par l'enseignant** : les actionneurs (DEL, puis buzzer, servomoteur… quand ils seront ajoutés) se placent au-dessus du shield, les capteurs sur les côtés. Le télémètre à ultrasons reste une exception (au-dessus). Les règles « pas de croisement » et « regroupement des modules de même type » restent prioritaires.
+- Mise en œuvre : point de départ de la recherche avec les actionneurs en haut (dans l'ordre des connecteurs), pénalités pour un actionneur hors du haut et pour un capteur en haut ou en bas.
+- Tests (40 montages aléatoires de 6 modules) : aucun croisement ; capteurs sur les côtés 158/160 ; DEL au-dessus 31/40 (les autres cas : la place du haut est prise par le télémètre ou un câble se croiserait) ; télémètre au-dessus 27/40 (31 auparavant, il partage maintenant le haut avec les DEL). Cas signalé (DEL sur D8 et D6) : les deux DEL sont au-dessus, côte à côte. Générateur 15/15.

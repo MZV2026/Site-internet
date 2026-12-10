@@ -261,12 +261,16 @@ const ultraOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>i.type==='ultra').length;
 let split=0;const sideOf={};['L','R','T','B'].forEach(sd=>cfg[sd].forEach(i=>{sideOf[i.uid]=sd;}));all.forEach((a,x)=>all.slice(x+1).forEach(b=>{if(a.type===b.type&&sideOf[a.uid]!==sideOf[b.uid])split++;}));
 // ...et côte à côte : un autre module intercalé entre deux modules de même type est pénalisé
 ['L','R','T','B'].forEach(sd=>{const l=cfg[sd];l.forEach((m,x)=>{const y=l.findIndex((n,k)=>k>x&&n.type===m.type);if(y>x+1)split+=y-x-1;});});
-return {geo,cross,cost:cross*1e5+len+15*(cfg.T.length+cfg.B.length)+400*ultraOff+120*split};
+// règle de l'enseignant : actionneurs (DEL, buzzer, servomoteur…) au-dessus du shield, capteurs sur les côtés
+const actOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>TYPES[i.type].dir==='out').length;
+const sensOff=[].concat(cfg.T,cfg.B).filter(i=>TYPES[i.type].dir!=='out'&&i.type!=='ultra').length;
+return {geo,cross,cost:cross*1e5+len+15*(cfg.T.length+cfg.B.length)+400*ultraOff+300*actOff+150*sensOff+120*split};
 }
 function layout(){
 const placed=INSTS.filter(i=>i.port);
 let cfg={L:[],R:[],T:[],B:[]};
-placed.forEach(i=>{(i.type==='ultra'?cfg.T:CONN[i.port].kind==='A'?cfg.L:cfg.R).push(i);});
+placed.forEach(i=>{(i.type==='ultra'||TYPES[i.type].dir==='out'?cfg.T:CONN[i.port].kind==='A'?cfg.L:cfg.R).push(i);});
+cfg.T.sort((a,b)=>CONN[a.port].ax-CONN[b.port].ax);
 cfg.L.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay);cfg.R.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay||CONN[b.port].ax-CONN[a.port].ax);
 let best=evalCfg(cfg);
 // générateur pseudo-aléatoire initialisé par le montage : la même configuration donne toujours le même dessin
