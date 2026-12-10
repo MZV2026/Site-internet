@@ -32,6 +32,7 @@ Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connect�
 3. Ne passer une tâche à « terminée » qu'après vérification.
 4. Distinguer les éléments documentés, déduits et testés sur le matériel.
 5. Actualiser en même temps le tableau de bord HTML et ce journal.
+6. Dimensions des modules Grove : d'abord la fiche produit Gotronic, sinon le wiki Seeed Studio (système Grove). Liste des sources : `vaublocks/conception/RESSOURCES.md`.
 
 
 ## 28 novembre 2026 — Identité visuelle et première prise en main de VAUBLOCKS
@@ -240,3 +241,10 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Blocs « valeur » conservés** (choix de l'enseignant) plutôt que la version « dans [variable] » de l'archive.
 - **Disposition améliorée (retour de l'enseignant)** : les modules de même type sont regroupés du même côté et côte à côte. Cas signalé (DEL sur D8 et D6, PIR sur D5) : les deux DEL sont maintenant ensemble.
 - Tests : générateur 15/15 (joystick compris, syntaxe C++ vérifiée) ; navigateur : conflits de broches, regroupement, aucun croisement sur 40 montages de 6 modules.
+
+## 10 décembre 2026 — Sources des dimensions Grove et joystick à l'échelle
+
+- **Règle de l'enseignant** : les dimensions des modules Grove se cherchent d'abord sur la fiche produit Gotronic, sinon sur le wiki Seeed Studio « Grove System ». Règle ajoutée aux règles de mise à jour (n° 6).
+- **Nouveau fichier `vaublocks/conception/RESSOURCES.md`** : Gotronic (catalogue Grove et fiches déjà utilisées : ultrasons, température, joystick, Base Shield) et Seeed Studio (wiki Grove System : 5 formats, couleurs et brochage des connecteurs ; wiki du joystick).
+- **Joystick redessiné à 40 × 33 mm** d'après la fiche Gotronic (40 × 33 × 20 mm ; ce n'est pas un format 2×2 standard, la cote de 33 mm reste à contrôler sur le module réel). Plage indiquée dans l'aide des blocs corrigée : 200 à 700 (fiche Gotronic), 1023 quand on appuie.
+- Statut : dimension **documentée (distributeur)**, non mesurée sur le matériel.
