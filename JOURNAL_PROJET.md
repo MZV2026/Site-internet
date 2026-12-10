@@ -281,3 +281,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 
 - **Précision de l'enseignant** (photos Seeed, dont la vue de dessous avec règles graduées) : les cotes Gotronic « 40 x 33 x 20 mm » correspondent en réalité à 40 × 20 mm de carte (format Grove 1×2) et 33 mm de hauteur avec la manette.
 - **Joystick redessiné** d'après la photo de dessus (mesurée à 15,4 px/mm) : carte 40 × 20 mm ; manette ronde d'environ 27 mm de diamètre, centrée à 19 mm du bord opposé au connecteur, qui dépasse d'environ 3,7 mm de chaque côté de la carte ; connecteur Grove sur le petit côté ; flèches sérigraphiées de l'autre côté. Encombrement vu de dessus : 40 × 27,5 mm. Mention « à vérifier » retirée.
+
+## 10 décembre 2026 — Références réelles des actionneurs (liens Gotronic de l'enseignant)
+
+- **Buzzer Grove 107020000** : 20 × 20 mm (Gotronic) ; redessiné en 1×1. Modèle actif (précision de l'enseignant).
+- **Servomoteur 180° = DFRobot DF9GMS (SER0006)**, et non le servomoteur Grove 316010005 supposé : corps 22 × 12,5 × 29,5 mm, course 2 × 90°, connecteur JR.
+- **Servomoteur à rotation continue = Feetech FS90R**, et non le FT90R supposé : corps 23 × 12 × 28 mm, 4,8 à 6 V.
+- Les deux servomoteurs ont une prise JR : **un câble adaptateur Grove est nécessaire** (confirmé par l'enseignant). Le dessin montre le cordon terminé par la fiche Grove de l'adaptateur.
+- Code inchangé (bibliothèque Servo, 0–180° ; rotation continue : 90 = arrêt). À vérifier sur le matériel : le FS90R peut nécessiter un réglage de son point milieu (potentiomètre sous le boîtier) pour s'arrêter exactement à 90.
