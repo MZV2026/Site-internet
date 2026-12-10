@@ -276,3 +276,8 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **À vérifier** : référence exacte du servomoteur à rotation continue (FT90R supposé, d'après la conception avec ChatGPT ; son connecteur est un JR, il faut un câble adaptateur Grove) ; sens réel de rotation et point d'arrêt (90) sur le matériel ; le buzzer est actif (un son fixe).
 - Câblage : les noms longs réservent leur largeur au-dessus et en dessous du shield (plus de chevauchement des étiquettes).
 - Tests : générateur 19/19 (4 nouveaux cas, syntaxe C++ vérifiée avec g++) ; navigateur : montage luminosité + DEL + relais + buzzer + 2 servomoteurs sans croisement, 7 blocs proposés, aucune erreur JavaScript. Non testé sur carte.
+
+## 10 décembre 2026 — Joystick : correction de la lecture des cotes
+
+- **Précision de l'enseignant** (photos Seeed, dont la vue de dessous avec règles graduées) : les cotes Gotronic « 40 x 33 x 20 mm » correspondent en réalité à 40 × 20 mm de carte (format Grove 1×2) et 33 mm de hauteur avec la manette.
+- **Joystick redessiné** d'après la photo de dessus (mesurée à 15,4 px/mm) : carte 40 × 20 mm ; manette ronde d'environ 27 mm de diamètre, centrée à 19 mm du bord opposé au connecteur, qui dépasse d'environ 3,7 mm de chaque côté de la carte ; connecteur Grove sur le petit côté ; flèches sérigraphiées de l'autre côté. Encombrement vu de dessus : 40 × 27,5 mm. Mention « à vérifier » retirée.
