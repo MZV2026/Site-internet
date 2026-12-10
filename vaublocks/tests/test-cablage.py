@@ -10,9 +10,10 @@ defineBlocksWithJsonArray(){},
 inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},updateToolbox(t){window.__toolbox=t;}};}};
 """
 def add(pg, t):
-    # ajoute un module en choisissant son nom dans le menu déroulant de sa famille
-    sel = pg.evaluate("t=>{const s=[...document.querySelectorAll('.cat-sel')].find(x=>x.querySelector('option[value=\"'+t+'\"]'));return s?'select[data-fam=\"'+s.dataset.fam+'\"]':null;}", t)
-    pg.select_option(sel, t)
+    # ajoute un module : ouvrir le menu de sa famille puis cliquer sur son nom
+    fam = pg.evaluate("t=>{const i=CATALOGUE_FAM(t);return i;}".replace("CATALOGUE_FAM(t)", "VB_TEST.famOf(t)"), t)
+    pg.click('.cat-btn[data-fam="%s"]' % fam)
+    pg.click('.cat-item[data-add="%s"]' % t)
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -41,8 +42,17 @@ with sync_playwright() as p:
     # mode libre : ajout de capteurs
     for t in ["button", "temp", "pir", "ultra"]:
         add(pg, t)
-    res["6 modules : menus toujours actifs"] = pg.locator(".cat-sel:disabled").count() == 0
-    res["menus par famille"] = pg.locator(".cat-sel").count()
+    res["menus par famille"] = pg.locator(".cat-btn").count()
+    pg.click('.cat-btn[data-fam="0"]')
+    noms = pg.evaluate("[...document.querySelectorAll('.cat-pop .cat-item')].map(b=>b.dataset.name)")
+    res["capteurs par ordre alphabétique"] = noms == sorted(noms, key=lambda x: x.lower().replace("é", "e"))
+    pg.hover('.cat-item[data-prev="ultra"]')
+    res["survol : aperçu du télémètre"] = pg.locator(".cat-prev").inner_text().replace("\n", " ")
+    pg.hover('.cat-item[data-name="Capteur suiveur de ligne"]')
+    res["survol : élément à venir"] = pg.locator(".cat-prev").inner_text().replace("\n", " ")
+    pg.locator("#montage").screenshot(path="menu-apercu.png")
+    pg.keyboard.press("Escape")
+    res["Échap ferme le menu"] = pg.locator(".cat-pop").count() == 0
     res["compteur"] = pg.locator(".cat-count").inner_text()
     res["modules après ajout"] = pg.locator("[data-mod]").count()
     tb = pg.evaluate("JSON.stringify(window.__toolbox)")
@@ -77,7 +87,7 @@ with sync_playwright() as p:
     res["abribus : modules"] = pg.evaluate("VB_TEST.insts().map(i=>i.label)")
     res["abribus : message"] = pg.locator("#wiringMsg").inner_text()
     res["abribus : bouton Retirer absent"] = pg.locator("[data-remove]").count() == 0
-    res["abribus : catalogue masqué"] = pg.locator(".cat-sel").count() == 0
+    res["abribus : catalogue masqué"] = pg.locator(".cat-btn").count() == 0
     # cas signalé par l'enseignant : les deux DEL doivent être regroupées du même côté
     pg.goto(page_path.as_uri())
     for t in ["led", "pir"]: add(pg, t)
@@ -109,7 +119,9 @@ with sync_playwright() as p:
     pg.goto(page_path.as_uri())
     for t in ["temp", "pot", "light", "button", "pir", "ultra", "buzzer", "servo", "cservo"]: add(pg, t)
     res["11 modules ajoutés"] = pg.evaluate("VB_TEST.insts().length")
-    res["plus de connecteur libre (DEL refusée)"] = pg.evaluate("()=>[...document.querySelectorAll('.cat-sel option')].some(o=>o.disabled&&o.textContent.startsWith('DEL'))")
+    pg.click('.cat-btn[data-fam="2"]')
+    res["plus de connecteur libre (DEL refusée)"] = pg.evaluate("()=>{const b=document.querySelector('.cat-item[data-name=\"DEL\"]');return !!b&&b.getAttribute('aria-disabled')==='true'&&!b.dataset.add;}")
+    pg.keyboard.press("Escape")
     res["compteur 11"] = pg.locator(".cat-count").inner_text()
     random.seed(2); bad11 = 0
     for essai in range(15):

@@ -312,3 +312,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Compteur : « x modules · libres : n A, n D » ; au-delà de 6, simple remarque « schéma chargé : en classe, 5 ou 6 modules suffisent souvent ».
 - **Disposition sans croisement renforcée** pour les montages chargés (recherche qui accepte parfois une étape moins bonne pour sortir des impasses, et qui continue tant qu'il reste un croisement) : 15 montages aléatoires de 11 modules, aucun croisement (4 sur 15 avec l'ancienne recherche) ; calcul en 30 à 150 ms. Montages de 6 modules : toujours aucun croisement sur 40.
 - Tests : générateur 19/19 ; navigateur : 11 modules ajoutés, DEL refusée quand les connecteurs numériques sont tous pris, aucune erreur JavaScript.
+
+## 10 décembre 2026 — Menus du mode libre : ordre alphabétique et aperçu au survol
+
+- **Demande de l'enseignant** : éléments rangés par ordre alphabétique ; l'image du module apparaît au survol pour lever les hésitations.
+- Les menus natifs du navigateur ne peuvent pas afficher d'image : **menus déroulants reconstruits** (un bouton par famille, liste à gauche, aperçu à droite).
+- Liste par ordre alphabétique (ordre français, accents compris) ; survoler un élément, ou le parcourir au clavier (flèches haut/bas), affiche son **dessin vue de dessus, à la même échelle pour tous** (3 px par mm), avec sa référence et ses dimensions ; éléments « à venir » ou sans connecteur libre grisés, avec « illustration à venir » le cas échéant ; clic = ajout ; Échap ou clic ailleurs = fermeture.
+- Téléphone : la liste s'ouvre sur toute la largeur, l'aperçu en dessous (au toucher, l'aperçu s'affiche au moment du choix).
+- Tests navigateur : ordre alphabétique, aperçu au survol, fermeture par Échap, ajout par le menu, aucune erreur JavaScript ; générateur 19/19.
