@@ -45,7 +45,7 @@ with sync_playwright() as p:
     res["menus par famille"] = pg.locator(".cat-btn").count()
     pg.click('.cat-btn[data-fam="0"]')
     noms = pg.evaluate("[...document.querySelectorAll('.cat-pop .cat-item')].map(b=>b.dataset.name)")
-    res["capteurs par ordre alphabétique"] = noms == sorted(noms, key=lambda x: x.lower().replace("é", "e"))
+    res["capteurs rangés par fonction"] = pg.evaluate("[...document.querySelectorAll('.cat-pop li')].map(l=>l.classList.contains('cat-sub')?'['+l.textContent+']':l.textContent.replace(/ à venir$/,''))")
     pg.hover('.cat-item[data-prev="ultra"]')
     res["survol : aperçu du télémètre"] = pg.locator(".cat-prev").inner_text().replace("\n", " ")
     pg.hover('.cat-item[data-name="Capteur suiveur de ligne"]')

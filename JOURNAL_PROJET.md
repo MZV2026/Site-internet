@@ -347,3 +347,9 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Fichiers** : `maquette-designer/geometrie.js` (contours, vérifications, triangulation par bandes verticales, STL, SVG) ; `maquette-designer/designer.js` (éditeur). Les caractéristiques et dessins des modules Grove sont désormais partagés avec VAUBLOCKS dans `vaublocks/grove-modules.js` (déplacés sans modification ; tests VAUBLOCKS toujours conformes).
 - **Tests** : `maquette-designer/tests/test-geometrie.js` 45/45 (dont 40 plaques aléatoires très percées : surface exacte, maillage fermé, volume = surface × épaisseur ; plaque invalide refusée) ; `maquette-designer/tests/test-designer.py` (Chrome) : 4 gabarits sans problème, STL fermés, SVG en mm, ajout, glisser, annulation, blocage puis déblocage de l'export, rotation, impression, sauvegarde après rechargement, téléphone sans défilement horizontal, aucune erreur JavaScript.
 - **Dimensions à vérifier sur le matériel** : roue Ø 65 (largeur ≈ 26 mm), roue folle Ø 25, coupleur 4 AA à plat (≈ 62 × 58). Non testé : impression réelle d'un STL et découpe laser.
+
+## 10 décembre 2026 — Menu « Capteurs » rangé par fonction
+
+- **Demande de l'enseignant** : dans le menu des capteurs (mode libre), un classement par fonction est plus logique que l'ordre alphabétique.
+- Le menu « Capteurs » affiche maintenant des intertitres : Lumière ; Température et humidité de l'air ; Présence et mouvement ; Distance et obstacles ; Suivi de ligne ; Eau et sol. Ordre alphabétique à l'intérieur de chaque groupe. Les autres familles restent par ordre alphabétique. Aperçu au survol inchangé.
+- Tests navigateur conformes, aucune erreur JavaScript.
