@@ -88,9 +88,9 @@ a{color:inherit}button{font:inherit;cursor:pointer}:focus-visible{outline:3px so
 .pm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pm div{background:var(--tint);border-radius:8px;padding:8px 10px;font-size:15px}
 .pm b{display:block;font-size:13px}
-.ph{margin:0;background:var(--tint)}.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
-.ph figcaption a{color:inherit}.ph figcaption{font-size:13px;line-height:1.35;color:var(--soft);padding:5px 12px;height:calc(3 * 1.35em + 10px);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.ph .none{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;color:var(--soft);font-size:14px;background:var(--tint)}
+.ph{margin:0;background:var(--tint);flex:none}.ph .fr{position:relative;width:100%;height:0;padding-bottom:75%;background:#fff;overflow:hidden}.ph .fr img,.ph .fr .none{position:absolute;inset:0;width:100%;height:100%}.ph img{display:block;object-fit:contain}
+.ph figcaption a{color:inherit}.ph figcaption{font-size:13px;line-height:1.35;color:var(--soft);padding:5px 12px;height:62px;overflow:hidden;box-sizing:border-box}
+.ph .none{display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px;background:var(--tint)}
 .see{margin:auto 18px 18px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:22px;border:2px solid var(--wall);color:var(--wall);font-weight:700;text-decoration:none}
 .see svg{width:22px;height:22px}.see:hover{background:var(--wall);color:var(--wallink)}
 :root[data-theme=dark] .see{border-color:var(--gold);color:var(--gold)}
@@ -239,7 +239,7 @@ automobile:['Fardier de Cugnot','Benz Patent-Motorwagen','La Jamais Contente','F
 const qurl=q=>'https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search='+encodeURIComponent(q);
 /* Photos fournies par le professeur : clé "salle-numéro" (numéro de vitrine à partir de 1) → {f:'photos/fichier.jpg', c:'crédit et licence'} */
 const P={
-'eclairage-6':{f:'photos/eclairage-6.jpg',c:'Lampes LED : ampoule E27 ouverte, avec ses LED et son circuit électronique (<a href="https://commons.wikimedia.org/wiki/File:LED-E27-Light-Bulb-1134.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>) et spot LED (<a href="https://commons.wikimedia.org/wiki/File:LED-Strahler.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>)'},
+'eclairage-6':{f:'photos/eclairage-6.jpg',c:'Ampoule LED ouverte (<a href="https://commons.wikimedia.org/wiki/File:LED-E27-Light-Bulb-1134.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>) et spot LED (<a href="https://commons.wikimedia.org/wiki/File:LED-Strahler.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>)'},
 'eclairage-5':{f:'photos/eclairage-5.jpg',c:'Lampe fluocompacte à culot E27 — <a href="https://commons.wikimedia.org/wiki/File:Fluorescent_lamp_E_27.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> (auteur et licence sur la page)'},
 'eclairage-4':{f:'photos/eclairage-4.jpg',c:'Lampes halogènes : capsule Philips (<a href="https://commons.wikimedia.org/wiki/File:Braun_Camera-Werk_Novamat_M_330_-_Philips_halogen_lamp-2204.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>) et spots à réflecteur (<a href="https://commons.wikimedia.org/wiki/File:Halogen_lamp_macro_03.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>)'},
 'eclairage-3':{f:'photos/eclairage-3.jpg',c:'Ampoule à filament de carbone d\'Edison — <a href="https://commons.wikimedia.org/wiki/File:Edison_carbon_filament_light_bulb_(cropped).jpg" target="_blank" rel="noopener">Wikimedia Commons</a> (auteur et licence sur la page)'},
@@ -261,7 +261,7 @@ function show(id,focus){
  mini.innerHTML=r.v.map((v,i)=>`<li><button data-i="${i}" title="${v.n}"><span class="dot"></span><span class="y">${v.d.replace('Années ','').replace(' siècle','').replace('Début du ','').replace('Fin du ','')}</span></button></li>`).join('');
  const any=r.v.some((v,i)=>P[r.id+'-'+(i+1)]);
  track.innerHTML=r.v.map((v,i)=>{const ph=P[r.id+'-'+(i+1)],q=(Q[r.id]||[])[i]||v.n;return `<article class="vit" id="v${i}" aria-label="${v.d} – ${v.n}">
-  ${ph?`<figure class="ph"><img src="${ph.f}" alt="${v.n}" loading="lazy"><figcaption>${ph.c||''}</figcaption></figure>`:(any?`<figure class="ph"><div class="none">Photo à venir</div><figcaption></figcaption></figure>`:'')}
+  ${ph?`<figure class="ph"><div class="fr"><img src="${ph.f}" alt="${v.n}"></div><figcaption>${ph.c||''}</figcaption></figure>`:(any?`<figure class="ph"><div class="fr"><div class="none">Photo à venir</div></div><figcaption></figcaption></figure>`:'')}
   <div class="top"><div class="date">${v.d}</div><h3>${v.n}</h3><span class="en">Énergie : ${v.e}</span></div>
   <dl><div><dt>Comment ça marche ?</dt><dd>${v.p}</dd></div>
   <div><dt>Ce qui est nouveau</dt><dd>${v.i}</dd></div>
