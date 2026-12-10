@@ -89,7 +89,8 @@ a{color:inherit}button{font:inherit;cursor:pointer}:focus-visible{outline:3px so
 .pm div{background:var(--tint);border-radius:8px;padding:8px 10px;font-size:15px}
 .pm b{display:block;font-size:13px}
 .ph{margin:0;background:var(--tint)}.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
-.ph figcaption a{color:inherit}.ph figcaption{font-size:13px;color:var(--soft);padding:4px 12px}
+.ph figcaption a{color:inherit}.ph figcaption{font-size:13px;line-height:1.35;color:var(--soft);padding:5px 12px;height:calc(3 * 1.35em + 10px);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.ph .none{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;color:var(--soft);font-size:14px;background:var(--tint)}
 .see{margin:auto 18px 18px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:22px;border:2px solid var(--wall);color:var(--wall);font-weight:700;text-decoration:none}
 .see svg{width:22px;height:22px}.see:hover{background:var(--wall);color:var(--wallink)}
 :root[data-theme=dark] .see{border-color:var(--gold);color:var(--gold)}
@@ -258,8 +259,9 @@ function show(id,focus){
  $('#rTitle').textContent=r.name;$('#rIntro').textContent=r.intro;
  $('#rNeed').innerHTML=`<dt>Le besoin</dt><dd>${r.need}</dd><dt>La fonction principale</dt><dd>${r.fp}</dd>`;
  mini.innerHTML=r.v.map((v,i)=>`<li><button data-i="${i}" title="${v.n}"><span class="dot"></span><span class="y">${v.d.replace('Années ','').replace(' siècle','').replace('Début du ','').replace('Fin du ','')}</span></button></li>`).join('');
+ const any=r.v.some((v,i)=>P[r.id+'-'+(i+1)]);
  track.innerHTML=r.v.map((v,i)=>{const ph=P[r.id+'-'+(i+1)],q=(Q[r.id]||[])[i]||v.n;return `<article class="vit" id="v${i}" aria-label="${v.d} – ${v.n}">
-  ${ph?`<figure class="ph"><img src="${ph.f}" alt="${v.n}" loading="lazy"><figcaption>${ph.c||''}</figcaption></figure>`:''}
+  ${ph?`<figure class="ph"><img src="${ph.f}" alt="${v.n}" loading="lazy"><figcaption>${ph.c||''}</figcaption></figure>`:(any?`<figure class="ph"><div class="none">Photo à venir</div><figcaption></figcaption></figure>`:'')}
   <div class="top"><div class="date">${v.d}</div><h3>${v.n}</h3><span class="en">Énergie : ${v.e}</span></div>
   <dl><div><dt>Comment ça marche ?</dt><dd>${v.p}</dd></div>
   <div><dt>Ce qui est nouveau</dt><dd>${v.i}</dd></div>
