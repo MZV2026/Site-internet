@@ -224,10 +224,17 @@ function portsFor(kind){return Object.keys(CONN).filter(id=>CONN[id].kind===kind
 // disposition : modules à gauche, à droite, au-dessus ou en dessous du shield ;
 // recherche par échanges successifs de la disposition sans croisement la plus courte
 const SIDE_DIR={L:[-1,0],R:[1,0],T:[0,-1],B:[0,1]};
-function placeGeom(i,side,x,y){const t=TYPES[i.type];
-if(t.bottom)return {x,y,side,flip:false,px:x+21.75,py:y+t.h,ex:0,ey:1};
-if(side==='L')return {x,y,side,flip:true,px:x+t.w-1.6,py:y+t.h/2,ex:1,ey:0};
-return {x,y,side,flip:false,px:x+1.6,py:y+t.h/2,ex:-1,ey:0};}
+// rotation : un module placé au-dessus (T) ou en dessous (B) du shield pivote pour présenter son connecteur au shield
+function rotOf(i,side){const t=TYPES[i.type];if(side==='T')return t.bottom?0:-90;if(side==='B')return t.bottom?180:90;return 0;}
+function boxOf(i,side){const t=TYPES[i.type],r=rotOf(i,side);return Math.abs(r)===90?{w:t.h,h:t.w}:{w:t.w,h:t.h};}
+function placeGeom(i,side,x,y){const t=TYPES[i.type],r=rotOf(i,side),bx=boxOf(i,side),H=(cx,cy)=>({cx,cy,w:10.4,h:5.4}),V=(cx,cy)=>({cx,cy,w:5.4,h:10.4});
+const g={x,y,side,rot:r,bw:bx.w,bh:bx.h,flip:false,labelAbove:side==='T'||(r===0&&!!t.bottom)};
+if(r===-90)return Object.assign(g,{px:x+t.h/2,py:y+t.w-1.6,ex:0,ey:1,plug:H(x+t.h/2,y+t.w-3.6)});
+if(r===90)return Object.assign(g,{px:x+t.h/2,py:y+1.6,ex:0,ey:-1,plug:H(x+t.h/2,y+3.6)});
+if(r===180)return Object.assign(g,{px:x+t.w-21.75,py:y,ex:0,ey:-1,plug:H(x+t.w-21.75,y+t.h-18.7)});
+if(t.bottom)return Object.assign(g,{px:x+21.75,py:y+t.h,ex:0,ey:1,plug:H(x+21.75,y+18.7)});
+if(side==='L')return Object.assign(g,{flip:true,px:x+t.w-1.6,py:y+t.h/2,ex:1,ey:0,plug:V(x+t.w-3.6,y+t.h/2)});
+return Object.assign(g,{px:x+1.6,py:y+t.h/2,ex:-1,ey:0,plug:V(x+3.6,y+t.h/2)});}
 function cableCtrl(i,g){const c=CONN[i.port],d=SIDE_DIR[g.side];return [c.ax,c.ay,c.ax+d[0]*14,c.ay+d[1]*14,g.px+g.ex*14,g.py+g.ey*14,g.px,g.py];}
 function cablePath(k){return 'M'+k[0]+' '+k[1]+'C'+k[2]+' '+k[3]+' '+k[4]+' '+k[5]+' '+k[6]+' '+k[7];}
 function cablePoints(k){const pts=[];for(let n=0;n<=20;n++){const t=n/20,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;pts.push([a*k[0]+b*k[2]+c*k[4]+d*k[6],a*k[1]+b*k[3]+c*k[5]+d*k[7]]);}return pts;}
@@ -237,8 +244,8 @@ function evalCfg(cfg){
 const geo={};let y=SH.y-2;
 cfg.L.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'L',SH.x-14-t.w,y);y+=t.h+(t.bottom?14:11);});
 y=SH.y-2;cfg.R.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'R',SH.x+SH.w+14,y);y+=t.h+(t.bottom?14:11);});
-let x=SH.x,th=Math.max(0,...cfg.T.map(i=>TYPES[i.type].h));cfg.T.forEach(i=>{const t=TYPES[i.type];geo[i.uid]=placeGeom(i,'T',x,SH.y-14-th);x+=t.w+12;});
-x=SH.x;cfg.B.forEach(i=>{const t=TYPES[i.type];geo[i.uid]=placeGeom(i,'B',x,SH.y+SH.h+(t.bottom?22:14));x+=t.w+12;});
+let x=SH.x,th=Math.max(0,...cfg.T.map(i=>boxOf(i,'T').h));cfg.T.forEach(i=>{const b=boxOf(i,'T');geo[i.uid]=placeGeom(i,'T',x,SH.y-14-b.h);x+=b.w+12;});
+x=SH.x;cfg.B.forEach(i=>{const b=boxOf(i,'B');geo[i.uid]=placeGeom(i,'B',x,SH.y+SH.h+14);x+=b.w+12;});
 const all=[].concat(cfg.L,cfg.R,cfg.T,cfg.B),pts=all.map(i=>cablePoints(cableCtrl(i,geo[i.uid])));let cross=0,len=0;
 for(let a=0;a<pts.length;a++){for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;for(let s=0;s<pts[a].length-1;s++)len+=Math.hypot(pts[a][s+1][0]-pts[a][s][0],pts[a][s+1][1]-pts[a][s][1]);}
 return {geo,cross,cost:cross*1e5+len+30*(cfg.T.length+cfg.B.length)};
@@ -262,9 +269,9 @@ const r=evalCfg(c);if(r.cost<best.cost){best=r;cfg=c;}
 const geo=best.geo;
 // limites du dessin
 let x0=SH.x-4,y0=SH.y-4,x1=SH.x+SH.w+4,y1=SH.y+SH.h+10;
-placed.forEach(i=>{const g=geo[i.uid],t=TYPES[i.type];x0=Math.min(x0,g.x-3);y0=Math.min(y0,g.y-(t.bottom?9:3));x1=Math.max(x1,g.x+t.w+3);y1=Math.max(y1,g.y+t.h+9);});
+placed.forEach(i=>{const g=geo[i.uid];x0=Math.min(x0,g.x-3);y0=Math.min(y0,g.y-(g.labelAbove?9:3));x1=Math.max(x1,g.x+g.bw+3);y1=Math.max(y1,g.y+g.bh+9);});
 const free=INSTS.filter(i=>!i.port);let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
-free.forEach(i=>{const t=TYPES[i.type];if(px+t.w>Math.max(x1,x0+160)){px=x0+1;py+=rowH+12;rowH=0;}geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false};px+=t.w+10;rowH=Math.max(rowH,t.h);});
+free.forEach(i=>{const t=TYPES[i.type];if(px+t.w>Math.max(x1,x0+160)){px=x0+1;py+=rowH+12;rowH=0;}geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false,rot:0,bw:t.w,bh:t.h,labelAbove:!!t.bottom};px+=t.w+10;rowH=Math.max(rowH,t.h);});
 if(free.length){y1=py+rowH+14;x1=Math.max(x1,px);}
 lastCrossings=best.cross;
 return {geo,x0,y0,x1,y1,paletteY};
@@ -300,7 +307,12 @@ const lane=j=>P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,o=(j-1.5)*sp
 [0,1,2,3].forEach(j=>{out+='<path d="'+lane(j)+'" stroke="'+cols[j]+'" stroke-width="0.58" fill="none" stroke-linecap="round"/>';});
 plugEnds.forEach(q=>{plugs+='<rect x="'+(q.cx-q.w/2)+'" y="'+(q.cy-q.h/2)+'" width="'+q.w+'" height="'+q.h+'" rx="0.7" fill="#f7f5f0" stroke="#a9a193" stroke-width="0.35"/><rect x="'+(q.cx-q.w/2+1.1)+'" y="'+(q.cy-q.h/2+0.9)+'" width="'+(q.w-2.2)+'" height="'+(q.h-1.8)+'" rx="0.4" fill="#ebe6dc"/>';});
 return {wires:out,plugs};}
-function moduleSVG(i,flip){const t=TYPES[i.type],g=DRAW[i.type]();return flip?'<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>':g;}
+function moduleSVG(i,geo){const t=TYPES[i.type],g=DRAW[i.type](),r=geo.rot||0;
+if(geo.flip)return '<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>';
+if(r===-90)return '<g transform="matrix(0 -1 1 0 0 '+t.w+')">'+g+'</g>';
+if(r===90)return '<g transform="matrix(0 1 -1 0 '+t.h+' 0)">'+g+'</g>';
+if(r===180)return '<g transform="matrix(-1 0 0 -1 '+t.w+' '+t.h+')">'+g+'</g>';
+return g;}
 function drawWiring(){
 const L=layout(),geo=L.geo,vw=Math.ceil(L.x1-L.x0),vh=Math.ceil(L.y1-L.y0);
 let s='<svg viewBox="'+L.x0+' '+L.y0+' '+vw+' '+vh+'" width="'+Math.round(vw*3.4)+'" height="'+Math.round(vh*3.4)+'" data-crossings="'+lastCrossings+'" role="group" aria-label="Schéma de câblage : Grove Base Shield et modules" style="max-width:100%;height:auto;display:block">';
@@ -311,12 +323,12 @@ Object.keys(CONN).forEach(id=>{const c=CONN[id],used=INSTS.find(i=>i.port===id),
 let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;const g=geo[i.uid],t=TYPES[i.type],k=CONN[i.port];
 // fiches orientées comme les connecteurs où elles sont enfoncées
 const pa=k.side?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
-const pb=t.bottom?{cx:g.x+21.75,cy:g.y+18.7,w:10.4,h:5.4}:{cx:g.flip?g.x+t.w-3.6:g.x+3.6,cy:g.y+t.h/2,w:5.4,h:10.4};
+const pb=g.plug;
 const c=groveCable(cableCtrl(i,g),[pa,pb]);s+='<g pointer-events="none">'+c.wires+'</g>';plugsSVG+=c.plugs;});
 INSTS.forEach(i=>{const t=TYPES[i.type],g=geo[i.uid],sel=picked===i.uid;
 s+='<g data-mod="'+i.uid+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+i.label+(i.port?', branché sur '+i.port:', non branché')+'" style="cursor:pointer" transform="translate('+g.x+' '+g.y+')">';
-s+='<rect x="-1.4" y="-1.4" width="'+(t.w+2.8)+'" height="'+(t.h+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#07999b':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g.flip);
-const ly=t.bottom?-5.2:t.h+4.4;s+='<text x="'+t.w/2+'" y="'+ly+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+i.label+'</text><text x="'+t.w/2+'" y="'+(ly+3.2)+'" font-size="2.4" fill="'+(i.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(i.port?'branché sur '+i.port:'non branché')+'</text></g>';});
+s+='<rect x="-1.4" y="-1.4" width="'+(g.bw+2.8)+'" height="'+(g.bh+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#07999b':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g);
+const ly=g.labelAbove?-5.2:g.bh+4.4;s+='<text x="'+g.bw/2+'" y="'+ly+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+i.label+'</text><text x="'+g.bw/2+'" y="'+(ly+3.2)+'" font-size="2.4" fill="'+(i.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(i.port?'branché sur '+i.port:'non branché')+'</text></g>';});
 s+='<g pointer-events="none">'+plugsSVG+'</g></svg>';
 $('wiring').innerHTML=s;
 if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de câbles n\'a été trouvée pour ce montage.');
