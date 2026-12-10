@@ -12,13 +12,13 @@ ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:43,h:23,dir:'
 led:{name:'DEL',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
 joy:{name:'Joystick',ref:'101020028',kind:'A',w:40,h:27.5,dir:'in',cat:'Capteurs Grove',pins:2},
 buzzer:{name:'Buzzer',ref:'107020000',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
-relay:{name:'Relais',ref:'103020005',kind:'D',w:40,h:20,dir:'out',cat:'Actionneurs Grove'},
+relay:{name:'Relais',ref:'103020005',kind:'D',w:42,h:20,dir:'out',cat:'Actionneurs Grove'},
 servo:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 // commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
 mdrv:{name:'Contrôleur de 2 moteurs (I²C)',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
 // relais qui commande une pompe PM3V alimentée par 2 piles AA (3 V) : le dessin montre tout le circuit de puissance
-relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:116,h:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true}
+relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:116,h:72,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true}
 };
 // servomoteurs (vue de dessus, cotes Gotronic) : prise JR + câble adaptateur Grove au bout du cordon ; corps DF9GMS 22 × 12,5 mm, FS90R 23 × 12 mm, pattes de fixation (32 mm)
 // charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue = corps noir, roue et flèche circulaire orange
@@ -43,7 +43,8 @@ button:()=>pcb(20,20)+plugV(20)+'<rect x="9.8" y="5.8" width="8.4" height="8.4" 
 pir:()=>pcb(40,20)+plugV(20)+'<circle cx="27" cy="10" r="8" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M27 2.6v14.8M20.6 6.3l12.8 7.4M20.6 13.7l12.8-7.4" stroke="#dcdcdc" stroke-width="0.35"/><circle cx="27" cy="10" r="3.2" fill="none" stroke="#dcdcdc" stroke-width="0.35"/><rect x="9" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/><rect x="12.6" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/>',
 pirmini:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="10" r="5.4" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M13.6 4.8v10.4M9.1 7.4l9 5.2M9.1 12.6l9-5.2" stroke="#dcdcdc" stroke-width="0.3"/>',
 buzzer:()=>pcb(20,20)+plugV(20)+'<circle cx="13.2" cy="10" r="5.8" fill="#1f2226" stroke="#0e1012" stroke-width="0.4"/><circle cx="13.2" cy="10" r="4.4" fill="none" stroke="#3a3f45" stroke-width="0.4"/><circle cx="13.2" cy="10" r="1" fill="#0e1012"/><text x="13.2" y="5.8" font-size="2.2" fill="#c8ccd0" text-anchor="middle">+</text>',
-relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="30" y="3.5" width="8" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="34" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M32.6 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
+// relais : 42 × 20 mm vue de dessus (Gotronic 42 x 24 x 20, 24 = hauteur) ; carte 1×2 de 40 mm, le bornier à vis dépasse de 2 mm
+relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="32" y="3.5" width="10" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="36.6" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M35.2 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
 servo:()=>servoSVG('#1e88e5','#0d5aa7',false,22,12.5),
 cservo:()=>servoSVG('#26292d','#0e1012',true,23,12),
 mdrv:()=>{let g=pcb(60,40)+plugV(40);
@@ -54,7 +55,7 @@ g+=term(49,2.5,'B1','B2')+term(49,27.5,'A1','A2')+'<text x="53.5" y="16.4" font-
 g+='<rect x="15" y="18" width="10" height="9" rx="0.5" fill="#26282b"/><text x="20" y="31" font-size="1.8" fill="#fff" text-anchor="middle">MCU</text><rect x="30" y="18" width="10" height="9" rx="0.5" fill="#26282b"/><text x="35" y="31" font-size="1.8" fill="#fff" text-anchor="middle">TB6612FNG</text>';
 [[33,5],[33,11],[38,33]].forEach(([x,y])=>{g+='<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#2b2b2b" stroke="#777" stroke-width="0.3"/>';});
 return g+'<text x="9.5" y="37.6" font-size="2" fill="#fff">I2C · 0x14</text>';},
-relayp:()=>{let g='<g transform="translate(0 21)">'+DRAW.relay()+'</g>';
+relayp:()=>{let g='<g transform="translate(0 26)">'+DRAW.relay()+'</g>';
 // pompe PM3V couchée, vue de dessus, d'après le plan coté fourni par l'enseignant : corps Ø 27 × 58,1 mm
 // (bloc moteur 30,8 mm + tête de pompe 27,3 mm), cosses côté moteur (4 mm), entrée dans l'axe Ø 4,3 × 6,3 mm, sortie verticale Ø 4,3 à 22,5 mm de la face avant
 g+='<rect x="46" y="9.6" width="4.4" height="1.8" rx="0.4" fill="#c9a227"/><rect x="46" y="15.6" width="4.4" height="1.8" rx="0.4" fill="#c9a227"/>';
@@ -64,11 +65,11 @@ g+='<rect x="108.1" y="11.35" width="6.3" height="4.3" rx="0.6" fill="#d2d6da" s
 g+='<circle cx="85.6" cy="13.5" r="3.6" fill="#d2d6da" stroke="#8a9096" stroke-width="0.35"/><circle cx="85.6" cy="13.5" r="2.15" fill="#f6f7f8" stroke="#8a9096" stroke-width="0.35"/><circle cx="85.6" cy="13.5" r="1.1" fill="#9aa1a8"/>';
 g+='<text x="65.4" y="12.4" font-size="3.2" fill="#fff" text-anchor="middle" font-weight="700">Pompe PM3V</text><text x="65.4" y="17.2" font-size="2.2" fill="#9fd3ff" text-anchor="middle">à plonger dans l\'eau</text>';
 g+='<text x="96" y="20.6" font-size="2" fill="#5f666c" text-anchor="middle">sortie ↑</text><text x="111.2" y="9.6" font-size="1.9" fill="#5f666c" text-anchor="middle">entrée</text>';
-// support 2 piles AA (55 × 29 mm) : + à gauche, − à droite
-g+='<rect x="46" y="33" width="55" height="29" rx="1.5" fill="#1f1f1f" stroke="#000" stroke-width="0.4"/>'+[35,48].map(y=>'<rect x="49" y="'+(y+0.5)+'" width="49" height="11.5" rx="5.6" fill="#d9a520" stroke="#8a6a12" stroke-width="0.3"/>').join('')+'<text x="73.5" y="49.1" font-size="3" fill="#fff" text-anchor="middle" font-weight="700">2 piles AA · 3 V</text><text x="47.4" y="39.2" font-size="3.4" fill="#ff5252" font-weight="700">+</text><text x="97.4" y="59.4" font-size="3.6" fill="#fff" font-weight="700">−</text>';
+// coupleur 2 piles AA d'après le plan coté fourni par l'enseignant : 53 × 38 × 13 mm, 2 piles côte à côte, 2 trous de fixation au centre
+g+='<rect x="46" y="33" width="53" height="38" rx="1.2" fill="#1f1f1f" stroke="#000" stroke-width="0.4"/>'+[35,52.5].map(y=>'<rect x="50" y="'+y+'" width="45" height="15.5" rx="7.5" fill="#d9a520" stroke="#8a6a12" stroke-width="0.3"/><path d="M'+(y<40?'47.2':'96')+' '+(y+4.5)+'l1.2 1.1-1.2 1.1 1.2 1.1-1.2 1.1 1.2 1.1" fill="none" stroke="#bbb" stroke-width="0.4"/>').join('')+'<circle cx="72.5" cy="42.8" r="1.6" fill="#555"/><circle cx="72.5" cy="61.2" r="1.6" fill="#555"/><text x="72.5" y="53" font-size="3" fill="#fff" text-anchor="middle" font-weight="700">2 piles AA · 3 V</text><text x="47.2" y="40.2" font-size="3.4" fill="#ff5252" font-weight="700">+</text><text x="95.6" y="69.6" font-size="3.6" fill="#fff" font-weight="700">−</text>';
 // câblage du circuit de puissance : + piles → COM du relais ; NO du relais → cosse rouge de la pompe ; cosse noire de la pompe → − piles
-g+='<path d="M36 34.2 H41 V39 H46" fill="none" stroke="#d32f2f" stroke-width="1.1" stroke-linejoin="round"/><path d="M36 27.8 H39 V10.5 H46" fill="none" stroke="#d32f2f" stroke-width="1.1" stroke-linejoin="round"/><path d="M46 16.5 H43 V30 H104.5 V56 H101" fill="none" stroke="#1a1a1a" stroke-width="1.1" stroke-linejoin="round"/>';
-return g+'<text x="37.2" y="26.4" font-size="1.8" fill="#4a3029">NO</text><text x="37.2" y="37.6" font-size="1.8" fill="#4a3029">COM</text>';},
+g+='<path d="M38.6 39.2 H41 V42.5 H46" fill="none" stroke="#d32f2f" stroke-width="1.1" stroke-linejoin="round"/><path d="M38.6 32.8 H39.6 V10.5 H46" fill="none" stroke="#d32f2f" stroke-width="1.1" stroke-linejoin="round"/><path d="M46 16.5 H43 V30 H102.5 V65.5 H99" fill="none" stroke="#1a1a1a" stroke-width="1.1" stroke-linejoin="round"/>';
+return g+'<text x="34.4" y="31" font-size="1.8" fill="#4a3029">NO</text><text x="34.4" y="47.6" font-size="1.8" fill="#4a3029">COM</text>';},
 joy:()=>'<g transform="translate(0 3.75)">'+pcb(40,20)+'</g>'+plugV(27.5)+'<path d="M37 9.6v8.3M32.9 13.75h8.2M37 9.6l-0.9 1.2M37 9.6l0.9 1.2M37 17.9l-0.9-1.2M37 17.9l0.9-1.2M32.9 13.75l1.2-0.9M32.9 13.75l1.2 0.9M41.1 13.75l-1.2-0.9M41.1 13.75l-1.2 0.9" stroke="#fff" stroke-width="0.35" fill="none" opacity="0.85"/><circle cx="20.8" cy="13.75" r="13.7" fill="#2a2d31" stroke="#16181a" stroke-width="0.4"/><circle cx="20.8" cy="13.75" r="10.6" fill="#1d1f22" stroke="#3a3f45" stroke-width="0.5"/><circle cx="20.8" cy="13.75" r="8.6" fill="#24272b"/>',
 ultra:()=>{const B='#ffffff';let g='<rect width="43" height="21.1" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+[[2.2,10.6],[27.6,1.75],[27.6,19.3]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1" fill="'+B+'" stroke="#0d47a1" stroke-width="0.3"/>').join('');
 [11.5,31.4].forEach(cx=>{g+='<circle cx="'+cx+'" cy="10.3" r="7.2" fill="#c9ced2" stroke="#8d959b" stroke-width="0.4"/><circle cx="'+cx+'" cy="10.3" r="5.6" fill="#3b4045"/><path d="M'+(cx-4.6)+' 8.3h9.2M'+(cx-5.2)+' 10.3h10.4M'+(cx-4.6)+' 12.3h9.2M'+(cx-2)+' 5.2v10.2M'+cx+' 4.7v11.2M'+(cx+2)+' 5.2v10.2" stroke="#555b61" stroke-width="0.25"/>';});

@@ -417,3 +417,10 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - Pompe dessinée couchée, vue de dessus, à l'échelle : bloc moteur sombre avec ses deux cosses (côté relais), tête de pompe claire avec la sortie vue de dessus (« sortie ↑ ») et l'entrée dans l'axe ; circuit réorganisé sans croisement : + piles → COM, NO → cosse rouge de la pompe, cosse noire → − piles. Emprise de l'ensemble : 116 × 62 mm.
 - Écart à noter : la fiche Gotronic annonce 38,5 × 23,9 × 42,6 mm, différent du plan coté ; le plan de l'enseignant est retenu.
 - Tests navigateur conformes (aucun croisement, aucune erreur JavaScript).
+
+## 11 décembre 2026 — Coupleur 2 piles, relais 42 mm et aperçus à la même échelle
+
+- **Coupleur 2 piles AA** redessiné d'après le plan coté fourni par l'enseignant : 53 × 38 × 13 mm, deux piles côte à côte, ressorts, deux trous de fixation au centre ; ensemble relais + pompe + piles : 116 × 72 mm, toujours sans croisement de fils.
+- **Relais à 42 × 20 mm** vue de dessus (Gotronic 42 x 24 x 20 mm, 24 = hauteur) : carte 1×2 de 40 mm, bornier à vis qui dépasse de 2 mm.
+- **Aperçus des menus à la même échelle dans une famille** (signalé par l'enseignant : le relais n'avait pas la même taille seul et dans l'ensemble relais + pompe, car les grands dessins étaient réduits pour tenir dans le cadre). Chaque famille a maintenant une échelle commune (3 px/mm, ou moins si un élément est très grand, comme dans Actionneurs) et chaque aperçu affiche une règle de 10 mm.
+- Tests navigateur conformes, aucune erreur JavaScript.

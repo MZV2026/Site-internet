@@ -431,8 +431,10 @@ $('unplug').innerHTML=INSTS.map(i=>'<div class="inst-row"><span>'+i.label+' <sma
 }
 let openFam=null;
 // aperçu d'un élément du catalogue : dessin vue de dessus, même échelle pour tous (3 px par mm)
-function previewHTML([n,t]){if(!t||!DRAW[t])return '<div class="prev-none">'+n+'<br><small>illustration à venir</small></div>';const T=TYPES[t];
-return '<svg viewBox="-1 -1 '+(T.w+2)+' '+(T.h+2)+'" width="'+(T.w+2)*3+'" height="'+(T.h+2)*3+'" role="img" aria-label="'+T.name+'">'+DRAW[t]()+'</svg><div class="prev-txt"><strong>'+n+'</strong><br><small>réf. '+T.ref+' · '+String(T.w).replace('.',',')+' × '+String(T.h).replace('.',',')+' mm</small></div>';}
+function famScale(t){const f=CATALOGUE.find(([,items])=>items.some(x=>x[1]===t));const mw=f?Math.max(...f[1].filter(x=>x[1]).map(x=>TYPES[x[1]].w)):TYPES[t].w;return Math.min(3,240/(mw+2));}
+function previewHTML([n,t]){if(!t||!DRAW[t])return '<div class="prev-none">'+n+'<br><small>illustration à venir</small></div>';const T=TYPES[t],k=famScale(t);
+// même échelle pour tous les éléments d'une famille (les tailles se comparent), règle de 10 mm pour lire l'échelle
+return '<svg viewBox="-1 -1 '+(T.w+2)+' '+(T.h+2)+'" width="'+(T.w+2)*k+'" height="'+(T.h+2)*k+'" role="img" aria-label="'+T.name+'" style="max-width:none">'+DRAW[t]()+'</svg><svg width="'+(10*k+40)+'" height="14" aria-hidden="true"><path d="M1 4V10M1 7H'+(1+10*k)+'M'+(1+10*k)+' 4V10" stroke="#8a7b72" stroke-width="1" fill="none"/><text x="'+(6+10*k)+'" y="11" font-size="10" fill="#8a7b72">10 mm</text></svg><div class="prev-txt"><strong>'+n+'</strong><br><small>réf. '+T.ref+' · '+String(T.w).replace('.',',')+' × '+String(T.h).replace('.',',')+' mm</small></div>';}
 function showPreview(btn){const pop=btn.closest('.cat-pop');if(!pop)return;pop.querySelector('.cat-prev').innerHTML=previewHTML([btn.dataset.name,btn.dataset.prev]);pop.querySelectorAll('.cat-item').forEach(b=>b.classList.toggle('on',b===btn));}
 function buildMontage(){
 let h='<div class="montage-bar"><strong>Montage :</strong><label><input type="radio" name="montageMode" value="maquette"'+(montageMode==='maquette'?' checked':'')+'> Maquettes</label><label><input type="radio" name="montageMode" value="libre"'+(montageMode==='libre'?' checked':'')+'> Libre</label>';
