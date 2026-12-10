@@ -1,0 +1,350 @@
+// VAUBAN · Maquette Designer — éditeur du châssis (unités : mm, 1 unité SVG = 1 mm)
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const G = window.VBGeo;
+const NS = 'http://www.w3.org/2000/svg';
+const fmt = v => String(Math.round(v * 10) / 10).replace('.', ',');
+
+// ---------- composants hors Grove (dimensions vue de dessus) ----------
+// gabarits : chaque roue est centrée sur l'axe de son motoréducteur (axe à 11,3 mm du bout du réducteur)
+function unoSVG() {
+  let g = '<rect x="-6.2" y="9" width="16" height="12" rx="0.6" fill="#c7ccd1" stroke="#80868c" stroke-width="0.3"/>' +
+    '<rect x="-1.8" y="40.5" width="13.5" height="9" rx="0.8" fill="#2b2b2b"/>' +
+    '<path d="M0 0H64.5L66 1.5V10.2L68.6 12.7V48.3L66 50.8V53.3H0Z" fill="#00878f" stroke="#005c63" stroke-width="0.4"/>' +
+    '<rect x="3" y="2" width="62.5" height="49.3" rx="1.2" fill="#1d1f22" opacity="0.92"/>';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) g += '<rect x="' + (22 + c * 10.5) + '" y="' + (10 + r * 12) + '" width="5.3" height="8" rx="0.4" fill="#f3efe6"/>';
+  for (let r = 0; r < 4; r++) g += '<rect x="5.5" y="' + (6 + r * 11) + '" width="8" height="5.3" rx="0.4" fill="#f3efe6"/>';
+  g += '<text x="38" y="48.6" font-size="2.6" fill="#cfd8dc" text-anchor="middle">Arduino Uno + Grove Base Shield</text>';
+  [[13.97, 50.8], [15.24, 2.54], [66.04, 45.72], [66.04, 17.78]].forEach(([x, y]) => { g += '<circle cx="' + x + '" cy="' + y + '" r="1.9" fill="#fff" stroke="#9aa3a8" stroke-width="0.3"/>'; });
+  return g;
+}
+function ttSVG() {
+  return '<rect x="0" y="0" width="46" height="22" rx="1.5" fill="#f5c400" stroke="#b38f00" stroke-width="0.4"/>' +
+    '<rect x="46" y="2" width="24" height="18" rx="4" fill="#c9ced3" stroke="#7d848b" stroke-width="0.4"/>' +
+    '<circle cx="11.3" cy="11" r="3.6" fill="#fff8d6" stroke="#b38f00" stroke-width="0.4"/><circle cx="11.3" cy="11" r="1.4" fill="#b38f00"/>' +
+    '<circle cx="31" cy="5" r="1.6" fill="#fff" opacity="0.8"/><circle cx="31" cy="17" r="1.6" fill="#fff" opacity="0.8"/>' +
+    '<text x="25" y="12.2" font-size="2.6" fill="#7a5c00" text-anchor="middle">TT 1:48</text>';
+}
+function wheelSVG() {
+  let g = '<rect x="0" y="0" width="65" height="26" rx="4" fill="#2a2d31" stroke="#16181a" stroke-width="0.4"/>';
+  for (let x = 4; x < 62; x += 4.5) g += '<path d="M' + x + ' 1.5V24.5" stroke="#44494f" stroke-width="1.2"/>';
+  return g + '<rect x="27" y="3" width="11" height="20" rx="1.5" fill="#f1f1f1" stroke="#9e9e9e" stroke-width="0.3"/>';
+}
+function casterSVG() {
+  return '<circle cx="12.5" cy="12.5" r="12.5" fill="#b0b7bd" stroke="#6f777e" stroke-width="0.4"/><circle cx="12.5" cy="12.5" r="7" fill="#e6eaee" stroke="#8a9299" stroke-width="0.4"/><circle cx="10.5" cy="10.5" r="2" fill="#fff"/>' +
+    '<circle cx="3.2" cy="12.5" r="1.4" fill="#fff"/><circle cx="21.8" cy="12.5" r="1.4" fill="#fff"/>';
+}
+function aa22SVG() {
+  let g = '<rect x="0" y="0" width="57" height="32" rx="2" fill="#1f1f1f" stroke="#000" stroke-width="0.4"/>';
+  [[2, 2], [2, 16.5], [29.5, 2], [29.5, 16.5]].forEach(([x, y]) => { g += '<rect x="' + x + '" y="' + y + '" width="25.5" height="13.5" rx="6.7" fill="#3d7bd9" stroke="#1e4f9a" stroke-width="0.3"/>'; });
+  return g + '<text x="28.5" y="17.8" font-size="3" fill="#fff" text-anchor="middle">4 × AA</text>';
+}
+function aa4SVG() {
+  let g = '<rect x="0" y="0" width="62" height="58" rx="2" fill="#1f1f1f" stroke="#000" stroke-width="0.4"/>';
+  for (let i = 0; i < 4; i++) g += '<rect x="3" y="' + (3 + i * 13.2) + '" width="56" height="12.4" rx="6" fill="#3d7bd9" stroke="#1e4f9a" stroke-width="0.3"/>';
+  return g + '<text x="31" y="30.8" font-size="3.4" fill="#fff" text-anchor="middle">4 × AA</text>';
+}
+const EXTRA = {
+  uno: { name: 'Arduino Uno + Grove Base Shield', cat: 'Cartes', w: 68.6, h: 53.3, face: 'dessus', src: 'carte Arduino Uno R3 : 68,6 × 53,3 mm, 4 trous Ø 3,2 mm', holes: [[13.97, 50.8, 3.2], [15.24, 2.54, 3.2], [66.04, 45.72, 3.2], [66.04, 17.78, 3.2]], draw: unoSVG },
+  tt: { name: 'Motoréducteur TT 1:48', cat: 'Motorisation', w: 70, h: 22, face: 'dessous', src: 'corps 70 × 22 × 18 mm (fiches Adafruit / SunFounder) ; axe de roue repéré', draw: ttSVG },
+  wheel: { name: 'Roue Ø 65 mm (moteur TT)', cat: 'Motorisation', w: 65, h: 26, face: 'dessous', wheel: true, src: 'Ø 65 mm, largeur ≈ 26 mm : à mesurer sur ta roue', draw: wheelSVG },
+  caster: { name: 'Roue folle à bille Ø 25 mm', cat: 'Motorisation', w: 25, h: 25, face: 'dessous', src: 'bille métal Ø 25 mm (RobotShop CW-25) : à mesurer', draw: casterSVG },
+  aa22: { name: 'Coupleur 4 piles AA (2 × 2)', cat: 'Alimentation', w: 57, h: 32, face: 'dessus', src: 'Pololu 1154 : 57 × 32 × 30 mm', draw: aa22SVG },
+  aa4: { name: 'Coupleur 4 piles AA à plat', cat: 'Alimentation', w: 62, h: 58, face: 'dessus', src: 'modèle courant ≈ 62 × 58 × 15 mm : à mesurer', draw: aa4SVG }
+};
+const LIB = {};
+Object.keys(EXTRA).forEach(k => { LIB[k] = EXTRA[k]; });
+Object.keys(TYPES).forEach(k => {
+  const t = TYPES[k];
+  LIB['g_' + k] = { name: t.name, cat: t.servo ? 'Motorisation' : 'Modules Grove', w: t.w, h: t.h, face: 'dessus', src: 'réf. ' + t.ref, draw: DRAW[k] };
+});
+const CATS = ['Cartes', 'Modules Grove', 'Motorisation', 'Alimentation'];
+
+// ---------- état ----------
+let S, uid = 0, sel = null, undo = [], vb = null, drag = null;
+const nid = p => p + (++uid);
+function blank() { return { name: 'mon-robot', chassis: { shape: 'rect', L: 150, W: 100, r: 10, t: 3 }, holes: [], slots: [], comps: [], fix: true }; }
+function comp(type, x, y, rot, face) { return { id: nid('c'), type, x, y, rot: rot || 0, face: face || LIB[type].face }; }
+const TEMPLATES = {
+  deuxroues: () => ({ name: 'robot-2-roues', chassis: { shape: 'rrect', L: 160, W: 120, r: 12, t: 3 }, fix: true, slots: [],
+    holes: [[8, 8], [152, 8], [8, 112], [152, 112]].map(([x, y]) => ({ id: nid('h'), x, y, d: 3.2 })).concat([{ id: nid('h'), x: 62, y: 60, d: 10 }]),
+    comps: [comp('tt', 20, 4), comp('tt', 20, 94), comp('wheel', -1.2, -28), comp('wheel', -1.2, 122), comp('caster', 127, 47.5), comp('uno', 70, 33.3), comp('aa22', 8, 72)] }),
+  quatreroues: () => ({ name: 'robot-4-roues', chassis: { shape: 'rect', L: 190, W: 120, r: 0, t: 3 }, fix: true, slots: [],
+    holes: [[6, 60], [184, 60]].map(([x, y]) => ({ id: nid('h'), x, y, d: 3.2 })),
+    comps: [comp('tt', 20, 4), comp('tt', 100, 4, 180), comp('tt', 20, 94), comp('tt', 100, 94, 180), comp('wheel', -1.2, -28), comp('wheel', 126.2, -28), comp('wheel', -1.2, 122), comp('wheel', 126.2, 122), comp('uno', 100, 33.3), comp('aa22', 20, 44)] }),
+  rond: () => ({ name: 'robot-rond', chassis: { shape: 'circle', L: 150, W: 150, r: 0, t: 3 }, fix: true,
+    slots: [{ id: nid('s'), x: 40.5, y: 14, w: 69, h: 28 }, { id: nid('s'), x: 40.5, y: 108, w: 69, h: 28 }],
+    holes: [{ id: nid('h'), x: 75, y: 75, d: 10 }],
+    comps: [comp('tt', 63.7, 43), comp('tt', 16.3, 85, 180), comp('wheel', 42.5, 15), comp('wheel', 42.5, 109), comp('caster', 118, 67), comp('uno', 26, 48.3), comp('aa22', 101, 49, 90)] }),
+  vide: () => blank()
+};
+
+// ---------- géométrie des éléments ----------
+function dims(c) { const L = LIB[c.type], r = c.rot % 180 !== 0; return { w: r ? L.h : L.w, h: r ? L.w : L.h }; }
+function toWorld(c, px, py) { // point du dessin du composant -> plan
+  const L = LIB[c.type];
+  switch (c.rot) {
+    case 90: return [c.x + L.h - py, c.y + px];
+    case 180: return [c.x + L.w - px, c.y + L.h - py];
+    case 270: return [c.x + py, c.y + L.w - px];
+    default: return [c.x + px, c.y + py];
+  }
+}
+function compTransform(c) {
+  const L = LIB[c.type];
+  switch (c.rot) {
+    case 90: return 'translate(' + (c.x + L.h) + ' ' + c.y + ') rotate(90)';
+    case 180: return 'translate(' + (c.x + L.w) + ' ' + (c.y + L.h) + ') rotate(180)';
+    case 270: return 'translate(' + c.x + ' ' + (c.y + L.w) + ') rotate(270)';
+    default: return 'translate(' + c.x + ' ' + c.y + ')';
+  }
+}
+function fixHoles() {
+  if (!S.fix) return [];
+  const out = [];
+  S.comps.forEach(c => (LIB[c.type].holes || []).forEach(([x, y, d], i) => { const p = toWorld(c, x, y); out.push({ id: c.id + '_f' + i, comp: c.id, x: p[0], y: p[1], d }); }));
+  return out;
+}
+const plate = () => ({ chassis: S.chassis, holes: S.holes, slots: S.slots, fixHoles: fixHoles() });
+const chH = () => (S.chassis.shape === 'circle' ? S.chassis.L : S.chassis.W);
+
+// ---------- vérifications ----------
+function problems() {
+  const list = [], outline = G.outlinePoly(S.chassis);
+  G.checkPlate(plate()).forEach(p => list.push({ id: String(p.id).split('_f')[0], msg: p.msg, block: true }));
+  const rects = S.comps.map(c => { const d = dims(c); return { c, x: c.x, y: c.y, w: d.w, h: d.h }; });
+  rects.forEach(r => {
+    const L = LIB[r.c.type];
+    if (L.wheel) {
+      // une roue ne doit pas frotter sur la plaque : à l'extérieur, ou dans une découpe
+      let rub = false;
+      for (let x = r.x + 1; x < r.x + r.w && !rub; x += 2) for (let y = r.y + 1; y < r.y + r.h && !rub; y += 2) {
+        if (G.pointInPoly([x, y], outline) && !S.slots.some(s => x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h)) rub = true;
+      }
+      if (rub) list.push({ id: r.c.id, msg: '« ' + L.name + ' » frotte contre le châssis : place-la à l\'extérieur ou dans une découpe.' });
+      return;
+    }
+    const pts = [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h], [r.x + r.w / 2, r.y], [r.x + r.w / 2, r.y + r.h], [r.x, r.y + r.h / 2], [r.x + r.w, r.y + r.h / 2]];
+    if (!pts.every(p => G.pointInPoly(p, outline))) list.push({ id: r.c.id, msg: '« ' + L.name + ' » dépasse du châssis.' });
+  });
+  for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+    const a = rects[i], b = rects[j];
+    if (a.c.face !== b.c.face) continue;
+    const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (ox > 0.5 && oy > 0.5) list.push({ id: b.c.id, msg: '« ' + LIB[a.c.type].name + ' » et « ' + LIB[b.c.type].name + ' » se chevauchent (' + a.c.face + ').' });
+  }
+  return list;
+}
+
+// ---------- dessin du plan ----------
+function el(tag, attrs, html) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html !== undefined) e.innerHTML = html; return e; }
+function bbox() {
+  let x0 = 0, y0 = 0, x1 = S.chassis.L, y1 = chH();
+  S.comps.forEach(c => { const d = dims(c); x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x + d.w); y1 = Math.max(y1, c.y + d.h); });
+  return { x0: x0 - 26, y0: y0 - 16, x1: x1 + 16, y1: y1 + 26 };
+}
+function chassisPath() { const c = S.chassis; if (c.shape === 'circle') return 'M' + c.L + ' ' + c.L / 2 + 'A' + c.L / 2 + ' ' + c.L / 2 + ' 0 1 1 0 ' + c.L / 2 + 'A' + c.L / 2 + ' ' + c.L / 2 + ' 0 1 1 ' + c.L + ' ' + c.L / 2 + 'Z'; return G.pathOf(G.outlinePoly(c)); }
+function cote(x1, y1, x2, y2, label, vertical) {
+  const g = '<g class="cote" stroke="#8d6e57" stroke-width="0.35" fill="#8d6e57">';
+  const ar = vertical ? 'M' + x1 + ' ' + y1 + 'l-1.4 3h2.8zM' + x2 + ' ' + y2 + 'l-1.4 -3h2.8z' : 'M' + x1 + ' ' + y1 + 'l3 -1.4v2.8zM' + x2 + ' ' + y2 + 'l-3 -1.4v2.8z';
+  const tx = vertical ? '<text x="' + (x1 - 2.5) + '" y="' + (y1 + y2) / 2 + '" font-size="4" stroke="none" text-anchor="middle" transform="rotate(-90 ' + (x1 - 2.5) + ' ' + (y1 + y2) / 2 + ')">' + label + '</text>'
+    : '<text x="' + (x1 + x2) / 2 + '" y="' + (y1 + 5.2) + '" font-size="4" stroke="none" text-anchor="middle">' + label + '</text>';
+  return g + '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" fill="none"/><path d="' + ar + '" stroke="none"/>' + tx + '</g>';
+}
+function render(keepView) {
+  const svg = $('plan'), b = bbox();
+  if (!keepView || !vb) vb = b;
+  else vb = { x0: Math.min(vb.x0, b.x0), y0: Math.min(vb.y0, b.y0), x1: Math.max(vb.x1, b.x1), y1: Math.max(vb.y1, b.y1) };
+  svg.setAttribute('viewBox', vb.x0 + ' ' + vb.y0 + ' ' + (vb.x1 - vb.x0) + ' ' + (vb.y1 - vb.y0));
+  const c = S.chassis, H = chH();
+  let s = '<defs><pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e6ddd3" stroke-width="0.25"/></pattern>' +
+    '<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/></pattern></defs>';
+  s += '<rect x="' + (Math.floor(vb.x0 / 10) * 10) + '" y="' + (Math.floor(vb.y0 / 10) * 10) + '" width="' + (vb.x1 - vb.x0 + 20) + '" height="' + (vb.y1 - vb.y0 + 20) + '" fill="url(#g10)"/>';
+  // composants dessous (sous la plaque, en transparence)
+  const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
+    return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.6"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw() + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
+      '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (sel === cc.id ? '#07999b' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
+  S.comps.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
+  // plaque
+  // plaque percée (règle pair-impair) : ce qui est dessous se voit à travers les perçages et les découpes
+  const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32)))).join('');
+  s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (S.comps.some(cc => cc.face === 'dessous') ? 0.82 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' ? ' stroke-dasharray="3 1.5"' : '') + ' data-kind="chassis"/>';
+  S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (sel === t.id ? '#07999b' : '#8d6e57') + '" stroke-width="' + (sel === t.id ? 0.8 : 0.5) + '"/>'; });
+  S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (sel === h.id ? '#07999b' : '#8d6e57') + '" stroke-width="' + (sel === h.id ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
+  S.comps.filter(cc => cc.face !== 'dessous').forEach(cc => { s += drawComp(cc); });
+  fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
+  // cotes
+  // cotes placées sous et à gauche de tout ce qui est dessiné (roues comprises)
+  const yb = Math.max(H, ...S.comps.map(cc => cc.y + dims(cc).h)) + 9, xl = Math.min(0, ...S.comps.map(cc => cc.x)) - 9;
+  if (c.shape === 'circle') s += cote(0, yb, c.L, yb, 'Ø ' + fmt(c.L) + ' mm');
+  else { s += cote(0, yb, c.L, yb, fmt(c.L) + ' mm'); s += cote(xl, 0, xl, H, fmt(c.W) + ' mm', true); }
+  // problèmes signalés sur le plan
+  const pbs = problems(), bad = new Set(pbs.map(p => p.id));
+  S.comps.concat(S.holes, S.slots).forEach(e => { if (!bad.has(e.id)) return; const d = e.type ? dims(e) : e.d ? { w: e.d, h: e.d } : { w: e.w, h: e.h }, x = e.d ? e.x - e.d / 2 : e.x, y = e.d ? e.y - e.d / 2 : e.y;
+    s += '<rect x="' + (x - 1.2) + '" y="' + (y - 1.2) + '" width="' + (d.w + 2.4) + '" height="' + (d.h + 2.4) + '" rx="1.5" fill="none" stroke="#e53935" stroke-width="0.5" stroke-dasharray="1.6 1" pointer-events="none"/>'; });
+  svg.innerHTML = s;
+  panel(pbs);
+}
+
+// ---------- panneaux ----------
+function syncForm() {
+  const c = S.chassis;
+  $('shape').value = c.shape; $('cL').value = c.L; $('cW').value = c.W; $('cR').value = c.r; $('cT').value = c.t; $('pname').value = S.name; $('fix').checked = !!S.fix;
+  $('fR').style.display = c.shape === 'rrect' ? '' : 'none'; $('fW').style.display = c.shape === 'circle' ? 'none' : '';
+  $('fL').firstChild.textContent = c.shape === 'circle' ? 'Diamètre (mm)' : 'Longueur (mm)';
+}
+function findSel() { return S.comps.find(x => x.id === sel) || S.holes.find(x => x.id === sel) || S.slots.find(x => x.id === sel) || null; }
+function panel(pbs) {
+  const e = findSel(), p = $('selPanel');
+  ['rot', 'flip', 'del'].forEach(k => { $(k).disabled = !e; });
+  $('rot').disabled = !e || !e.type && !e.w; $('flip').disabled = !e || !e.type;
+  if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
+  else if (e.type) { const L = LIB[e.type], d = dims(e);
+    p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + '</div>' +
+      '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>'; }
+  else if (e.d !== undefined) p.innerHTML = '<div class="info"><strong>Perçage</strong></div><div class="row" style="margin-top:8px"><label class="f">Centre X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Centre Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row one"><label class="f">Diamètre (mm)<input type="number" min="1" max="60" step="0.1" data-edit="d" value="' + e.d + '"></label></div>';
+  else p.innerHTML = '<div class="info"><strong>Découpe</strong></div><div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row"><label class="f">Longueur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="w" value="' + e.w + '"></label><label class="f">Largeur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="h" value="' + e.h + '"></label></div>';
+  // vérifications et informations
+  const blockers = pbs.filter(x => x.block);
+  $('checks').innerHTML = pbs.length ? pbs.map(x => '<li class="' + (x.block ? 'block' : '') + '" data-goto="' + x.id + '">' + (x.block ? '⛔ ' : '⚠ ') + x.msg + '</li>').join('') : '<li class="ok">✓ Tout est en place : aucun chevauchement, aucune ouverture trop près d\'un bord.</li>';
+  $('expSTL').disabled = $('expSVG').disabled = $('expPrint').disabled = blockers.length > 0;
+  $('expSTL').title = blockers.length ? 'Corrige d\'abord les points marqués ⛔' : 'Télécharger la plaque en STL';
+  const A = G.plateArea(plate()), c = S.chassis;
+  $('info').innerHTML = '<strong>Plaque</strong> : ' + (c.shape === 'circle' ? 'Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(c.W)) + ' mm, épaisseur ' + fmt(c.t) + ' mm<br>Surface : ' + fmt(A / 100) + ' cm² · masse ≈ ' + fmt(A * c.t / 1000 * 1.24) + ' g en PLA plein (≈ ' + fmt(A * c.t / 1000 * 0.68) + ' g en contreplaqué)<br>' +
+    S.holes.length + ' perçage' + (S.holes.length > 1 ? 's' : '') + ', ' + S.slots.length + ' découpe' + (S.slots.length > 1 ? 's' : '') + ', ' + fixHoles().length + ' trou' + (fixHoles().length > 1 ? 's' : '') + ' de fixation · ' + S.comps.length + ' composant' + (S.comps.length > 1 ? 's' : '');
+  save();
+}
+function buildLib() {
+  const keys = Object.keys(LIB);
+  $('lib').innerHTML = CATS.map(cat => '<div class="grp">' + cat + '</div>' + keys.filter(k => LIB[k].cat === cat).sort((a, b) => LIB[a].name.localeCompare(LIB[b].name, 'fr', { sensitivity: 'base' }))
+    .map(k => '<button type="button" data-lib="' + k + '">' + LIB[k].name + ' <small>' + fmt(LIB[k].w) + ' × ' + fmt(LIB[k].h) + '</small></button>').join('')).join('');
+}
+function libPreview(k) {
+  const L = LIB[k], sc = Math.min(3, 200 / (L.w + 8));
+  $('libprev').innerHTML = '<svg viewBox="-8 -2 ' + (L.w + 12) + ' ' + (L.h + 4) + '" width="' + (L.w + 12) * sc + '" height="' + (L.h + 4) * sc + '">' + L.draw() + '</svg><strong>' + L.name + '</strong><span>' + fmt(L.w) + ' × ' + fmt(L.h) + ' mm · ' + (L.face === 'dessous' ? 'se monte sous le châssis' : 'se monte sur le châssis') + '</span>';
+}
+
+// ---------- modifications ----------
+function snapshot() { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); }
+function setState(st, fit) { S = st; sel = null; syncForm(); render(!fit); }
+function changed(fit) { syncForm(); render(!fit); }
+function center() { return [S.chassis.L / 2, chH() / 2]; }
+function addComp(k) {
+  snapshot(); const L = LIB[k], [cx, cy] = center(), c = comp(k, Math.round(cx - L.w / 2), Math.round(cy - L.h / 2));
+  S.comps.push(c); sel = c.id; changed(); return c;
+}
+function removeSel() {
+  if (!sel || sel === 'chassis') return; snapshot();
+  S.comps = S.comps.filter(x => x.id !== sel); S.holes = S.holes.filter(x => x.id !== sel); S.slots = S.slots.filter(x => x.id !== sel); sel = null; changed();
+}
+function rotateSel() {
+  const e = findSel(); if (!e) return; snapshot();
+  if (e.type) { const d0 = dims(e), cx = e.x + d0.w / 2, cy = e.y + d0.h / 2; e.rot = (e.rot + 90) % 360; const d1 = dims(e); e.x = Math.round((cx - d1.w / 2) * 2) / 2; e.y = Math.round((cy - d1.h / 2) * 2) / 2; }
+  else if (e.w) { const cx = e.x + e.w / 2, cy = e.y + e.h / 2; [e.w, e.h] = [e.h, e.w]; e.x = cx - e.w / 2; e.y = cy - e.h / 2; }
+  changed();
+}
+function flipSel() { const e = findSel(); if (!e || !e.type) return; snapshot(); e.face = e.face === 'dessous' ? 'dessus' : 'dessous'; changed(); }
+function moveSel(dx, dy) { const e = findSel(); if (!e) return; snapshot(); e.x = Math.round((e.x + dx) * 2) / 2; e.y = Math.round((e.y + dy) * 2) / 2; changed(); }
+
+// ---------- glisser-déposer ----------
+function svgPoint(evt) { const svg = $('plan'), pt = svg.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+$('plan').addEventListener('pointerdown', ev => {
+  const t = ev.target.closest('[data-kind]');
+  if (!t) { sel = null; render(true); return; }
+  const kind = t.dataset.kind;
+  if (kind === 'chassis') { sel = 'chassis'; render(true); return; }
+  sel = t.dataset.id; const e = findSel(); if (!e) return;
+  const p = svgPoint(ev); snapshot();
+  drag = { e, dx: p.x - e.x, dy: p.y - e.y, moved: false, step: e.type ? 1 : 0.5 };
+  $('plan').setPointerCapture(ev.pointerId); $('plan').classList.add('dragging'); render(true); ev.preventDefault();
+});
+$('plan').addEventListener('pointermove', ev => {
+  if (!drag) return; const p = svgPoint(ev), st = drag.step;
+  const nx = Math.round((p.x - drag.dx) / st) * st, ny = Math.round((p.y - drag.dy) / st) * st;
+  if (nx !== drag.e.x || ny !== drag.e.y) { drag.e.x = nx; drag.e.y = ny; drag.moved = true; render(true); }
+});
+function endDrag() { if (!drag) return; if (!drag.moved) undo.pop(); drag = null; $('plan').classList.remove('dragging'); render(true); }
+$('plan').addEventListener('pointerup', endDrag);
+$('plan').addEventListener('pointercancel', endDrag);
+document.addEventListener('keydown', ev => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); doUndo(); return; }
+  if (!sel || sel === 'chassis') return;
+  const st = ev.shiftKey ? 5 : 1;
+  const k = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[ev.key];
+  if (k) { ev.preventDefault(); moveSel(k[0], k[1]); }
+  else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); removeSel(); }
+  else if (ev.key === 'r' || ev.key === 'R') { ev.preventDefault(); rotateSel(); }
+});
+function doUndo() { if (!undo.length) return; S = JSON.parse(undo.pop()); if (sel && !findSel() && sel !== 'chassis') sel = null; changed(); }
+
+// ---------- formulaires ----------
+$('tpl').addEventListener('change', e => { const v = e.target.value; if (!v) return; snapshot(); setState(TEMPLATES[v](), true); e.target.value = ''; });
+const num = (v, d) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : d; };
+['shape', 'cL', 'cW', 'cR', 'cT'].forEach(id => $(id).addEventListener('change', () => {
+  snapshot(); const c = S.chassis;
+  c.shape = $('shape').value; c.L = Math.max(20, Math.min(400, num($('cL').value, c.L))); c.W = Math.max(20, Math.min(400, num($('cW').value, c.W)));
+  c.r = Math.max(0, Math.min(100, num($('cR').value, c.r))); c.t = Math.max(1, Math.min(20, num($('cT').value, c.t)));
+  if (c.shape === 'rrect' && c.r === 0) c.r = 10;
+  changed(true);
+}));
+$('pname').addEventListener('change', e => { S.name = (e.target.value || 'mon-robot').trim(); save(); });
+$('fix').addEventListener('change', e => { snapshot(); S.fix = e.target.checked; changed(); });
+$('addHole').addEventListener('click', () => { snapshot(); const [cx, cy] = center(); const h = { id: nid('h'), x: Math.round(cx), y: Math.round(cy), d: num($('holeD').value, 3.2) }; S.holes.push(h); sel = h.id; changed(); });
+$('addSlot').addEventListener('click', () => { snapshot(); const [w, h] = $('slotD').value.split('x').map(Number), [cx, cy] = center(); const t = { id: nid('s'), x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h }; S.slots.push(t); sel = t.id; changed(); });
+$('selPanel').addEventListener('change', ev => { const f = ev.target.dataset.edit, e = findSel(); if (!f || !e) return; snapshot(); let v = num(ev.target.value, e[f]); if (f === 'd') v = Math.max(1, Math.min(60, v)); if (f === 'w' || f === 'h') v = Math.max(2, Math.min(300, v)); e[f] = v; changed(); });
+$('lib').addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) addComp(b.dataset.lib); });
+$('lib').addEventListener('mouseover', ev => { const b = ev.target.closest('[data-lib]'); if (b) libPreview(b.dataset.lib); });
+$('lib').addEventListener('focusin', ev => { const b = ev.target.closest('[data-lib]'); if (b) libPreview(b.dataset.lib); });
+$('checks').addEventListener('click', ev => { const li = ev.target.closest('[data-goto]'); if (!li) return; sel = li.dataset.goto; render(true); });
+$('undo').addEventListener('click', doUndo);
+$('rot').addEventListener('click', rotateSel);
+$('flip').addEventListener('click', flipSel);
+$('del').addEventListener('click', removeSel);
+
+// ---------- exports ----------
+function fileName(ext) { return (S.name || 'mon-robot').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') + ext; }
+function download(name, data, type) { const url = URL.createObjectURL(new Blob([data], { type })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
+function engraveRects() { return S.comps.filter(c => c.face !== 'dessous' && !LIB[c.type].wheel).map(c => { const d = dims(c); return { x: c.x, y: c.y, w: d.w, h: d.h }; }); }
+function exportSTL() { const st = plate(); if (G.checkPlate(st).length) return null; const buf = G.stlBinary(G.plateTriangles(st), S.name); download(fileName('.stl'), buf, 'model/stl'); return buf; }
+function exportSVG() { const st = plate(); if (G.checkPlate(st).length) return null; const txt = G.cutSVG(st, $('engrave').checked ? engraveRects() : []); download(fileName('.svg'), txt, 'image/svg+xml'); return txt; }
+function printSheet() {
+  const c = S.chassis, H = chH(), m = 12, W = c.L + 2 * m, Ht = H + 2 * m + 22;
+  let s = '<p style="margin:0 0 4mm;font-size:11pt"><strong>' + (S.name || 'mon-robot') + '</strong> · gabarit à l\'échelle 1 · VAUBAN Maquette Designer<br><span style="font-size:9pt">Imprimer à 100 % (« taille réelle », sans ajustement à la page). Vérifier la règle de 50 mm avant de tracer ou de percer.</span></p>';
+  s += '<svg xmlns="' + NS + '" width="' + W + 'mm" height="' + Ht + 'mm" viewBox="' + (-m) + ' ' + (-m) + ' ' + W + ' ' + Ht + '" font-family="Arial">';
+  s += '<path d="' + chassisPath() + '" fill="none" stroke="#000" stroke-width="0.35"/>';
+  S.slots.forEach(t => { s += '<rect x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="none" stroke="#000" stroke-width="0.3"/>'; });
+  S.holes.concat(fixHoles()).forEach(h => { s += '<circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="#000" stroke-width="0.25"/><path d="M' + (h.x - h.d / 2 - 2) + ' ' + h.y + 'h' + (h.d + 4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 2) + 'v' + (h.d + 4) + '" stroke="#000" stroke-width="0.15"/>'; });
+  S.comps.forEach(cc => { const d = dims(cc); s += '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="' + (cc.face === 'dessous' ? '1 1' : '3 1.2') + '"/><text x="' + (cc.x + d.w / 2) + '" y="' + (cc.y + d.h / 2) + '" font-size="2.6" text-anchor="middle" fill="#555">' + LIB[cc.type].name + (cc.face === 'dessous' ? ' (dessous)' : '') + '</text>'; });
+  s += (c.shape === 'circle' ? cote(0, H + 7, c.L, H + 7, 'Ø ' + fmt(c.L) + ' mm') : cote(0, H + 7, c.L, H + 7, fmt(c.L) + ' mm') + cote(-7, 0, -7, H, fmt(c.W) + ' mm', true)).replace(/#8d6e57/g, '#000');
+  s += '<path d="M0 ' + (H + 18) + 'h50M0 ' + (H + 16) + 'v4M50 ' + (H + 16) + 'v4" stroke="#000" stroke-width="0.3"/><text x="55" y="' + (H + 19.2) + '" font-size="3.2">règle de contrôle : 50 mm</text></svg>';
+  if (W > 190) s += '<p style="font-size:9pt">Le gabarit dépasse la largeur d\'une feuille A4 en portrait : choisir l\'orientation paysage ou le format A3.</p>';
+  $('printSheet').innerHTML = s; return s;
+}
+$('expSTL').addEventListener('click', exportSTL);
+$('expSVG').addEventListener('click', exportSVG);
+$('expPrint').addEventListener('click', () => { printSheet(); window.print(); });
+$('save').addEventListener('click', () => download(fileName('.json'), JSON.stringify({ format: 'vauban-maquette-designer', version: 1, ...S }, null, 1), 'application/json'));
+$('openBtn').addEventListener('click', () => $('openFile').click());
+$('openFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(t => { try { load(JSON.parse(t)); } catch (e) { $('checks').innerHTML = '<li class="block">⛔ Fichier illisible : ce n\'est pas un projet Maquette Designer.</li>'; } }); ev.target.value = ''; });
+function load(o) {
+  if (!o || !o.chassis || !Array.isArray(o.comps)) throw new Error('format');
+  snapshot();
+  const st = { name: o.name || 'mon-robot', chassis: { shape: ['rect', 'rrect', 'circle'].includes(o.chassis.shape) ? o.chassis.shape : 'rect', L: +o.chassis.L || 150, W: +o.chassis.W || 100, r: +o.chassis.r || 0, t: +o.chassis.t || 3 },
+    holes: (o.holes || []).map(h => ({ id: nid('h'), x: +h.x, y: +h.y, d: +h.d || 3.2 })), slots: (o.slots || []).map(t => ({ id: nid('s'), x: +t.x, y: +t.y, w: +t.w, h: +t.h })),
+    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus' })), fix: o.fix !== false };
+  setState(st, true);
+}
+// sauvegarde automatique dans ce navigateur
+function save() { try { localStorage.setItem('vauban-maquette-designer', JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } }
+
+// ---------- démarrage ----------
+buildLib();
+let start = null;
+try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) start = JSON.parse(raw); } catch (e) { start = null; }
+S = TEMPLATES.deuxroues();
+if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
+libPreview('uno');
+window.MD_TEST = { state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB };
+})();

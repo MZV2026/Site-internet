@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f5">
+  <meta name="description" content="Maquette Designer : dessiner un châssis de robot en 2D à l'échelle, y implanter les composants (Arduino, modules Grove, moteurs, piles) et l'exporter en STL, en SVG ou l'imprimer à l'échelle 1.">
+  <title>Maquette Designer · VAUBAN Espace Technologie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v=3">
+  <style>
+    .page-intro{padding:30px 0 18px}
+    .breadcrumb{font-size:13px;color:#8a7b72;margin:0 0 18px}
+    .breadcrumb a{color:#078f91;text-decoration:none}
+    .page-intro h1{font-size:clamp(32px,3.6vw,50px);margin-bottom:10px}
+    .page-intro p{font-size:17px;color:#756e69;max-width:900px;line-height:1.5;margin:0}
+    .md{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding-bottom:40px;align-items:start}
+    .side{display:flex;flex-direction:column;gap:12px}
+    .box{background:#fff;border:1px solid #eee9e5;border-radius:16px;box-shadow:0 6px 14px rgba(70,48,39,.07);padding:14px}
+    .box h2{font:800 15px/1.2 Manrope,sans-serif;margin:0 0 10px;color:#4a3029;display:flex;align-items:center;gap:8px}
+    .box h2 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#07999b;color:#fff;font-size:12px}
+    .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+    .row.one{grid-template-columns:1fr}
+    label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#7a6f68}
+    .f input,.f select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:#49352f;padding:6px 8px;border:1px solid #ddd3ca;border-radius:8px;background:#fff;min-width:0}
+    .btns{display:flex;flex-wrap:wrap;gap:6px}
+    .md button{font:600 13px "DM Sans",sans-serif;padding:7px 10px;border-radius:9px;border:1px solid #d7cdc4;background:#f6f2ee;color:#49352f;cursor:pointer}
+    .md button:hover{background:#efe8e1}
+    .md button.main{background:#07999b;border-color:#07999b;color:#fff}
+    .md button.main:hover{background:#06898b}
+    .md button:disabled{opacity:.45;cursor:not-allowed}
+    .md button.danger{color:#a23b2a}
+    .hint{font-size:12px;color:#8a7b72;line-height:1.4;margin:6px 0 0}
+    .stage{position:sticky;top:10px}
+    .stagebox{padding:8px;min-width:0}.md>*{min-width:0}
+    .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 4px 8px}
+    .toolbar .sp{flex:1}
+    .legend{font-size:12px;color:#7a6f68;display:flex;gap:6px 12px;flex-wrap:wrap;min-width:0}
+    .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+    #plan{width:100%;height:min(68vh,640px);display:block;background:#fbf9f6;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+    #plan:focus{outline:2px solid #07999b;outline-offset:2px}
+    #plan .comp,#plan .hole,#plan .slot{cursor:grab}
+    #plan .dragging{cursor:grabbing}
+    .sel-empty{font-size:13px;color:#8a7b72}
+    .info{font-size:13px;color:#5f5853;line-height:1.5}
+    .info strong{color:#49352f}
+    #checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}
+    #checks li{padding:6px 8px;border-radius:8px;background:#fdf1e6;color:#8a4b17;cursor:pointer}
+    #checks li.block{background:#fbe6e2;color:#9a2f20}
+    #checks li.ok{background:#e7f5f2;color:#126b5f;cursor:default}
+    .lib{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+    .lib .grp{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#a08f84;margin:8px 0 2px}
+    .lib button{display:flex;justify-content:space-between;gap:8px;text-align:left;background:none;border:0;padding:5px 6px;font-weight:500}
+    .lib button small{color:#9a928b;font-weight:400;white-space:nowrap}
+    .lib button:hover,.lib button:focus-visible{background:#e3f1fb;outline:none}
+    .libprev{min-height:96px;margin-top:8px;border-radius:10px;background:#faf8f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;font-size:12px;color:#7a6f68}
+    .libprev svg{max-width:100%;height:auto}
+    #printSheet{display:none}
+    @media (max-width:980px){.md{grid-template-columns:1fr}.stage{position:static;order:-1}#plan{height:62vh}}
+    @media print{
+      @page{margin:10mm}
+      body>*:not(#printSheet){display:none!important}
+      #printSheet{display:block!important;color:#000;font-family:Arial,sans-serif}
+      #printSheet svg{display:block}
+    }
+  </style>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="../" aria-label="VAUBAN Espace Technologie, accueil">
+    <svg class="brand-logo" viewBox="0 0 760 142" role="img" aria-labelledby="brand-title brand-desc">
+      <title id="brand-title">VAUBAN Espace Technologie</title>
+      <desc id="brand-desc">Symbole circulaire bicolore prolongé par des circuits électroniques turquoise, avec le nom VAUBAN Espace Technologie.</desc>
+      <g class="brand-circuits" fill="none" stroke="#07999b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 69H54L77 47H119M19 103H57L80 81H119M38 35H69L91 57M178 47L201 24H224M179 83H207L229 104M180 65H211L231 45"/>
+        <circle cx="5" cy="69" r="4.5" fill="#07999b"/><circle cx="19" cy="103" r="4.5" fill="#07999b"/><circle cx="38" cy="35" r="4.5" fill="#07999b"/>
+        <circle cx="224" cy="24" r="4.5" fill="#07999b"/><circle cx="229" cy="104" r="4.5" fill="#07999b"/><circle cx="231" cy="45" r="4.5" fill="#07999b"/>
+      </g>
+      <g transform="translate(59 4)">
+        <path d="M64 0A64 64 0 0 0 64 128V84A20 20 0 0 1 64 44Z" fill="#4a4141"/>
+        <path d="M72 0A64 64 0 0 1 72 128V84A20 20 0 0 0 72 44Z" fill="#a8958a"/>
+        <circle cx="68" cy="64" r="20" fill="#faf8f5"/>
+      </g>
+      <path d="M246 15V127" stroke="#b7aaa0" stroke-width="1.5"/>
+      <text x="266" y="72" font-family="Georgia,'Times New Roman',serif" font-size="65" letter-spacing="2.5" fill="#49352f">VAUBAN</text>
+      <text x="269" y="119" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="600" letter-spacing="1.1" fill="#493f40">ESPACE TECHNOLOGIE</text>
+    </svg>
+  </a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Accueil</a>
+    <a class="active" href="../#applications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Ressources</a>
+    <a href="../#footer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>À propos</a>
+  </nav>
+  <button class="menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<main class="wrap">
+  <section class="page-intro">
+    <p class="breadcrumb"><a href="../">Accueil</a> / Maquette Designer</p>
+    <span class="hero-mark"></span>
+    <h1>Maquette Designer</h1>
+    <p>Dessine le châssis de ton robot à l'échelle, place les composants pour vérifier qu'ils tiennent, puis exporte la plaque pour l'imprimante 3D, la découpeuse laser ou une impression papier à l'échelle 1.</p>
+  </section>
+
+  <div class="md">
+    <div class="side">
+      <section class="box">
+        <h2><span class="num">1</span>Châssis</h2>
+        <div class="row one"><label class="f">Partir d'un gabarit<select id="tpl">
+          <option value="">— choisir un gabarit —</option>
+          <option value="deuxroues">Robot 2 roues + roue folle</option>
+          <option value="quatreroues">Robot 4 roues</option>
+          <option value="rond">Robot rond (roues dans des découpes)</option>
+          <option value="vide">Plaque vide 150 × 100 mm</option>
+        </select></label></div>
+        <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option></select></label>
+          <label class="f" id="fR">Rayon des angles (mm)<input id="cR" type="number" min="0" max="100" step="1"></label></div>
+        <div class="row"><label class="f" id="fL">Longueur (mm)<input id="cL" type="number" min="20" max="400" step="1"></label>
+          <label class="f" id="fW">Largeur (mm)<input id="cW" type="number" min="20" max="400" step="1"></label></div>
+        <div class="row"><label class="f">Épaisseur (mm)<input id="cT" type="number" min="1" max="20" step="0.5"></label>
+          <label class="f">Nom du projet<input id="pname" type="text" maxlength="40"></label></div>
+        <div class="btns"><button type="button" id="addHole">+ Perçage</button><button type="button" id="addSlot">+ Découpe</button></div>
+        <div class="row" style="margin-top:8px"><label class="f">Ø des perçages (mm)<select id="holeD"><option value="2.2">2,2 (vis M2)</option><option value="3.2" selected>3,2 (vis M3)</option><option value="4.2">4,2 (vis M4)</option><option value="6">6</option><option value="10">10 (passage de fils)</option></select></label>
+          <label class="f">Découpe (L × l)<select id="slotD"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></label></div>
+        <p class="hint">Glisse les perçages et les découpes sur le plan. Les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture.</p>
+      </section>
+
+      <section class="box">
+        <h2><span class="num">2</span>Composants</h2>
+        <div class="lib" id="lib"></div>
+        <div class="libprev" id="libprev">Passe la souris sur un composant pour voir son dessin à l'échelle.</div>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#49352f"><input type="checkbox" id="fix" checked> Percer les trous de fixation (Arduino)</label>
+      </section>
+
+      <section class="box">
+        <h2>Élément sélectionné</h2>
+        <div id="selPanel" class="sel-empty">Clique sur un élément du plan pour le modifier.</div>
+      </section>
+
+      <section class="box">
+        <h2><span class="num">3</span>Vérifier et exporter</h2>
+        <ul id="checks"></ul>
+        <div class="info" id="info" style="margin:10px 0"></div>
+        <div class="btns">
+          <button type="button" class="main" id="expSTL">STL (impression 3D)</button>
+          <button type="button" class="main" id="expSVG">SVG (découpe laser)</button>
+          <button type="button" class="main" id="expPrint">Imprimer à l'échelle 1</button>
+        </div>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#49352f"><input type="checkbox" id="engrave" checked> SVG : graver l'emplacement des composants (trait bleu)</label>
+        <div class="btns" style="margin-top:10px"><button type="button" id="save">Enregistrer le projet</button><button type="button" id="openBtn">Ouvrir un projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div>
+      </section>
+    </div>
+
+    <div class="stage">
+      <div class="box stagebox">
+        <div class="toolbar">
+          <button type="button" id="undo" title="Annuler (Ctrl+Z)">↶ Annuler</button>
+          <button type="button" id="rot" title="Tourner l'élément sélectionné (R)" disabled>⟳ Tourner</button>
+          <button type="button" id="flip" title="Passer dessus / dessous" disabled>Dessus / dessous</button>
+          <button type="button" id="del" class="danger" title="Supprimer (Suppr)" disabled>Supprimer</button>
+          <span class="sp"></span>
+          <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
+        </div>
+        <svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
+        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Clavier : flèches pour déplacer (Maj = 5 mm), R pour tourner, Suppr pour supprimer, Ctrl+Z pour annuler.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="printSheet"></div>
+<footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
+<script src="../vaublocks/grove-modules.js"></script>
+<script src="geometrie.js"></script>
+<script src="designer.js"></script>
+<script>
+const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
+menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
+</script>
+</body>
+</html>

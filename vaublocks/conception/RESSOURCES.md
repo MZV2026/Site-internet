@@ -43,3 +43,11 @@ L'ordre des trois cotes **n'est pas le même sur toutes les fiches** :
   - connecteur 4 broches : jaune = broche 1, blanc = broche 2, rouge = VCC, noir = GND ;
   - numérique Dn / Dn+1, analogique An / An+1, UART RX / TX, I²C SCL / SDA.
 - Wiki du joystick : https://wiki.seeedstudio.com/Grove-Thumb_Joystick/
+
+## Maquette Designer : composants hors Grove (dimensions vue de dessus)
+
+- Arduino Uno R3 : 68,6 × 53,3 mm, 4 trous Ø 3,2 mm (cotes standard de la carte).
+- Motoréducteur TT 1:48 : corps 70 × 22 × 18 mm (fiches Adafruit et SunFounder).
+- Roue Ø 65 mm pour moteur TT : largeur ≈ 26 mm, **à mesurer**.
+- Roue folle à bille Ø 25 mm (RobotShop CW-25) : **à mesurer**.
+- Coupleur 4 piles AA 2 × 2 (Pololu 1154) : 57 × 32 × 30 mm ; coupleur 4 AA à plat ≈ 62 × 58 × 15 mm, **à mesurer**.

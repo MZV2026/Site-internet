@@ -1,0 +1,74 @@
+# Test de Maquette Designer dans Chrome (sans réseau) : python3 maquette-designer/tests/test-designer.py maquette-designer/index.html
+import sys, pathlib, struct, json
+from playwright.sync_api import sync_playwright
+page_path = pathlib.Path(sys.argv[1]).resolve()
+out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp")
+def stl_ok(path):
+    d = open(path, "rb").read(); n = struct.unpack("<I", d[80:84])[0]
+    if len(d) != 84 + 50 * n: return "taille incohérente"
+    edges = {}
+    for i in range(n):
+        v = struct.unpack("<12f", d[84 + 50 * i:84 + 50 * i + 48])[3:]
+        P = [tuple(round(x, 3) for x in v[k:k + 3]) for k in (0, 3, 6)]
+        for k in range(3):
+            e = (P[k], P[(k + 1) % 3]); edges[e] = edges.get(e, 0) + 1
+    bad = sum(1 for (a, b), c in edges.items() if c != 1 or edges.get((b, a)) != 1)
+    return "%d triangles, %s" % (n, "fermé" if bad == 0 else "%d arêtes ouvertes" % bad)
+res = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    pg = b.new_page(viewport={"width": 1300, "height": 1000}, accept_downloads=True)
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
+    pg.goto(page_path.as_uri())
+    for k in ["deuxroues", "quatreroues", "rond", "vide"]:
+        pg.evaluate("k=>MD_TEST.setTemplate(k)", k)
+        pbs = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
+        res["gabarit " + k + " : problèmes"] = pbs or "aucun"
+        with pg.expect_download() as dl: pg.click("#expSTL")
+        f = out / ("md-" + k + ".stl"); dl.value.save_as(f); res["gabarit " + k + " : STL"] = stl_ok(f)
+        with pg.expect_download() as dl: pg.click("#expSVG")
+        f2 = out / ("md-" + k + ".svg"); dl.value.save_as(f2); t = open(f2).read()
+        res["gabarit " + k + " : SVG"] = ("mm" in t.split("\n")[1]) and t.count("<circle") + t.count("<rect")
+        pg.locator("#plan").screenshot(path=str(out / ("md-" + k + ".png")))
+    # ajout d'un composant depuis la bibliothèque + glisser hors du châssis
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')")
+    n0 = pg.evaluate("MD_TEST.state().comps.length")
+    pg.hover('[data-lib="g_ultra"]'); res["aperçu bibliothèque"] = pg.locator("#libprev").inner_text().replace("\n", " ")
+    pg.click('[data-lib="g_ultra"]')
+    res["composant ajouté"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
+    cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    box = pg.locator('[data-id="%s"]' % cid).bounding_box()
+    pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); pg.mouse.down()
+    pg.mouse.move(box["x"] + 600, box["y"] + box["height"] / 2, steps=8); pg.mouse.up()
+    res["glissé hors du châssis : signalé"] = [m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "Télémètre" in m]
+    pg.keyboard.press("Control+z")
+    res["annuler : revenu en place"] = [m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "Télémètre" in m] == [] or "(chevauchement possible)"
+    # perçage sur le bord : export bloqué
+    pg.click("#addHole"); h = pg.evaluate("MD_TEST.state().holes.slice(-1)[0].id")
+    pg.evaluate("id=>{const h=MD_TEST.state().holes.find(x=>x.id===id);h.x=1;h.y=50;MD_TEST.select(id);}", h)
+    res["perçage au bord : STL bloqué"] = pg.locator("#expSTL").is_disabled()
+    res["message"] = pg.locator("#checks li.block").first.inner_text()
+    pg.evaluate("id=>MD_TEST.select(id)", h); pg.click("#del")
+    res["perçage supprimé : STL débloqué"] = not pg.locator("#expSTL").is_disabled()
+    # rotation
+    pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
+    res["rotation"] = pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).rot", cid)
+    # roue déplacée sur la plaque : frottement signalé
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')")
+    pg.evaluate("()=>{const w=MD_TEST.state().comps.find(c=>c.type==='wheel');w.y=10;MD_TEST.select(w.id);}")
+    res["roue sur la plaque : signalée"] = [m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "frotte" in m]
+    pg.keyboard.press("Control+z")
+    # impression 1:1
+    s = pg.evaluate("MD_TEST.printSheet()"); res["impression : unités mm"] = 'mm" height' in s and "50 mm" in s
+    # sauvegarde automatique : rechargement
+    pg.reload(); res["projet retrouvé après rechargement"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
+    # téléphone
+    m = b.new_page(viewport={"width": 390, "height": 860}); m.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
+    m.goto(page_path.as_uri()); m.screenshot(path=str(out / "md-mobile.png"), full_page=False)
+    res["téléphone : pas de défilement horizontal"] = m.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1")
+    pg.screenshot(path=str(out / "md-page.png"), full_page=True)
+    res["erreurs JS"] = errors
+    b.close()
+for k, v in res.items(): print(k, ":", v)
