@@ -20,9 +20,10 @@ Source : réponse de ChatGPT transmise par l'enseignant le 10 décembre 2026. Ch
 | Potentiomètre | Évoqué : « lire la valeur » | Bloc « position » |
 | PIR, PIR miniature | Aucun bloc retrouvé | Bloc « détecte un mouvement » (créé par Claude) |
 | Ultrasons 101020010 | Aucun bloc retrouvé | Bloc « distance en cm » (créé par Claude) |
-| Buzzer | Concept : activer / désactiver (modèle actif évoqué) | À faire |
-| Servomoteur | Concept : angle donné (plage, bibliothèque non validées) | À faire |
-| Relais | Concept : activer / désactiver | À faire |
+| Buzzer | Concept : activer / désactiver (modèle actif évoqué) | « faire sonner » / « arrêter le son de » (buzzer actif) |
+| Servomoteur | Concept : angle donné (plage, bibliothèque non validées) | « ∠ orienter à … ° » (0–180°, bibliothèque Servo) |
+| Servomoteur à rotation continue | Moteurs FT90R évoqués | « ↻ faire tourner » (sens, vitesse %) et « ↻ arrêter » |
+| Relais | Concept : activer / désactiver | « activer » / « désactiver » |
 | Moteurs CC (TB6612FNG) | 6 blocs formulés (piloter A / les deux, arrêter, freiner), sans code | À faire |
 | Moteurs FT90R | Évoqués : avancer, reculer, arrêter, vitesse | À faire |
 | Capteur sonore | Évoqué : « niveau sonore » | À faire |

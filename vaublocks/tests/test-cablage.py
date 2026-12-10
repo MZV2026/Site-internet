@@ -88,6 +88,16 @@ with sync_playwright() as p:
     res["joystick sur A1 avec luminosité sur A0 : accepté (A1+A2)"] = pg.eval_on_selector("#port_" + j, "e=>e.value")
     pg.click('[data-mod="%s"]' % ids[0]); pg.click('[data-conn="A2"]')
     res["luminosité sur A2 alors que le joystick utilise A2 : refus"] = pg.locator("#wiringMsg").inner_text()
+    # actionneurs : buzzer, relais, servomoteur 180° et servomoteur à rotation continue
+    pg.goto(page_path.as_uri())
+    for t in ["buzzer", "relay", "servo", "cservo"]: pg.click('[data-add="%s"]' % t)
+    pg.evaluate("()=>{const I=VB_TEST.insts();const p=['A0','D4','D2','D8','D5','D7'];I.forEach((i,k)=>i.port=p[k]);VB_TEST.refreshAll();}")
+    res["actionneurs : croisements"] = pg.get_attribute("#wiring svg", "data-crossings")
+    tb = json.dumps(pg.evaluate("window.__toolbox"))
+    res["actionneurs : blocs proposés"] = [x for x in ["vb_buzzer_on","vb_buzzer_off","vb_relay_on","vb_relay_off","vb_servo_angle","vb_cservo_run","vb_cservo_stop"] if x in tb]
+    res["actionneurs : case angle préremplie (90)"] = '"NUM": 90' in tb
+    res["actionneurs : pinMode buzzer et relais (servos : attach seulement s'ils sont utilisés)"] = [x for x in ["pinMode(2, OUTPUT);  // Buzzer", "pinMode(8, OUTPUT);  // Relais"] if x in pg.locator("#code").inner_text()]
+    pg.locator("#wiring svg").screenshot(path="actionneurs.png")
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
     b.close()

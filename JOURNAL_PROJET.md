@@ -261,3 +261,18 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Défini : DEL, bouton, luminosité, température (conversion non figée à l'époque). Concepts : joystick, buzzer, servomoteur, relais, 6 blocs moteurs CC (TB6612FNG). Rien de retrouvé pour LCD, afficheur, interrupteur, PIR, ultrasons et autres capteurs.
 - Convention « le bloc affiche le port » : déjà respectée (menu « DEL 1 · D4 »).
 - Joystick : la page Gotronic indiquée par l'enseignant donne 40 × 33 × 20 mm, cote déjà appliquée (40 × 33 mm vue de dessus, 20 mm de hauteur).
+
+## 10 décembre 2026 — Actionneurs : buzzer, relais, servomoteur 180° et servomoteur à rotation continue
+
+- **Choix de l'enseignant** : buzzer simple de type actif (pas de notes) ; servomoteur commandé par un angle de 0 à 180° ; servomoteur à rotation continue en plus, **à distinguer graphiquement**.
+- **Charte graphique des deux servomoteurs** : servomoteur 180° = corps bleu, palonnier à un bras, arc gradué, mention « 180° », blocs précédés de « ∠ » ; rotation continue = corps noir, roue avec flèche circulaire orange, mention « 360° », blocs précédés de « ↻ ».
+- **Blocs ajoutés** (catégorie Actionneurs Grove, proposés seulement si le module est dans le montage) :
+  - buzzer : « faire sonner », « arrêter le son de » → `digitalWrite(broche, HIGH/LOW)` ;
+  - relais : « activer », « désactiver » → `digitalWrite(broche, HIGH/LOW)` ;
+  - servomoteur 180° : « ∠ orienter … à [90] ° » → `servo_N.write(angle)`, angle borné à 0–180 (borné dès la génération si c'est un nombre, avec `constrain` sinon) ;
+  - rotation continue : « ↻ faire tourner … dans le sens horaire / anti-horaire à [50] % de vitesse » et « ↻ arrêter » → `write(90)` = arrêt, vers 0 = sens horaire, vers 180 = sens anti-horaire (`map` si la vitesse vient d'une mesure).
+  - Bibliothèque `Servo.h` (fournie avec l'IDE Arduino) et `attach()` ajoutés seulement si un servomoteur est utilisé ; pas de `pinMode` pour les servomoteurs.
+- **Dimensions** : relais 42 × 24 mm (Gotronic) ; FT90R 23 × 12 mm de corps (Gotronic) ; buzzer 24 × 20 mm et servomoteur Grove 32 × 11 mm avec pattes (distributeurs, fiche Gotronic non trouvée : à vérifier). Les servomoteurs sont dessinés avec leur câble terminé par une fiche Grove.
+- **À vérifier** : référence exacte du servomoteur à rotation continue (FT90R supposé, d'après la conception avec ChatGPT ; son connecteur est un JR, il faut un câble adaptateur Grove) ; sens réel de rotation et point d'arrêt (90) sur le matériel ; le buzzer est actif (un son fixe).
+- Câblage : les noms longs réservent leur largeur au-dessus et en dessous du shield (plus de chevauchement des étiquettes).
+- Tests : générateur 19/19 (4 nouveaux cas, syntaxe C++ vérifiée avec g++) ; navigateur : montage luminosité + DEL + relais + buzzer + 2 servomoteurs sans croisement, 7 blocs proposés, aucune erreur JavaScript. Non testé sur carte.

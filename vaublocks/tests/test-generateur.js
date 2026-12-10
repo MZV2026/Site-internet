@@ -12,7 +12,7 @@ function B(type, opt = {}) {
   return b;
 }
 const seq = (...bs) => { for (let i = 0; i < bs.length - 1; i++) bs[i].next = bs[i + 1]; return bs[0]; };
-const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' }, joy: { kind: 'A', dir: 'in', pins: 2 } };
+const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' }, joy: { kind: 'A', dir: 'in', pins: 2 }, buzzer: { kind: 'D', dir: 'out' }, relay: { kind: 'D', dir: 'out' }, servo: { kind: 'D', dir: 'out', servo: true }, cservo: { kind: 'D', dir: 'out', servo: true } };
 let INSTS = [];
 const dom = { code: {}, status: {} };
 let tops = [];
@@ -58,6 +58,14 @@ const cases = [
    ['ATTENTION : Le module « Détecteur PIR » est utilisé dans le programme mais n\'est branché sur aucun connecteur.'], []],
   ['15. Joystick X, Y et bouton', [{ uid: 'J', type: 'joy', port: 'A0', label: 'Joystick' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }], () => [loop(B('controls_if', { i: { IF0: B('vb_joy_pressed', { f: { INST: 'J' } }), DO0: on(), IF1: cmp('GT', B('vb_joy_y', { f: { INST: 'J' } }), B('vb_joy_x', { f: { INST: 'J' } })), DO1: off() } }))],
    ['  if (analogRead(A0) >= 1000) {', '} else if (analogRead(A1) > analogRead(A0)) {', 'Joystick sur A0 (utilise A0 et A1)'], ['ATTENTION']],
+  ['16. Buzzer et relais', [{ uid: 'Z', type: 'buzzer', port: 'D3', label: 'Buzzer' }, { uid: 'R', type: 'relay', port: 'D8', label: 'Relais' }], () => [loop(seq(B('vb_buzzer_on', { f: { INST: 'Z' } }), B('vb_relay_on', { f: { INST: 'R' } }), wait(200), B('vb_buzzer_off', { f: { INST: 'Z' } }), B('vb_relay_off', { f: { INST: 'R' } })))],
+   ['pinMode(3, OUTPUT);  // Buzzer', 'pinMode(8, OUTPUT);  // Relais', 'digitalWrite(3, HIGH);', 'digitalWrite(8, LOW);'], ['ATTENTION']],
+  ['17. Servomoteur 180° : angle fixe et borné', [{ uid: 'S', type: 'servo', port: 'D5', label: 'Servomoteur 180°' }], () => [loop(seq(B('vb_servo_angle', { f: { INST: 'S' }, i: { ANGLE: num(45) } }), B('vb_servo_angle', { f: { INST: 'S' }, i: { ANGLE: num(250) } })))],
+   ['#include <Servo.h>', 'Servo servo_5;', '  servo_5.attach(5);', 'servo_5.write(45);', 'servo_5.write(180);'], ['ATTENTION', 'pinMode(5']],
+  ['18. Servomoteur 180° piloté par une mesure', [{ uid: 'S', type: 'servo', port: 'D5', label: 'Servomoteur 180°' }, { uid: 'L', type: 'light', port: 'A0', label: 'Capteur de luminosité' }], () => [loop(B('vb_servo_angle', { f: { INST: 'S' }, i: { ANGLE: light() } }))],
+   ['servo_5.write(constrain(analogRead(A0), 0, 180));'], ['ATTENTION']],
+  ['19. Rotation continue : sens, vitesse, arrêt', [{ uid: 'C', type: 'cservo', port: 'D6', label: 'Servomoteur à rotation continue' }], () => [loop(seq(B('vb_cservo_run', { f: { INST: 'C', DIR: 'CW' }, i: { SPEED: num(50) } }), B('vb_cservo_run', { f: { INST: 'C', DIR: 'CCW' }, i: { SPEED: num(100) } }), B('vb_cservo_stop', { f: { INST: 'C' } })))],
+   ['Servo rotation_6;', '  rotation_6.attach(6);', 'rotation_6.write(45);', 'rotation_6.write(180);', 'rotation_6.write(90);  // arrêt'], ['ATTENTION', 'pinMode(6']],
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

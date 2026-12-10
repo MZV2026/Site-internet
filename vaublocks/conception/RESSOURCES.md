@@ -16,6 +16,9 @@ Toute dimension reprise dans `vaublocks/index.html` indique sa source dans le jo
 - Télémètre à ultrasons 101020010 : https://www.gotronic.fr/art-telemetre-a-ultrasons-grove-101020010-18976.htm
 - Capteur de température 101020015 : https://www.gotronic.fr/art-capteur-de-temperature-grove-101020015-18965.htm
 - Joystick 101020028 (fiche produit, code 31297) : https://www.gotronic.fr/download-product-page/19059 — dimensions 40 × 33 × 20 mm ; sortie 200 à 700, 1023 bouton appuyé.
+- Relais 103020005 (fiche produit, code 31371) : https://gotronic.fr/download-product-page/19046 — dimensions 42 × 24 × 20 mm ; contact normalement ouvert, 10 A / 30 Vcc ; voyant allumé quand la sortie est à HIGH.
+- Servomoteur à rotation continue Feetech FT90R (fiche produit, code 38000) : https://gotronic.fr/download-product-page/36020 — dimensions 23 × 12 × 28 mm ; connecteur JR (adaptateur vers Grove nécessaire).
+- Buzzer 107020000 et servomoteur Grove 316010005 : fiche Gotronic non trouvée ; dimensions provisoires d'après les distributeurs (buzzer 24 × 20 × 9,8 mm ; servomoteur 32 × 11 × 24 mm, pattes comprises).
 - Grove Base Shield V2 : https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm
 
 ## Fabricant : Seeed Studio

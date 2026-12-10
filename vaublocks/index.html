@@ -90,14 +90,18 @@ pir:{name:'Détecteur PIR',ref:'101020020',kind:'D',w:40,h:20,dir:'in',cat:'Capt
 pirmini:{name:'Détecteur PIR miniature',ref:'101020353',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:43,h:23,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
 led:{name:'DEL',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
-joy:{name:'Joystick',ref:'101020028',kind:'A',w:40,h:33,dir:'in',cat:'Capteurs Grove',pins:2,check:true}
+joy:{name:'Joystick',ref:'101020028',kind:'A',w:40,h:33,dir:'in',cat:'Capteurs Grove',pins:2,check:true},
+buzzer:{name:'Buzzer',ref:'107020000',kind:'D',w:24,h:20,dir:'out',cat:'Actionneurs Grove',check:true},
+relay:{name:'Relais',ref:'103020005',kind:'D',w:42,h:24,dir:'out',cat:'Actionneurs Grove'},
+servo:{name:'Servomoteur 180°',ref:'316010005',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true,check:true},
+cservo:{name:'Servomoteur à rotation continue',ref:'FT90R',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true,check:true}
 };
 // catalogue de conception (28 composants), avec le type VAUBLOCKS quand il est disponible
 const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick','joy']]],
-['affichage / signalisation',[['DEL','led'],['Buzzer'],['Écran LCD'],['Afficheur LED 4 chiffres']]],
-['actionneurs',[['Servomoteur'],['Relais'],['Contrôleur moteur'],['Pompe PM3V']]],
+['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD'],['Afficheur LED 4 chiffres']]],
+['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur moteur'],['Pompe PM3V']]],
 ['communication / identification',[['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
 // mode maquettes : liste définitive à fournir par l'enseignant
@@ -120,11 +124,19 @@ pir:[['vb_pir_detect','détecte un mouvement :','Boolean','Vrai quand le détect
 pirmini:[['vb_pirmini_detect','détecte un mouvement :','Boolean','Vrai quand le détecteur voit un mouvement.']],
 ultra:[['vb_ultra_cm','distance en cm mesurée par','Number','Distance de l’obstacle en centimètres.']],
 led:[['vb_led_on','allumer','stmt','Allume la DEL.'],['vb_led_off','éteindre','stmt','Éteint la DEL.']],
+buzzer:[['vb_buzzer_on','faire sonner','stmt','Fait sonner le buzzer (buzzer actif : un son fixe).'],['vb_buzzer_off','arrêter le son de','stmt','Arrête le buzzer.']],
+relay:[['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s’allume).'],['vb_relay_off','désactiver','stmt','Ouvre le contact du relais.']],
+servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à un angle compris entre 0 et 180°.',{input:'ANGLE',label:'à',suffix:'°',shadow:90}]],
+cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],['vb_cservo_stop','↻ arrêter','stmt','Arrête la rotation du servomoteur.']],
 joy:[['vb_joy_x','position X de','Number','Position horizontale du joystick (environ 200 à 700 ; 1023 quand on appuie).'],['vb_joy_y','position Y de','Number','Position verticale du joystick (environ 200 à 700).'],['vb_joy_pressed','bouton appuyé :','Boolean','Vrai quand on appuie sur le joystick (la position X passe à 1023).']]
 };
-Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out,tip])=>{
+Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out,tip,x])=>{
 Blockly.Blocks[bt]={init(){
 const before=out==='Boolean';
+if(x){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type)),'INST');
+if(x.dir)d.appendField(new Blockly.FieldDropdown([['dans le sens horaire','CW'],['dans le sens anti-horaire','CCW']]),'DIR');
+this.appendValueInput(x.input).setCheck('Number').appendField(x.label);this.appendDummyInput().appendField(x.suffix);this.setInputsInline(true);
+this.setPreviousStatement(true);this.setNextStatement(true);this.setStyle('grove_blocks');this.setTooltip(tip);return;}
 if(before)this.appendDummyInput().appendField(new Blockly.FieldDropdown(instOptions(type)),'INST').appendField(text);
 else this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type)),'INST');
 if(out==='stmt'){this.setPreviousStatement(true);this.setNextStatement(true);}else this.setOutput(true,out);
@@ -139,6 +151,7 @@ const OPS={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='};
 let warnings=[],needs={};
 function warn(m){if(!warnings.includes(m))warnings.push(m);}
 function digitalPin(p){return p.slice(1);}
+function isNum(v){return /^-?\d+(\.\d+)?$/.test(v);}
 function pinOf(b){const i=instOf(b.getFieldValue('INST'));if(!i){warn('Un bloc utilise un module qui n\'est pas (ou plus) dans le montage.');return null;}if(!i.port){warn('Le module « '+i.label+' » est utilisé dans le programme mais n\'est branché sur aucun connecteur.');return null;}needs[i.uid]=i;return i;}
 function valCode(b){
 if(!b){warn('Une comparaison est incomplète : une case vide a été remplacée par 0.');return '0';}
@@ -160,6 +173,14 @@ const c=valCode(b);return (b.type==='logic_compare'||/^\((digitalRead|analogRead
 }
 function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}return s;}
 function codeBlock(b,ind){
+if(['vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
+if(b.type==='vb_servo_angle'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';const v=valCode(stmt(b,'ANGLE'));
+return ind+'servo_'+digitalPin(i.port)+'.write('+(isNum(v)?Math.min(180,Math.max(0,Math.round(+v))):'constrain('+v+', 0, 180)')+');\n';}
+if(b.type==='vb_cservo_run'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';const v=valCode(stmt(b,'SPEED')),cw=b.getFieldValue('DIR')!=='CCW';
+// 90 = arrêt ; vers 0 = sens horaire, vers 180 = sens anti-horaire (vitesse croissante en s'éloignant de 90)
+const w=isNum(v)?String(cw?90-Math.round(Math.min(100,Math.max(0,+v))*0.9):90+Math.round(Math.min(100,Math.max(0,+v))*0.9)):'map(constrain('+v+', 0, 100), 0, 100, 90, '+(cw?'0':'180')+')';
+return ind+'rotation_'+digitalPin(i.port)+'.write('+w+');\n';}
+if(b.type==='vb_cservo_stop'){const i=pinOf(b);return i?ind+'rotation_'+digitalPin(i.port)+'.write(90);  // arrêt\n':ind+'// servomoteur non branché\n';}
 if(b.type==='vb_led_on'||b.type==='vb_led_off'){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(b.type==='vb_led_on'?'HIGH':'LOW')+');\n':ind+'// DEL non branchée\n';}
 if(b.type==='vb_delay')return ind+'delay('+Math.max(0,Number(b.getFieldValue('MS'))||0)+');\n';
 if(b.type==='controls_if'){
@@ -183,8 +204,10 @@ const plugged=INSTS.filter(i=>i.port);
 let head='',glob='',init='';
 const ultras=plugged.filter(i=>i.type==='ultra'&&needs[i.uid]);
 if(ultras.length){head+='#include "Ultrasonic.h"  // bibliothèque Grove Ultrasonic Ranger (Seeed) à installer\n';ultras.forEach(i=>{glob+='Ultrasonic telemetre_'+digitalPin(i.port)+'('+digitalPin(i.port)+');  // '+i.label+'\n';});}
+const servos=plugged.filter(i=>TYPES[i.type].servo&&needs[i.uid]);
+if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const n=(i.type==='servo'?'servo_':'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';});}
 if(needs.tempHelper)glob+='\n// température à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\nfloat lireTemperature(int broche) {\n  int a = analogRead(broche);\n  float r = 1023.0 / a - 1.0;\n  r = 100000.0 * r;\n  return 1.0 / (log(r / 100000.0) / 4275.0 + 1.0 / 298.15) - 273.15;\n}\n';
-plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra')init+='  pinMode('+digitalPin(i.port)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+'\n';});
+plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra'&&!TYPES[i.type].servo)init+='  pinMode('+digitalPin(i.port)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+'\n';});
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
 const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':'')).join(', ')+'\n':'';
 const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// Arduino Uno R3 + Grove Base Shield V2.1\n'+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
@@ -247,12 +270,14 @@ function cablePath(k){return 'M'+k[0]+' '+k[1]+'C'+k[2]+' '+k[3]+' '+k[4]+' '+k[
 function cablePoints(k){const pts=[];for(let n=0;n<=20;n++){const t=n/20,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;pts.push([a*k[0]+b*k[2]+c*k[4]+d*k[6],a*k[1]+b*k[3]+c*k[5]+d*k[7]]);}return pts;}
 function segCross(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);return d1*d2<0&&d3*d4<0;}
 function curvesCross(p,q){for(let i=0;i<p.length-1;i++)for(let j=0;j<q.length-1;j++)if(segCross(p[i],p[i+1],q[j],q[j+1]))return true;return false;}
+function labelW(i){return (i.label||TYPES[i.type].name).length*1.45;}
 function evalCfg(cfg){
 const geo={};let y=SH.y-2;
 cfg.L.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'L',SH.x-14-t.w,y);y+=t.h+(t.bottom?14:11);});
 y=SH.y-2;cfg.R.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'R',SH.x+SH.w+14,y);y+=t.h+(t.bottom?14:11);});
-let x=SH.x,th=Math.max(0,...cfg.T.map(i=>boxOf(i,'T').h));cfg.T.forEach(i=>{const b=boxOf(i,'T');geo[i.uid]=placeGeom(i,'T',x,SH.y-14-b.h);x+=b.w+12;});
-x=SH.x;cfg.B.forEach(i=>{const b=boxOf(i,'B');geo[i.uid]=placeGeom(i,'B',x,SH.y+SH.h+14);x+=b.w+12;});
+// au-dessus / en dessous : chaque module occupe la largeur de son nom si celui-ci est plus large que lui
+let x=SH.x;cfg.T.forEach(i=>{const b=boxOf(i,'T'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'T',x+(sl-b.w)/2,SH.y-14-b.h);x+=sl+6;});
+x=SH.x;cfg.B.forEach(i=>{const b=boxOf(i,'B'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'B',x+(sl-b.w)/2,SH.y+SH.h+14);x+=sl+6;});
 const all=[].concat(cfg.L,cfg.R,cfg.T,cfg.B),pts=all.map(i=>cablePoints(cableCtrl(i,geo[i.uid])));let cross=0,len=0;
 for(let a=0;a<pts.length;a++){for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;for(let s=0;s<pts[a].length-1;s++)len+=Math.hypot(pts[a][s+1][0]-pts[a][s][0],pts[a][s+1][1]-pts[a][s][1]);}
 // préférence de l'enseignant : le télémètre à ultrasons se place au-dessus du shield
@@ -286,13 +311,23 @@ const r=evalCfg(c);if(r.cost<best.cost){best=r;cfg=c;}
 const geo=best.geo;
 // limites du dessin
 let x0=SH.x-4,y0=SH.y-4,x1=SH.x+SH.w+4,y1=SH.y+SH.h+10;
-placed.forEach(i=>{const g=geo[i.uid];x0=Math.min(x0,g.x-3);y0=Math.min(y0,g.y-(g.labelAbove?9:3));x1=Math.max(x1,g.x+g.bw+3);y1=Math.max(y1,g.y+g.bh+9);});
+placed.forEach(i=>{const g=geo[i.uid],lw=labelW(i);x0=Math.min(x0,g.x-3,g.x+g.bw/2-lw/2-1);x1=Math.max(x1,g.x+g.bw/2+lw/2+1);y0=Math.min(y0,g.y-(g.labelAbove?9:3));x1=Math.max(x1,g.x+g.bw+3);y1=Math.max(y1,g.y+g.bh+9);});
 const free=INSTS.filter(i=>!i.port);let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
 free.forEach(i=>{const t=TYPES[i.type];if(px+t.w>Math.max(x1,x0+160)){px=x0+1;py+=rowH+12;rowH=0;}geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false,rot:0,bw:t.w,bh:t.h,labelAbove:!!t.bottom};px+=t.w+10;rowH=Math.max(rowH,t.h);});
 if(free.length){y1=py+rowH+14;x1=Math.max(x1,px);}
 lastCrossings=best.cross;
 return {geo,x0,y0,x1,y1,paletteY};
 }
+// servomoteurs (vue de dessus) : fiche Grove au bout du câble, corps 23 × 12 mm avec pattes de fixation (32 mm)
+// charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue = corps noir, roue et flèche circulaire orange
+function servoSVG(body,edge,cont){
+let g='<rect x="1.6" y="2.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(7+d)+'" r="0.45" fill="#e0a11b"/>').join('')+
+'<path d="M5.6 6.2H14M5.6 7H14M5.6 7.8H14" stroke-width="0.6" stroke="#8a5a2b"/><path d="M5.6 6.2H14" stroke="#f0a020" stroke-width="0.6"/><path d="M5.6 7.8H14" stroke="#6d4c2f" stroke-width="0.6"/>'+
+'<rect x="14" y="3" width="32" height="8" rx="0.8" fill="'+body+'" stroke="'+edge+'" stroke-width="0.4"/><circle cx="16.2" cy="7" r="0.9" fill="#fff"/><circle cx="43.8" cy="7" r="0.9" fill="#fff"/>'+
+'<rect x="18.5" y="1" width="23" height="12" rx="1" fill="'+body+'" stroke="'+edge+'" stroke-width="0.4"/>';
+if(cont)g+='<circle cx="35" cy="7" r="5.4" fill="#eceff1" stroke="#90a4ae" stroke-width="0.4"/><circle cx="35" cy="7" r="1.3" fill="#90a4ae"/><path d="M31.6 4.4A4.3 4.3 0 1 1 30.8 8.2" fill="none" stroke="#f57c00" stroke-width="0.8"/><path d="M29.7 7.2l1.1 1.6 1.5-1.2" fill="none" stroke="#f57c00" stroke-width="0.7"/><text x="25" y="8" font-size="2.6" fill="#f57c00" text-anchor="middle" font-weight="700">360°</text>';
+else g+='<path d="M29 7A6 6 0 0 1 41 7" fill="none" stroke="#fff" stroke-width="0.35" stroke-dasharray="0.6 0.8"/><rect x="34.2" y="0.6" width="1.6" height="7" rx="0.8" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.3"/><circle cx="35" cy="7" r="1.8" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.3"/><text x="25" y="8" font-size="2.6" fill="#fff" text-anchor="middle" font-weight="700">180°</text>';
+return g;}
 // dessins des modules, vue de dessus, à l'échelle (1 unité = 1 mm), style des planches validées
 function pcb(w,h){const bg='#ffffff';return '<rect width="'+w+'" height="'+h+'" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/><circle cx="'+w/2+'" cy="2.3" r="1.1" fill="'+bg+'"/><circle cx="'+w/2+'" cy="'+(h-2.3)+'" r="1.1" fill="'+bg+'"/><circle cx="0" cy="'+h/2+'" r="1.6" fill="'+bg+'"/><circle cx="'+w+'" cy="'+h/2+'" r="1.6" fill="'+bg+'"/>';}
 function plugV(h){return '<rect x="1.6" y="'+(h/2-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(h/2+d)+'" r="0.45" fill="#e0a11b"/>').join('');}
@@ -305,6 +340,10 @@ temp:()=>pcb(20,20)+plugV(20)+'<path d="M15.6 11.8V15.6M16.8 11.8V15.6" stroke="
 button:()=>pcb(20,20)+plugV(20)+'<rect x="9.8" y="5.8" width="8.4" height="8.4" rx="0.8" fill="#f1f1f1" stroke="#8f8f8f" stroke-width="0.35"/><circle cx="14" cy="10" r="2.6" fill="#1e88e5" stroke="#0d5aa8" stroke-width="0.35"/>'+[[10.8,6.8],[17.2,6.8],[10.8,13.2],[17.2,13.2]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="0.5" fill="#333"/>').join(''),
 pir:()=>pcb(40,20)+plugV(20)+'<circle cx="27" cy="10" r="8" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M27 2.6v14.8M20.6 6.3l12.8 7.4M20.6 13.7l12.8-7.4" stroke="#dcdcdc" stroke-width="0.35"/><circle cx="27" cy="10" r="3.2" fill="none" stroke="#dcdcdc" stroke-width="0.35"/><rect x="9" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/><rect x="12.6" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/>',
 pirmini:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="10" r="5.4" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M13.6 4.8v10.4M9.1 7.4l9 5.2M9.1 12.6l9-5.2" stroke="#dcdcdc" stroke-width="0.3"/>',
+buzzer:()=>pcb(24,20)+plugV(20)+'<circle cx="15.5" cy="10" r="6" fill="#1f2226" stroke="#0e1012" stroke-width="0.4"/><circle cx="15.5" cy="10" r="4.6" fill="none" stroke="#3a3f45" stroke-width="0.4"/><circle cx="15.5" cy="10" r="1" fill="#0e1012"/><text x="15.5" y="5.6" font-size="2.2" fill="#c8ccd0" text-anchor="middle">+</text>',
+relay:()=>pcb(42,24)+plugV(24)+'<rect x="9" y="3" width="20" height="18" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="19" y="11.4" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="19" y="15" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7.6" cy="20.6" r="0.9" fill="#e53935"/><rect x="31" y="5" width="8.6" height="14" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[8.6,15.4].map(y=>'<circle cx="35.3" cy="'+y+'" r="2.2" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M33.8 '+y+'h3" stroke="#5f666c" stroke-width="0.5"/>').join(''),
+servo:()=>servoSVG('#1e88e5','#0d5aa7',false),
+cservo:()=>servoSVG('#26292d','#0e1012',true),
 joy:()=>pcb(40,33)+plugV(33)+'<rect x="11" y="3.2" width="26" height="26" rx="3" fill="#2f3338" stroke="#1c1f22" stroke-width="0.4"/><circle cx="24" cy="16.2" r="10.5" fill="#4a4f55"/><circle cx="24" cy="16.2" r="7.5" fill="#1f2226" stroke="#5d636a" stroke-width="0.5"/><path d="M24 10.8v10.8M18.6 16.2h10.8" stroke="#3a3f45" stroke-width="0.8" stroke-linecap="round"/><text x="24" y="31.6" font-size="2.4" fill="#fff" text-anchor="middle">X · Y</text>',
 ultra:()=>{const B='#ffffff';let g='<rect width="43" height="21.1" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+[[2.2,10.6],[27.6,1.75],[27.6,19.3]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1" fill="'+B+'" stroke="#0d47a1" stroke-width="0.3"/>').join('');
 [11.5,31.4].forEach(cx=>{g+='<circle cx="'+cx+'" cy="10.3" r="7.2" fill="#c9ced2" stroke="#8d959b" stroke-width="0.4"/><circle cx="'+cx+'" cy="10.3" r="5.6" fill="#3b4045"/><path d="M'+(cx-4.6)+' 8.3h9.2M'+(cx-5.2)+' 10.3h10.4M'+(cx-4.6)+' 12.3h9.2M'+(cx-2)+' 5.2v10.2M'+cx+' 4.7v11.2M'+(cx+2)+' 5.2v10.2" stroke="#555b61" stroke-width="0.25"/>';});
@@ -381,7 +420,7 @@ $('montage').innerHTML=h;
 }
 function refreshToolbox(){
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
-['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t].cat===cat).forEach(t=>GROVE_BLOCKS[t].forEach(b=>bl.push({kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:'grove_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
+['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t].cat===cat).forEach(t=>GROVE_BLOCKS[t].forEach(b=>bl.push(b[4]?{kind:'block',type:b[0],inputs:{[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}}}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:'grove_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
 ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'logic_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:[{kind:'block',type:'vb_delay'}]}])});
 }
 function refreshAll(){relabel();if(montageMode==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();generate(false);}
