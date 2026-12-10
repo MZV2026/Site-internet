@@ -288,6 +288,18 @@ g+='<rect x="17.3" y="14.5" width="8.9" height="8.5" rx="0.6" fill="#f3efe6" str
 g+=['GND','VCC','NC','SIG'].map((n,k)=>'<text transform="translate('+(19.3+k*1.75)+' 14) rotate(-90)" font-size="1" fill="#fff">'+n+'</text>').join('');
 return g;}
 };
+// câble Grove : 4 fils (noir GND, rouge VCC, blanc, jaune SIG) qui s'écartent au pas de 2 mm pour entrer dans les fiches
+function groveCable(k,plugEnds){
+const N=48,P=[],T=[];for(let n=0;n<=N;n++){const t=n/N,u=1-t;P.push([u*u*u*k[0]+3*u*u*t*k[2]+3*u*t*t*k[4]+t*t*t*k[6],u*u*u*k[1]+3*u*u*t*k[3]+3*u*t*t*k[5]+t*t*t*k[7]]);
+T.push([3*u*u*(k[2]-k[0])+6*u*t*(k[4]-k[2])+3*t*t*(k[6]-k[4]),3*u*u*(k[3]-k[1])+6*u*t*(k[5]-k[3])+3*t*t*(k[7]-k[5])]);}
+let len=0;const L=[0];for(let n=1;n<=N;n++){len+=Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]);L.push(len);}
+const spread=n=>{const d=Math.min(L[n],len-L[n]),f=Math.max(0,Math.min(1,(7-d)/5));return 0.62+(2-0.62)*f*f*(3-2*f);};
+const cols=['#1b1b1b','#d32f2f','#f4f4f4','#f2c230'];let out='',plugs='';
+const lane=j=>P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,o=(j-1.5)*spread(n);return (n?'L':'M')+(p[0]-t[1]/m*o).toFixed(2)+' '+(p[1]+t[0]/m*o).toFixed(2);}).join('');
+[0,1,2,3].forEach(j=>{out+='<path d="'+lane(j)+'" stroke="#2a2a2a" stroke-width="0.85" fill="none" stroke-linecap="round"/>';});
+[0,1,2,3].forEach(j=>{out+='<path d="'+lane(j)+'" stroke="'+cols[j]+'" stroke-width="0.58" fill="none" stroke-linecap="round"/>';});
+plugEnds.forEach(q=>{plugs+='<rect x="'+(q.cx-q.w/2)+'" y="'+(q.cy-q.h/2)+'" width="'+q.w+'" height="'+q.h+'" rx="0.7" fill="#f7f5f0" stroke="#a9a193" stroke-width="0.35"/><rect x="'+(q.cx-q.w/2+1.1)+'" y="'+(q.cy-q.h/2+0.9)+'" width="'+(q.w-2.2)+'" height="'+(q.h-1.8)+'" rx="0.4" fill="#ebe6dc"/>';});
+return {wires:out,plugs};}
 function moduleSVG(i,flip){const t=TYPES[i.type],g=DRAW[i.type]();return flip?'<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>':g;}
 function drawWiring(){
 const L=layout(),geo=L.geo,vw=Math.ceil(L.x1-L.x0),vh=Math.ceil(L.y1-L.y0);
@@ -296,13 +308,16 @@ s+=shieldSVG();
 if(L.paletteY)s+='<text x="'+(L.x0+1)+'" y="'+(L.paletteY+1)+'" font-size="2.8" fill="#77716c">Modules à brancher</text>';
 const target=picked&&instOf(picked);
 Object.keys(CONN).forEach(id=>{const c=CONN[id],used=INSTS.find(i=>i.port===id),ok=target&&c.kind===TYPES[target.type].kind&&!used;s+=connSVG(id,c,ok,used);});
-INSTS.forEach(i=>{if(!i.port)return;const d=cablePath(cableCtrl(i,geo[i.uid]));
-s+='<path d="'+d+'" stroke="#2b2b2b" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.9"/><path d="'+d+'" stroke="#f2c230" stroke-width="0.4" fill="none" opacity="0.9"/>';});
+let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;const g=geo[i.uid],t=TYPES[i.type],k=CONN[i.port];
+// fiches orientées comme les connecteurs où elles sont enfoncées
+const pa=k.side?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
+const pb=t.bottom?{cx:g.x+21.75,cy:g.y+18.7,w:10.4,h:5.4}:{cx:g.flip?g.x+t.w-3.6:g.x+3.6,cy:g.y+t.h/2,w:5.4,h:10.4};
+const c=groveCable(cableCtrl(i,g),[pa,pb]);s+=c.wires;plugsSVG+=c.plugs;});
 INSTS.forEach(i=>{const t=TYPES[i.type],g=geo[i.uid],sel=picked===i.uid;
 s+='<g data-mod="'+i.uid+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+i.label+(i.port?', branché sur '+i.port:', non branché')+'" style="cursor:pointer" transform="translate('+g.x+' '+g.y+')">';
 s+='<rect x="-1.4" y="-1.4" width="'+(t.w+2.8)+'" height="'+(t.h+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#07999b':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g.flip);
 const ly=t.bottom?-5.2:t.h+4.4;s+='<text x="'+t.w/2+'" y="'+ly+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+i.label+'</text><text x="'+t.w/2+'" y="'+(ly+3.2)+'" font-size="2.4" fill="'+(i.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(i.port?'branché sur '+i.port:'non branché')+'</text></g>';});
-s+='</svg>';
+s+='<g pointer-events="none">'+plugsSVG+'</g></svg>';
 $('wiring').innerHTML=s;
 if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de câbles n\'a été trouvée pour ce montage.');
 }
