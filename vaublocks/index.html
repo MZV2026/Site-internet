@@ -248,12 +248,14 @@ let x=SH.x,th=Math.max(0,...cfg.T.map(i=>boxOf(i,'T').h));cfg.T.forEach(i=>{cons
 x=SH.x;cfg.B.forEach(i=>{const b=boxOf(i,'B');geo[i.uid]=placeGeom(i,'B',x,SH.y+SH.h+14);x+=b.w+12;});
 const all=[].concat(cfg.L,cfg.R,cfg.T,cfg.B),pts=all.map(i=>cablePoints(cableCtrl(i,geo[i.uid])));let cross=0,len=0;
 for(let a=0;a<pts.length;a++){for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;for(let s=0;s<pts[a].length-1;s++)len+=Math.hypot(pts[a][s+1][0]-pts[a][s][0],pts[a][s+1][1]-pts[a][s][1]);}
-return {geo,cross,cost:cross*1e5+len+30*(cfg.T.length+cfg.B.length)};
+// préférence de l'enseignant : le télémètre à ultrasons se place au-dessus du shield
+const ultraOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>i.type==='ultra').length;
+return {geo,cross,cost:cross*1e5+len+30*(cfg.T.length+cfg.B.length)+400*ultraOff};
 }
 function layout(){
 const placed=INSTS.filter(i=>i.port);
 let cfg={L:[],R:[],T:[],B:[]};
-placed.forEach(i=>{(CONN[i.port].kind==='A'?cfg.L:cfg.R).push(i);});
+placed.forEach(i=>{(i.type==='ultra'?cfg.T:CONN[i.port].kind==='A'?cfg.L:cfg.R).push(i);});
 cfg.L.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay);cfg.R.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay||CONN[b.port].ax-CONN[a.port].ax);
 let best=evalCfg(cfg);
 // générateur pseudo-aléatoire initialisé par le montage : la même configuration donne toujours le même dessin
