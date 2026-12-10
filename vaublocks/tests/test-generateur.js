@@ -12,42 +12,56 @@ function B(type, opt = {}) {
   return b;
 }
 const seq = (...bs) => { for (let i = 0; i < bs.length - 1; i++) bs[i].next = bs[i + 1]; return bs[0]; };
-const dom = { lightPort: { value: 'A0' }, ledPort: { value: 'D4' }, code: {}, status: {} };
+const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' } };
+let INSTS = [];
+const dom = { code: {}, status: {} };
 let tops = [];
-const env = new Function('$', 'ws', 'stmt', 'syncLabels', gen + '; return generate;');
-const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [] }, (b, n) => b && b.getInputTargetBlock(n), () => {});
+const env = new Function('$', 'ws', 'stmt', 'syncLabels', 'TYPES', 'instOf', 'INSTS', gen + '; return generate;');
+const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [] }, (b, n) => b && b.getInputTargetBlock(n), () => {}, TYPES, uid => INSTS.find(i => i.uid === uid), INSTS);
 
-const light = () => B('vb_light_read');
+const base = () => [{ uid: 'L', type: 'light', port: 'A0', label: 'Capteur de luminosité' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }];
+const light = () => B('vb_light_read', { f: { INST: 'L' } });
 const num = v => B('math_number', { f: { NUM: v } });
 const cmp = (op, a, z) => B('logic_compare', { f: { OP: op }, i: { A: a, B: z } });
-const on = () => B('vb_led_on'), off = () => B('vb_led_off'), wait = ms => B('vb_delay', { f: { MS: ms } });
+const on = (u = 'D') => B('vb_led_on', { f: { INST: u } }), off = (u = 'D') => B('vb_led_off', { f: { INST: u } }), wait = ms => B('vb_delay', { f: { MS: ms } });
 const loop = body => B('vb_loop', { i: { DO: body } });
 const setup = body => B('vb_setup', { i: { DO: body } });
 
 const cases = [
-  ['1. Clignotement', [loop(seq(on(), wait(500), off(), wait(500)))],
+  ['1. Clignotement', base(), () => [loop(seq(on(), wait(500), off(), wait(500)))],
    ['digitalWrite(4, HIGH);', 'delay(500);', 'digitalWrite(4, LOW);'], ['ATTENTION']],
-  ['2. Seuil avec sinon', [loop(B('controls_if', { i: { IF0: cmp('LT', light(), num(500)), DO0: on(), ELSE: off() } }))],
+  ['2. Seuil avec sinon', base(), () => [loop(B('controls_if', { i: { IF0: cmp('LT', light(), num(500)), DO0: on(), ELSE: off() } }))],
    ['  if (analogRead(A0) < 500) {\n    digitalWrite(4, HIGH);\n  } else {\n    digitalWrite(4, LOW);\n  }'], ['ATTENTION']],
-  ['3. Sinon si', [loop(B('controls_if', { i: { IF0: cmp('LT', light(), num(300)), DO0: on(), IF1: cmp('GT', light(), num(700)), DO1: off() } }))],
+  ['3. Sinon si', base(), () => [loop(B('controls_if', { i: { IF0: cmp('LT', light(), num(300)), DO0: on(), IF1: cmp('GT', light(), num(700)), DO1: off() } }))],
    ['} else if (analogRead(A0) > 700) {'], ['ATTENTION']],
-  ['4. Booléen vrai', [loop(B('controls_if', { i: { IF0: B('logic_boolean', { f: { BOOL: 'TRUE' } }), DO0: on() } }))],
+  ['4. Booléen vrai', base(), () => [loop(B('controls_if', { i: { IF0: B('logic_boolean', { f: { BOOL: 'TRUE' } }), DO0: on() } }))],
    ['if (true) {'], ['ATTENTION']],
-  ['5. Si imbriqué', [loop(B('controls_if', { i: { IF0: cmp('GT', light(), num(100)), DO0: B('controls_if', { i: { IF0: cmp('LT', light(), num(900)), DO0: on() } }) } }))],
+  ['5. Si imbriqué', base(), () => [loop(B('controls_if', { i: { IF0: cmp('GT', light(), num(100)), DO0: B('controls_if', { i: { IF0: cmp('LT', light(), num(900)), DO0: on() } }) } }))],
    ['  if (analogRead(A0) > 100) {\n    if (analogRead(A0) < 900) {\n      digitalWrite(4, HIGH);\n    }\n  }'], ['ATTENTION']],
-  ['6. Démarrage + boucle', [setup(on()), loop(wait(100))],
-   ['void setup() {\n  pinMode(4, OUTPUT);\n  digitalWrite(4, HIGH);\n}', 'delay(100);'], ['ATTENTION']],
-  ['7. Condition vide signalée', [loop(B('controls_if', { i: { IF0: null, DO0: on() } }))],
+  ['6. Démarrage + boucle', base(), () => [setup(on()), loop(wait(100))],
+   ['void setup() {\n  pinMode(4, OUTPUT);  // DEL\n  digitalWrite(4, HIGH);\n}', 'delay(100);', '// Câblage : Capteur de luminosité sur A0, DEL sur D4'], ['ATTENTION']],
+  ['7. Condition vide signalée', base(), () => [loop(B('controls_if', { i: { IF0: null, DO0: on() } }))],
    ['if (false) {', 'ATTENTION : Un bloc « si » n\'a pas de condition'], []],
-  ['8. Bloc hors programme signalé', [loop(on()), off()],
+  ['8. Bloc hors programme signalé', base(), () => [loop(on()), off()],
    ['ATTENTION : Un bloc est posé en dehors du programme'], []],
-  ['9. Case vide dans une comparaison', [loop(B('controls_if', { i: { IF0: cmp('LT', light(), null), DO0: on() } }))],
+  ['9. Case vide dans une comparaison', base(), () => [loop(B('controls_if', { i: { IF0: cmp('LT', light(), null), DO0: on() } }))],
    ['if (analogRead(A0) < 0) {', 'ATTENTION : Une comparaison est incomplète'], []],
+  ['10. Bouton : entrée numérique', [{ uid: 'B', type: 'button', port: 'D2', label: 'Bouton' }, ...base()], () => [loop(B('controls_if', { i: { IF0: B('vb_button_pressed', { f: { INST: 'B' } }), DO0: on(), ELSE: off() } }))],
+   ['pinMode(2, INPUT);  // Bouton', '  if (digitalRead(2) == HIGH) {'], ['ATTENTION']],
+  ['11. Deux DEL distinctes', [{ uid: 'D1', type: 'led', port: 'D5', label: 'DEL 1' }, { uid: 'D2', type: 'led', port: 'D7', label: 'DEL 2' }], () => [loop(seq(on('D1'), off('D2')))],
+   ['pinMode(5, OUTPUT);  // DEL 1', 'pinMode(7, OUTPUT);  // DEL 2', 'digitalWrite(5, HIGH);', 'digitalWrite(7, LOW);'], ['ATTENTION']],
+  ['12. Température en °C', [{ uid: 'T', type: 'temp', port: 'A1', label: 'Capteur de température' }, ...base()], () => [loop(B('controls_if', { i: { IF0: cmp('GT', B('vb_temp_read', { f: { INST: 'T' } }), num(25)), DO0: on() } }))],
+   ['float lireTemperature(int broche) {', 'if (lireTemperature(A1) > 25) {'], ['ATTENTION']],
+  ['13. Télémètre à ultrasons', [{ uid: 'U', type: 'ultra', port: 'D7', label: 'Télémètre à ultrasons' }, ...base()], () => [loop(B('controls_if', { i: { IF0: cmp('LT', B('vb_ultra_cm', { f: { INST: 'U' } }), num(20)), DO0: on() } }))],
+   ['#include "Ultrasonic.h"', 'Ultrasonic telemetre_7(7);', 'if (telemetre_7.MeasureInCentimeters() < 20) {'], ['ATTENTION', 'pinMode(7']],
+  ['14. Module utilisé mais débranché', [{ uid: 'P', type: 'pir', port: null, label: 'Détecteur PIR' }, ...base()], () => [loop(B('controls_if', { i: { IF0: B('vb_pir_detect', { f: { INST: 'P' } }), DO0: on() } }))],
+   ['ATTENTION : Le module « Détecteur PIR » est utilisé dans le programme mais n\'est branché sur aucun connecteur.'], []],
 ];
 let ok = 0;
-for (const [name, t, must, mustNot] of cases) {
-  tops = t;
+for (const [name, insts, t, must, mustNot] of cases) {
+  INSTS.length = 0; INSTS.push(...insts); tops = t();
   const code = generate(false);
+  fs.writeFileSync('/tmp/vb-cas-' + name.split('.')[0] + '.ino', code);
   const miss = must.filter(m => !code.includes(m)), bad = mustNot.filter(m => code.includes(m));
   const pass = !miss.length && !bad.length;
   if (pass) ok++;

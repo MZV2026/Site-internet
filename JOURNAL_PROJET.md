@@ -207,3 +207,22 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **9 décembre 2026 — Essai par l'enseignant :** le câblage graphique a été essayé en ligne avec le vrai Blockly (PR #15 fusionnée) ; retour positif. Reste non testé sur carte.
 - **9 décembre 2026 — Repères d'étapes :** les pastilles bleues numérotées 1, 2, 3 du parcours sont reprises devant le titre de chaque fenêtre (Affectation, Programmation, Code généré), à la place des caractères ①②③.
 - Fenêtre 3 renommée « Code à téléverser sur la carte », pour correspondre à l'étape 3 « Test sur la carte ».
+
+
+## 10 décembre 2026 — Choix du montage (maquette imposée / libre) et nouveaux capteurs
+
+- **Deux modes de montage en haut de l'étape 1**, d'après le fonctionnement prévu avec ChatGPT :
+  - **Maquette imposée** : on choisit une maquette, ses capteurs et actionneurs sont imposés (pas d'ajout ni de retrait), l'élève les branche. Exemple provisoire : Abribus (2 DEL, détecteur PIR, capteur de luminosité, écran LCD). **La liste des maquettes est à fournir par l'enseignant** ; le nom de ce mode reste à confirmer.
+  - **Libre** : on ajoute les modules de son choix parmi les 28 composants du catalogue de conception ; ceux qui ne sont pas encore programmés sont affichés « à venir ».
+- **Les blocs bleus Grove dépendent du montage** : la boîte à outils ne propose que les blocs des modules présents. Chaque bloc a un menu pour choisir l'exemplaire (DEL 1, DEL 2…).
+- **Nouveaux capteurs**, dessinés à leur format réel (dimensions fabricant / distributeurs) :
+  - capteur de température 101020015 : 1×1 avec thermistance qui dépasse (24 × 20 mm) ; bloc « température en °C » (formule du fabricant, thermistance 100 kΩ, B = 4275) ;
+  - potentiomètre 101020017 : 1×1 (19 × 19 mm) ; bloc « position » (0 à 1023) ;
+  - bouton 101020003 : 1×1 (20 × 20 mm) ; bloc « est appuyé » ;
+  - détecteur PIR 101020020 : 1×2 (20 × 40 mm) ; détecteur PIR miniature 101020353 : 1×1 (20 × 20 mm) ; bloc « détecte un mouvement » ;
+  - télémètre à ultrasons 101020010 : 50 × 25 mm (**format à vérifier**, une ancienne fiche indique 43 × 20 mm) ; bloc « distance en cm » (bibliothèque Grove Ultrasonic Ranger à installer).
+- **Générateur** : `pinMode` automatique pour chaque module numérique branché (entrée ou sortie), ligne « Câblage : … » en tête du code, bibliothèque et fonction ajoutées seulement si besoin, avertissement si un module utilisé n'est pas branché.
+- **Règle « pas de croisement » maintenue avec beaucoup de modules** : les modules peuvent aussi se placer au-dessus et en dessous du shield ; recherche par échanges successifs de la disposition la plus courte sans croisement. 40 montages aléatoires de 7 modules : aucun croisement.
+- Liste des ports : une liste par module (accessible au clavier), toujours synchronisée avec le schéma.
+- Tests : `test-generateur.js` 14/14 (dont bouton, deux DEL, température, ultrasons, module débranché) ; programmes générés vérifiés en syntaxe C++ (g++, fonctions Arduino simulées) ; `test-cablage.py` (Chrome, Blockly simulé) : ajouts, retraits, refus, synchronisation, mode maquette, aucune erreur JavaScript.
+- Non testé avec le vrai Blockly ni sur carte.
