@@ -320,3 +320,8 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Liste par ordre alphabétique (ordre français, accents compris) ; survoler un élément, ou le parcourir au clavier (flèches haut/bas), affiche son **dessin vue de dessus, à la même échelle pour tous** (3 px par mm), avec sa référence et ses dimensions ; éléments « à venir » ou sans connecteur libre grisés, avec « illustration à venir » le cas échéant ; clic = ajout ; Échap ou clic ailleurs = fermeture.
 - Téléphone : la liste s'ouvre sur toute la largeur, l'aperçu en dessous (au toucher, l'aperçu s'affiche au moment du choix).
 - Tests navigateur : ordre alphabétique, aperçu au survol, fermeture par Échap, ajout par le menu, aucune erreur JavaScript ; générateur 19/19.
+
+## 10 décembre 2026 — Joystick : broche affichée dans les blocs
+
+- **Signalé par l'enseignant** : dans les blocs, X doit être sur la 1re broche analogique et Y sur la 2e (joystick sur A0 : X sur A0, Y sur A1).
+- Le code généré était déjà correct (`analogRead(A0)` pour X, `analogRead(A1)` pour Y, test n° 15), mais **le menu du bloc « position Y » affichait « Joystick · A0 »**, le connecteur et non la broche lue : source de confusion. Corrigé : le bloc Y affiche maintenant « Joystick · A1 », les blocs X et bouton « Joystick · A0 ». Infobulles précisées.

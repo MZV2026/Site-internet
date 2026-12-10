@@ -118,7 +118,9 @@ function addInst(type,port){INSTS.push({uid:'m'+(++uidSeq),type,port:port||null}
 function instOf(uid){return INSTS.find(i=>i.uid===uid);}
 function nextPin(p){return p[0]+(+p.slice(1)+1);}
 function pinsOf(i,port){const p=port||i.port;if(!p)return [];return TYPES[i.type].pins===2?[p,nextPin(p)]:[p];}
-function instOptions(type){return function(){const l=INSTS.filter(i=>i.type===type);return l.length?l.map(i=>[i.label+(i.port?' · '+i.port:' · non branché'),i.uid]):[['(module non choisi)','']];};}
+// broche lue par un bloc : la 2e broche du connecteur pour la position Y du joystick (joystick sur A0 : X = A0, Y = A1)
+const PIN_OF_BLOCK={vb_joy_y:1};
+function instOptions(type,k=0){return function(){const l=INSTS.filter(i=>i.type===type);return l.length?l.map(i=>[i.label+(i.port?' · '+pinsOf(i)[k]:' · non branché'),i.uid]):[['(module non choisi)','']];};}
 // blocs bleus Grove : un menu permet de choisir l'exemplaire (DEL 1, DEL 2…)
 const GROVE_BLOCKS={
 light:[['vb_light_read','luminosité de','Number','Mesure analogique brute du capteur (0 à 1023).']],
@@ -133,17 +135,17 @@ buzzer:[['vb_buzzer_on','faire sonner','stmt','Fait sonner le buzzer (buzzer act
 relay:[['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s’allume).'],['vb_relay_off','désactiver','stmt','Ouvre le contact du relais.']],
 servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à un angle compris entre 0 et 180°.',{input:'ANGLE',label:'à',suffix:'°',shadow:90}]],
 cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],['vb_cservo_stop','↻ arrêter','stmt','Arrête la rotation du servomoteur.']],
-joy:[['vb_joy_x','position X de','Number','Position horizontale du joystick (environ 200 à 700 ; 1023 quand on appuie).'],['vb_joy_y','position Y de','Number','Position verticale du joystick (environ 200 à 700).'],['vb_joy_pressed','bouton appuyé :','Boolean','Vrai quand on appuie sur le joystick (la position X passe à 1023).']]
+joy:[['vb_joy_x','position X de','Number','Position horizontale du joystick, lue sur la 1re broche du connecteur (joystick sur A0 : X sur A0). Environ 200 à 700 ; 1023 quand on appuie.'],['vb_joy_y','position Y de','Number','Position verticale du joystick, lue sur la 2e broche du connecteur (joystick sur A0 : Y sur A1). Environ 200 à 700.'],['vb_joy_pressed','bouton appuyé :','Boolean','Vrai quand on appuie sur le joystick (la position X passe à 1023).']]
 };
 Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out,tip,x])=>{
 Blockly.Blocks[bt]={init(){
 const before=out==='Boolean';
-if(x){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type)),'INST');
+if(x){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST');
 if(x.dir)d.appendField(new Blockly.FieldDropdown([['dans le sens horaire','CW'],['dans le sens anti-horaire','CCW']]),'DIR');
 this.appendValueInput(x.input).setCheck('Number').appendField(x.label);this.appendDummyInput().appendField(x.suffix);this.setInputsInline(true);
 this.setPreviousStatement(true);this.setNextStatement(true);this.setStyle('grove_blocks');this.setTooltip(tip);return;}
-if(before)this.appendDummyInput().appendField(new Blockly.FieldDropdown(instOptions(type)),'INST').appendField(text);
-else this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type)),'INST');
+if(before)this.appendDummyInput().appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(text);
+else this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST');
 if(out==='stmt'){this.setPreviousStatement(true);this.setNextStatement(true);}else this.setOutput(true,out);
 this.setStyle('grove_blocks');this.setTooltip(tip);}};
 }));
