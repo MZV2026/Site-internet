@@ -289,3 +289,10 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Servomoteur à rotation continue = Feetech FS90R**, et non le FT90R supposé : corps 23 × 12 × 28 mm, 4,8 à 6 V.
 - Les deux servomoteurs ont une prise JR : **un câble adaptateur Grove est nécessaire** (confirmé par l'enseignant). Le dessin montre le cordon terminé par la fiche Grove de l'adaptateur.
 - Code inchangé (bibliothèque Servo, 0–180° ; rotation continue : 90 = arrêt). À vérifier sur le matériel : le FS90R peut nécessiter un réglage de son point milieu (potentiomètre sous le boîtier) pour s'arrêter exactement à 90.
+
+## 10 décembre 2026 — Ordre des cotes Gotronic et relais redessiné
+
+- **Hypothèse de l'enseignant** : chez Gotronic, l'ordre serait longueur × hauteur × largeur pour tous les modules Grove. **Vérification** : vrai pour le joystick (40 x 33 x 20) et le relais (42 x 24 x 20), mais pas pour le capteur de température (20 x 20 x 13 : la hauteur est la dernière cote) ni pour le télémètre à ultrasons (43 x 25 x 15 : 25 = largeur avec le connecteur, confirmé par la photo du fabricant). L'ordre varie donc d'une fiche à l'autre.
+- **Règle de lecture retenue** (dans `vaublocks/conception/RESSOURCES.md`) : les deux cotes qui correspondent à un format Grove donnent la vue de dessus, la troisième est la hauteur ; contrôle sur photo en cas de doute.
+- **Relais redessiné en 40 × 20 mm** (format 1×2 ; 42 mm avec le connecteur) au lieu de 42 × 24 : relais bleu 19 × 15,5 mm, bornier à vis vert, voyant rouge. Seeed indique 42 × 24 × 18,5 mm : **cote à confirmer en mesurant le module**.
+- Autres modules relus, inchangés : luminosité, température, potentiomètre, bouton, PIR miniature, DEL et buzzer 20 × 20 ; PIR 40 × 20 ; joystick 40 × 20 (manette 27,5) ; ultrasons 43 × 23 (photo).

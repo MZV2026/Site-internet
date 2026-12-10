@@ -10,6 +10,20 @@ Sources à consulter pour dessiner les modules à l'échelle et vérifier leurs 
 
 Toute dimension reprise dans `vaublocks/index.html` indique sa source dans le journal (`JOURNAL_PROJET.md`).
 
+## Lire les dimensions Gotronic (vérifié le 10 décembre 2026)
+
+L'ordre des trois cotes **n'est pas le même sur toutes les fiches** :
+
+| Module | Fiche Gotronic | Lecture retenue (vue de dessus, hauteur) | Contrôle |
+|---|---|---|---|
+| Joystick 101020028 | 40 x 33 x 20 mm | 40 × 20 mm, hauteur 33 mm | photo Seeed avec règle |
+| Relais 103020005 | 42 x 24 x 20 mm | 40 × 20 mm (1×2 ; 42 avec le connecteur), hauteur 24 mm | format Grove 1×2 ; Seeed indique 42 × 24 × 18,5 mm : **à mesurer** |
+| Température 101020015 | 20 x 20 x 13 mm | 20 × 20 mm, hauteur 13 mm | format 1×1 |
+| Ultrasons 101020010 | 43 x 25 x 15 mm | 43 × 21 mm + connecteur, hauteur 15 mm | photo fabricant |
+| Buzzer 107020000 | 20 x 20 mm | 20 × 20 mm | format 1×1 |
+
+**Règle de lecture** : les deux cotes qui correspondent à un format Grove (20, 40, 60 mm, parfois + 2 mm de connecteur) donnent la vue de dessus ; la cote restante est la hauteur. En cas de doute, contrôler sur une photo de dessus avec règle.
+
 ## Distributeur : Gotronic
 
 - Catalogue des modules Grove : https://www.gotronic.fr/cat-modules-grove-1361.htm
