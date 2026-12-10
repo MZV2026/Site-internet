@@ -364,3 +364,37 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
   - Maquette Designer : même rangement dans la bibliothèque (modules Grove par fonction ; motorisation en Moteurs / Roues).
 - **Câblage : on devine la carte Arduino Uno sous le Grove Base Shield** (demande de l'enseignant) : bord bleu-vert de la carte autour du shield, prise USB-B qui dépasse de 6,35 mm à gauche et prise d'alimentation, aux cotes standard de l'Uno ; légende « monté sur une Arduino Uno ».
 - Tests : VAUBLOCKS (câblage sans croisement, aucune erreur JavaScript) et Maquette Designer conformes.
+
+## 11 décembre 2026 — Bilan de la séance du 10 décembre et état des chantiers
+
+Séance longue et productive : une vingtaine de publications sur `main`, chacune testée avant d'être poussée. Synthèse ci-dessous ; le détail figure dans les entrées du 10 décembre.
+
+### VAUBLOCKS — où on en est
+
+| Domaine | État | Vérifié |
+|---|---|---|
+| Câblage graphique | Shield d'après la vue de dessus du fabricant, carte Uno visible dessous (USB, jack) ; câbles Grove à 4 fils sans croisement jusqu'à 11 modules ; actionneurs au-dessus, capteurs sur les côtés, modules de même type regroupés | tests automatiques (Chrome, Blockly simulé) |
+| Choix du montage | Modes « Maquettes » (liste à fournir) et « Libre » ; 5 menus par famille, rangés par fonction, aperçu à l'échelle au survol ; limite = connecteurs du shield (4 A + 7 D), 6 modules = simple repère | tests automatiques |
+| Modules disponibles (13) | luminosité, température, potentiomètre, bouton, PIR, PIR miniature, ultrasons, joystick, DEL, buzzer, relais, servomoteur 180° (DF9GMS), servomoteur à rotation continue (FS90R) | dimensions Gotronic ou photo fabricant ; non testés sur carte |
+| Blocs et code C++ | blocs bleus selon le montage, broche affichée dans chaque bloc ; conflits de broches refusés ; variables (bool / int / float) ; bibliothèque Servo | générateur 23/23, syntaxe C++ vérifiée (g++) |
+| Ressources | `vaublocks/conception/RESSOURCES.md` (Gotronic, Seeed Studio, règle de lecture des cotes) ; `BLOCS_RETROUVES.md` (inventaire ChatGPT comparé à l'application) ; `vaublocks/grove-modules.js` (modules partagés) | — |
+
+### Maquette Designer — nouveau
+
+- Prototype en ligne (tuile de l'accueil raccordée) : châssis 2D de robot à l'échelle, 4 gabarits, perçages et découpes, composants dessus / dessous, vérifications, exports STL / SVG / impression 1:1, projet enregistrable.
+- Vérifié : 45 plaques générées (maillages fermés), parcours complet dans Chrome. **Pas encore essayé** : impression 3D, découpe laser, gabarit papier.
+
+### En attente de l'enseignant
+
+- Liste des maquettes (mode « Maquettes ») et photos pour leur interface.
+- Composants supplémentaires pour Maquette Designer (batteries, roues, roues folles…) avec liens Gotronic ou photos avec règle.
+- Mesures à confirmer : hauteur du relais, roue Ø 65 (largeur), roue folle Ø 25, coupleur 4 AA à plat.
+- Essai en ligne de la catégorie Variables avec le vrai Blockly.
+
+### Prochaines étapes proposées
+
+1. Protocole de test matériel puis essai sur carte Arduino (luminosité + DEL, puis un module par famille) : point de passage obligé avant de qualifier un module de « vérifié ».
+2. Blocs de calcul (+, −, ×, ÷) et « répéter … fois », utiles avec les variables.
+3. Modules suivants : écran LCD, interrupteur, touche tactile, capteurs « à venir ».
+4. Maquette Designer : composants supplémentaires, puis lien avec le montage VAUBLOCKS.
+5. Modes UPLOAD puis LIVE, après la validation matérielle.
