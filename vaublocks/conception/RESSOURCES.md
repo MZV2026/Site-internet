@@ -35,7 +35,7 @@ L'ordre des trois cotes **n'est pas le même sur toutes les fiches** :
 - Servomoteur 180° DFRobot DF9GMS (SER0006) : https://www.gotronic.fr/art-servomoteur-180-df9gms-19377.htm — dimensions 22 × 12,5 × 29,5 mm ; course 2 × 90° ; connecteur JR (adaptateur Grove).
 - Servomoteur à rotation continue Feetech FS90R : https://www.gotronic.fr/art-servomoteur-fs90r-25838.htm — dimensions 23 × 12 × 28 mm ; 4,8 à 6 V ; adaptateur Grove nécessaire (précision de l'enseignant).
 - Commande I2C de 2 moteurs CC 108020103 (TB6612FNG) : https://www.gotronic.fr/art-commande-i2c-de-2-moteurs-cc-grove-108020103-29016.htm — 60 × 40 × 13 mm ; adresse I2C 0x14 ; moteurs 2,5 à 12 V sur bornier ; 1,2 A par voie ; bibliothèque Seeed Grove_Motor_Driver_TB6612FNG (wiki : https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/).
-- Pompe miniature submersible PM3V : https://www.gotronic.fr/art-pompe-miniature-submersible-pm3v-32875.htm — 38,5 × 23,9 × 42,6 mm ; 3 V ; 100 mA maxi ; ne doit jamais tourner à sec.
+- Pompe miniature submersible PM3V : https://www.gotronic.fr/art-pompe-miniature-submersible-pm3v-32875.htm — fiche : 38,5 × 23,9 × 42,6 mm ; 3 V ; 100 mA maxi ; ne doit jamais tourner à sec. **Dessin d'après le plan coté fourni par l'enseignant** : Ø 27 × 58,1 mm (tête 27,3 mm), entrée et sortie Ø 4,3 mm.
 - Support 2 piles AA (pour la pompe, 3 V) : 55 × 29 × 15 mm (modèle Keystone 146, à vérifier sur le support utilisé en classe).
 - Grove Base Shield V2 : https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm
 

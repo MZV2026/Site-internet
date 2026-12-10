@@ -410,3 +410,10 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Pompe PM3V commandée par relais** (Actionneurs › Eau, « Pompe PM3V (avec relais) ») : un seul élément regroupe le relais Grove et son circuit de puissance, dessinés à l'échelle : support 2 piles AA (3 V), pompe (38,5 × 23,9 mm, vue de dessus) et fils : + des piles → COM du relais, NO du relais → fil rouge de la pompe, fil noir de la pompe → − des piles. L'élève programme le relais (mêmes blocs « activer / désactiver ») et voit ce qu'il commande.
 - Câblage : toute l'emprise d'un module est cliquable ; les textes des modules placés à gauche du shield restent lisibles (plus de texte en miroir).
 - Tests : générateur 26/26 (contrôleur, vitesse donnée par une mesure, pompe ; syntaxe C++ vérifiée avec une bibliothèque simulée) ; navigateur : contrôleur refusé sur D5, accepté sur I2C2, conflit joystick A3 / bus I²C, second contrôleur refusé, blocs proposés, aucun croisement, aucune erreur JavaScript. **Non testé sur carte** ; bibliothèque Seeed à installer dans l'IDE Arduino.
+
+## 11 décembre 2026 — Pompe PM3V redessinée d'après le plan coté
+
+- Plan coté fourni par l'enseignant : corps cylindrique Ø 27 mm, longueur 58,1 mm (tête de pompe 27,3 mm + bloc moteur), cosses de 4 mm côté moteur, entrée d'eau dans l'axe (Ø 4,3 × 6,3 mm), sortie verticale Ø 4,3 mm (hauteur 8 mm).
+- Pompe dessinée couchée, vue de dessus, à l'échelle : bloc moteur sombre avec ses deux cosses (côté relais), tête de pompe claire avec la sortie vue de dessus (« sortie ↑ ») et l'entrée dans l'axe ; circuit réorganisé sans croisement : + piles → COM, NO → cosse rouge de la pompe, cosse noire → − piles. Emprise de l'ensemble : 116 × 62 mm.
+- Écart à noter : la fiche Gotronic annonce 38,5 × 23,9 × 42,6 mm, différent du plan coté ; le plan de l'enseignant est retenu.
+- Tests navigateur conformes (aucun croisement, aucune erreur JavaScript).
