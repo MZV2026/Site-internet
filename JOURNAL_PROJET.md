@@ -424,3 +424,10 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Relais à 42 × 20 mm** vue de dessus (Gotronic 42 x 24 x 20 mm, 24 = hauteur) : carte 1×2 de 40 mm, bornier à vis qui dépasse de 2 mm.
 - **Aperçus des menus à la même échelle dans une famille** (signalé par l'enseignant : le relais n'avait pas la même taille seul et dans l'ensemble relais + pompe, car les grands dessins étaient réduits pour tenir dans le cadre). Chaque famille a maintenant une échelle commune (3 px/mm, ou moins si un élément est très grand, comme dans Actionneurs) et chaque aperçu affiche une règle de 10 mm.
 - Tests navigateur conformes, aucune erreur JavaScript.
+
+## 11 décembre 2026 — Piles réalistes et mise à jour forcée des dessins
+
+- **Retour de l'enseignant** : les piles ne paraissaient pas réelles, et le nouveau dessin de la pompe ne s'affichait pas chez lui.
+- **Pompe non mise à jour** : le navigateur gardait en mémoire l'ancien fichier `grove-modules.js`. Les pages chargent maintenant les scripts avec un numéro de version (`?v=20261211a`) : à chaque modification des dessins, le numéro change et le navigateur recharge le fichier. Règle à appliquer désormais pour tout fichier JavaScript partagé.
+- **Piles AA dessinées en relief** (50,5 × Ø 14,5 mm) : corps sombre et capot doré dégradés, plot + métallique, ressort côté −, mention « AA 1,5 V » ; montées tête-bêche en série avec une barrette métallique ; bornes du coupleur à gauche : + (pile du bas) vers le COM du relais, − (pile du haut) vers la cosse noire de la pompe ; repères NO / COM au-dessus et au-dessous du bornier. Aucun croisement de fils.
+- Tests navigateur conformes, aucune erreur JavaScript.
