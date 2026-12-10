@@ -88,7 +88,7 @@ pot:{name:'Potentiomètre',ref:'101020017',kind:'A',w:20,h:20,dir:'in',cat:'Capt
 button:{name:'Bouton',ref:'101020003',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 pir:{name:'Détecteur PIR',ref:'101020020',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove'},
 pirmini:{name:'Détecteur PIR miniature',ref:'101020353',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:43,h:25,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
+ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:43,h:23,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
 led:{name:'DEL',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'}
 };
 // catalogue de conception (28 composants), avec le type VAUBLOCKS quand il est disponible
@@ -225,7 +225,7 @@ function portsFor(kind){return Object.keys(CONN).filter(id=>CONN[id].kind===kind
 // recherche par échanges successifs de la disposition sans croisement la plus courte
 const SIDE_DIR={L:[-1,0],R:[1,0],T:[0,-1],B:[0,1]};
 function placeGeom(i,side,x,y){const t=TYPES[i.type];
-if(t.bottom)return {x,y,side,flip:false,px:x+t.w/2,py:y+t.h-1.6,ex:0,ey:1};
+if(t.bottom)return {x,y,side,flip:false,px:x+21.75,py:y+t.h,ex:0,ey:1};
 if(side==='L')return {x,y,side,flip:true,px:x+t.w-1.6,py:y+t.h/2,ex:1,ey:0};
 return {x,y,side,flip:false,px:x+1.6,py:y+t.h/2,ex:-1,ey:0};}
 function cableCtrl(i,g){const c=CONN[i.port],d=SIDE_DIR[g.side];return [c.ax,c.ay,c.ax+d[0]*14,c.ay+d[1]*14,g.px+g.ex*14,g.py+g.ey*14,g.px,g.py];}
@@ -235,10 +235,10 @@ function segCross(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*
 function curvesCross(p,q){for(let i=0;i<p.length-1;i++)for(let j=0;j<q.length-1;j++)if(segCross(p[i],p[i+1],q[j],q[j+1]))return true;return false;}
 function evalCfg(cfg){
 const geo={};let y=SH.y-2;
-cfg.L.forEach(i=>{const t=TYPES[i.type];geo[i.uid]=placeGeom(i,'L',SH.x-14-t.w,y);y+=t.h+11;});
-y=SH.y-2;cfg.R.forEach(i=>{const t=TYPES[i.type];geo[i.uid]=placeGeom(i,'R',SH.x+SH.w+14,y);y+=t.h+11;});
+cfg.L.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'L',SH.x-14-t.w,y);y+=t.h+(t.bottom?14:11);});
+y=SH.y-2;cfg.R.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'R',SH.x+SH.w+14,y);y+=t.h+(t.bottom?14:11);});
 let x=SH.x,th=Math.max(0,...cfg.T.map(i=>TYPES[i.type].h));cfg.T.forEach(i=>{const t=TYPES[i.type];geo[i.uid]=placeGeom(i,'T',x,SH.y-14-th);x+=t.w+12;});
-x=SH.x;cfg.B.forEach(i=>{const t=TYPES[i.type];geo[i.uid]=placeGeom(i,'B',x,SH.y+SH.h+14);x+=t.w+12;});
+x=SH.x;cfg.B.forEach(i=>{const t=TYPES[i.type];geo[i.uid]=placeGeom(i,'B',x,SH.y+SH.h+(t.bottom?22:14));x+=t.w+12;});
 const all=[].concat(cfg.L,cfg.R,cfg.T,cfg.B),pts=all.map(i=>cablePoints(cableCtrl(i,geo[i.uid])));let cross=0,len=0;
 for(let a=0;a<pts.length;a++){for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;for(let s=0;s<pts[a].length-1;s++)len+=Math.hypot(pts[a][s+1][0]-pts[a][s][0],pts[a][s+1][1]-pts[a][s][1]);}
 return {geo,cross,cost:cross*1e5+len+30*(cfg.T.length+cfg.B.length)};
@@ -262,7 +262,7 @@ const r=evalCfg(c);if(r.cost<best.cost){best=r;cfg=c;}
 const geo=best.geo;
 // limites du dessin
 let x0=SH.x-4,y0=SH.y-4,x1=SH.x+SH.w+4,y1=SH.y+SH.h+10;
-placed.forEach(i=>{const g=geo[i.uid],t=TYPES[i.type];x0=Math.min(x0,g.x-3);y0=Math.min(y0,g.y-3);x1=Math.max(x1,g.x+t.w+3);y1=Math.max(y1,g.y+t.h+9);});
+placed.forEach(i=>{const g=geo[i.uid],t=TYPES[i.type];x0=Math.min(x0,g.x-3);y0=Math.min(y0,g.y-(t.bottom?9:3));x1=Math.max(x1,g.x+t.w+3);y1=Math.max(y1,g.y+t.h+9);});
 const free=INSTS.filter(i=>!i.port);let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
 free.forEach(i=>{const t=TYPES[i.type];if(px+t.w>Math.max(x1,x0+160)){px=x0+1;py+=rowH+12;rowH=0;}geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false};px+=t.w+10;rowH=Math.max(rowH,t.h);});
 if(free.length){y1=py+rowH+14;x1=Math.max(x1,px);}
@@ -281,7 +281,12 @@ temp:()=>pcb(20,20)+plugV(20)+'<path d="M15.6 11.8V15.6M16.8 11.8V15.6" stroke="
 button:()=>pcb(20,20)+plugV(20)+'<rect x="9.8" y="5.8" width="8.4" height="8.4" rx="0.8" fill="#f1f1f1" stroke="#8f8f8f" stroke-width="0.35"/><circle cx="14" cy="10" r="2.6" fill="#1e88e5" stroke="#0d5aa8" stroke-width="0.35"/>'+[[10.8,6.8],[17.2,6.8],[10.8,13.2],[17.2,13.2]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="0.5" fill="#333"/>').join(''),
 pir:()=>pcb(40,20)+plugV(20)+'<circle cx="27" cy="10" r="8" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M27 2.6v14.8M20.6 6.3l12.8 7.4M20.6 13.7l12.8-7.4" stroke="#dcdcdc" stroke-width="0.35"/><circle cx="27" cy="10" r="3.2" fill="none" stroke="#dcdcdc" stroke-width="0.35"/><rect x="9" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/><rect x="12.6" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/>',
 pirmini:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="10" r="5.4" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M13.6 4.8v10.4M9.1 7.4l9 5.2M9.1 12.6l9-5.2" stroke="#dcdcdc" stroke-width="0.3"/>',
-ultra:()=>pcb(43,25)+plugH(43,25)+[11,32].map(cx=>'<circle cx="'+cx+'" cy="11" r="8.5" fill="#e6eaed" stroke="#9aa4ab" stroke-width="0.4"/><circle cx="'+cx+'" cy="11" r="6" fill="#3b4045"/><circle cx="'+cx+'" cy="11" r="4.2" fill="none" stroke="#565c62" stroke-width="0.3"/>').join('')
+ultra:()=>{const B='#ffffff';let g='<rect width="43" height="21.1" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+[[2.2,10.6],[27.6,1.75],[27.6,19.3]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1" fill="'+B+'" stroke="#0d47a1" stroke-width="0.3"/>').join('');
+[11.5,31.4].forEach(cx=>{g+='<circle cx="'+cx+'" cy="10.3" r="7.2" fill="#c9ced2" stroke="#8d959b" stroke-width="0.4"/><circle cx="'+cx+'" cy="10.3" r="5.6" fill="#3b4045"/><path d="M'+(cx-4.6)+' 8.3h9.2M'+(cx-5.2)+' 10.3h10.4M'+(cx-4.6)+' 12.3h9.2M'+(cx-2)+' 5.2v10.2M'+cx+' 4.7v11.2M'+(cx+2)+' 5.2v10.2" stroke="#555b61" stroke-width="0.25"/>';});
+g+='<text x="15" y="3" font-size="2.4" font-weight="bold" fill="#fff">T</text><text x="35.3" y="3" font-size="2.4" font-weight="bold" fill="#fff">R</text>';
+g+='<rect x="17.3" y="14.5" width="8.9" height="8.5" rx="0.6" fill="#f3efe6" stroke="#a9a193" stroke-width="0.35"/><rect x="18" y="18" width="7.5" height="4.6" rx="0.4" fill="#e4ddd0"/>'+[18.8,20.55,22.3,24.05].map(x=>'<circle cx="'+x+'" cy="15.8" r="0.45" fill="#e0a11b"/>').join('');
+g+=['GND','VCC','NC','SIG'].map((n,k)=>'<text transform="translate('+(19.3+k*1.75)+' 14) rotate(-90)" font-size="1" fill="#fff">'+n+'</text>').join('');
+return g;}
 };
 function moduleSVG(i,flip){const t=TYPES[i.type],g=DRAW[i.type]();return flip?'<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>':g;}
 function drawWiring(){
@@ -296,7 +301,7 @@ s+='<path d="'+d+'" stroke="#2b2b2b" stroke-width="1.5" fill="none" stroke-linec
 INSTS.forEach(i=>{const t=TYPES[i.type],g=geo[i.uid],sel=picked===i.uid;
 s+='<g data-mod="'+i.uid+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+i.label+(i.port?', branché sur '+i.port:', non branché')+'" style="cursor:pointer" transform="translate('+g.x+' '+g.y+')">';
 s+='<rect x="-1.4" y="-1.4" width="'+(t.w+2.8)+'" height="'+(t.h+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#07999b':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g.flip);
-s+='<text x="'+t.w/2+'" y="'+(t.h+4.4)+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+i.label+'</text><text x="'+t.w/2+'" y="'+(t.h+7.6)+'" font-size="2.4" fill="'+(i.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(i.port?'branché sur '+i.port:'non branché')+'</text></g>';});
+const ly=t.bottom?-5.2:t.h+4.4;s+='<text x="'+t.w/2+'" y="'+ly+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+i.label+'</text><text x="'+t.w/2+'" y="'+(ly+3.2)+'" font-size="2.4" fill="'+(i.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(i.port?'branché sur '+i.port:'non branché')+'</text></g>';});
 s+='</svg>';
 $('wiring').innerHTML=s;
 if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de câbles n\'a été trouvée pour ce montage.');
