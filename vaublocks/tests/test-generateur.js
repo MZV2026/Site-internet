@@ -12,7 +12,7 @@ function B(type, opt = {}) {
   return b;
 }
 const seq = (...bs) => { for (let i = 0; i < bs.length - 1; i++) bs[i].next = bs[i + 1]; return bs[0]; };
-const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' }, joy: { kind: 'A', dir: 'in', pins: 2 }, buzzer: { kind: 'D', dir: 'out' }, relay: { kind: 'D', dir: 'out' }, servo: { kind: 'D', dir: 'out', servo: true }, cservo: { kind: 'D', dir: 'out', servo: true }, mdrv: { kind: 'I', dir: 'out' }, relayp: { kind: 'D', dir: 'out' } };
+const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' }, joy: { kind: 'A', dir: 'in', pins: 2 }, buzzer: { kind: 'D', dir: 'out' }, relay: { kind: 'D', dir: 'out' }, servo: { kind: 'D', dir: 'out', servo: true }, cservo: { kind: 'D', dir: 'out', servo: true }, mdrv: { kind: 'I', dir: 'out' }, disp4: { kind: 'D', dir: 'out', pins: 2, noPinMode: true }, relayp: { kind: 'D', dir: 'out' } };
 let INSTS = [];
 const dom = { code: {}, status: {} };
 let tops = [];
@@ -81,6 +81,8 @@ const cases = [
    ['moteurs.dcMotorRun(MOTOR_CHA, -map(constrain(analogRead(A0), 0, 100), 0, 100, 0, 255));'], ['ATTENTION']],
   ['26. Pompe commandée par le relais', [{ uid: 'P', type: 'relayp', port: 'D6', label: 'Relais + pompe PM3V' }, ...base()], () => [loop(B('controls_if', { i: { IF0: cmp('LT', light(), num(300)), DO0: B('vb_relay_on', { f: { INST: 'P' } }), ELSE: B('vb_relay_off', { f: { INST: 'P' } }) } }))],
    ['pinMode(6, OUTPUT);  // Relais + pompe PM3V', 'digitalWrite(6, HIGH);', 'digitalWrite(6, LOW);'], ['ATTENTION']],
+  ['27. Afficheur 4 digits : nombre, deux nombres, effacer, luminosité', [{ uid: 'A', type: 'disp4', port: 'D2', label: 'Afficheur 4 digits' }, ...base()], () => [setup(B('vb_disp_bright', { f: { INST: 'A', LEVEL: '7' } })), loop(seq(B('vb_disp_num', { f: { INST: 'A' }, i: { NUM: light() } }), wait(1000), B('vb_disp_two', { f: { INST: 'A' }, i: { L: num(12), R: num(34) } }), wait(1000), B('vb_disp_clear', { f: { INST: 'A' } })))],
+   ['#include "TM1637.h"', 'TM1637 afficheur_2(2, 3);', '  afficheur_2.init();\n  afficheur_2.set(BRIGHT_TYPICAL);\n  pinMode(4, OUTPUT);  // DEL\n  afficheur_2.set(7);', 'void afficherNombre(TM1637 &a, long n) {', 'void afficherDeux(TM1637 &a, long g, long d) {', 'afficherNombre(afficheur_2, analogRead(A0));', 'afficherDeux(afficheur_2, 12, 34);', 'afficheur_2.clearDisplay();', 'Afficheur 4 digits sur D2 (utilise D2 et D3)'], ['ATTENTION', 'pinMode(2']],
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

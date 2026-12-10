@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 page_path = pathlib.Path(sys.argv[1]).resolve()
 STUB = """
 window.Blockly={Msg:{},Blocks:{},setLocale(){},Themes:{Zelos:{}},Theme:{defineTheme:()=>({})},
-FieldDropdown:class{constructor(o){this.o=o}},
+FieldDropdown:class{constructor(o){this.o=o}},FieldLabel:class{constructor(t){this.t=t}},Events:{isEnabled:()=>true,disable(){},enable(){}},svgResize(){},
 defineBlocksWithJsonArray(){},
 inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},updateToolbox(t){window.__toolbox=t;}};}};
 """
@@ -28,6 +28,13 @@ with sync_playwright() as p:
     pg.goto(page_path.as_uri())
     res = {}
     code = lambda: pg.locator("#code").inner_text()
+    # bloc « allumer DEL » posé, puis DEL déplacée de D4 à D3 : la broche affichée dans le bloc suit
+    pg.evaluate("""()=>{const mk=v=>({v,getValue(){return this.v},setValue(x){this.v=x}});const inst=mk('m2'),port=mk('');inst.getText=()=>'DEL';
+      window.__blocks.push({type:'vb_led_on',getField:n=>n==='INST'?inst:n==='PORT'?port:null,_port:port});VB_TEST.refreshAll();}""")
+    avant = pg.evaluate("window.__blocks[0]._port.v")
+    pg.evaluate("()=>{VB_TEST.insts().find(i=>i.uid==='m2').port='D3';VB_TEST.refreshAll();}")
+    res["bloc DEL : broche mise à jour automatiquement"] = avant + " -> " + pg.evaluate("window.__blocks[0]._port.v")
+    pg.evaluate("()=>{VB_TEST.insts().find(i=>i.uid==='m2').port='D4';window.__blocks.length=0;VB_TEST.refreshAll();}")
     res["montage initial (2 modules)"] = pg.locator("[data-mod]").count()
     res["code initial DEL sur D4"] = "pinMode(4, OUTPUT)" in code()
     pg.click('[data-mod="m2"]'); pg.click('[data-conn="D7"]')
@@ -150,6 +157,10 @@ with sync_playwright() as p:
     res["blocs moteurs et relais proposés"] = [x for x in ["vb_motor_run", "vb_motor_stop", "vb_motor_brake", "vb_relay_on", "vb_relay_off"] if x in tb]
     res["croisements (moteurs + pompe)"] = pg.get_attribute("#wiring svg", "data-crossings")
     pg.locator("#wiring svg").screenshot(path="moteurs-pompe.png")
+    res["catégorie Variables en dernier"] = [c["name"] for c in pg.evaluate("window.__toolbox").get("contents")][-1]
+    pg.goto(page_path.as_uri()); add(pg, "disp4")
+    tb = json.dumps(pg.evaluate("window.__toolbox"))
+    res["afficheur 4 digits : blocs"] = [x for x in ["vb_disp_num", "vb_disp_two", "vb_disp_clear", "vb_disp_bright"] if x in tb]
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
     b.close()

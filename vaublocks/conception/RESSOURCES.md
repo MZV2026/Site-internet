@@ -37,6 +37,7 @@ L'ordre des trois cotes **n'est pas le même sur toutes les fiches** :
 - Commande I2C de 2 moteurs CC 108020103 (TB6612FNG) : https://www.gotronic.fr/art-commande-i2c-de-2-moteurs-cc-grove-108020103-29016.htm — 60 × 40 × 13 mm ; adresse I2C 0x14 ; moteurs 2,5 à 12 V sur bornier ; 1,2 A par voie ; bibliothèque Seeed Grove_Motor_Driver_TB6612FNG (wiki : https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/).
 - Pompe miniature submersible PM3V : https://www.gotronic.fr/art-pompe-miniature-submersible-pm3v-32875.htm — fiche : 38,5 × 23,9 × 42,6 mm ; 3 V ; 100 mA maxi ; ne doit jamais tourner à sec. **Dessin d'après le plan coté fourni par l'enseignant** : Ø 27 × 58,1 mm (tête 27,3 mm), entrée et sortie Ø 4,3 mm.
 - Coupleur 2 piles AA (pour la pompe, 3 V) : **plan coté fourni par l'enseignant** : 53 × 38 × 13 mm, piles côte à côte, 2 trous de fixation au centre.
+- Afficheur 4 digits 104030003 (TM1637) : https://www.gotronic.fr/art-afficheur-4-digits-grove-104030003-19020.htm — dimensions retenues 42 × 24 × 14 mm (wiki Seeed, fiche Gotronic à relire) ; CLK = fil jaune, DIO = fil blanc ; bibliothèque Seeed « Grove 4-Digit Display » (TM1637.h).
 - Grove Base Shield V2 : https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm
 
 ## Fabricant : Seeed Studio

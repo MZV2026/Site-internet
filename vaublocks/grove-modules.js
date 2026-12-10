@@ -15,6 +15,8 @@ buzzer:{name:'Buzzer',ref:'107020000',kind:'D',w:20,h:20,dir:'out',cat:'Actionne
 relay:{name:'Relais',ref:'103020005',kind:'D',w:42,h:20,dir:'out',cat:'Actionneurs Grove'},
 servo:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
+// afficheur 4 digits (TM1637) : 42 × 24 × 14 mm (wiki Seeed), CLK = Dn (fil jaune), DIO = Dn+1 (fil blanc)
+disp4:{name:'Afficheur 4 digits',ref:'104030003',kind:'D',w:42,h:24,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true},
 // commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
 mdrv:{name:'Contrôleur de 2 moteurs (I²C)',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
 // relais qui commande une pompe PM3V alimentée par 2 piles AA (3 V) : le dessin montre tout le circuit de puissance
@@ -47,6 +49,12 @@ buzzer:()=>pcb(20,20)+plugV(20)+'<circle cx="13.2" cy="10" r="5.8" fill="#1f2226
 relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="32" y="3.5" width="10" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="36.6" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M35.2 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
 servo:()=>servoSVG('#1e88e5','#0d5aa7',false,22,12.5),
 cservo:()=>servoSVG('#26292d','#0e1012',true,23,12),
+disp4:()=>{let g=pcb(42,24)+plugV(24)+'<rect x="9" y="3.2" width="30.5" height="17.6" rx="0.8" fill="#151515" stroke="#000" stroke-width="0.4"/>';
+// 4 chiffres 7 segments (allumés : 12:34), segments éteints en rouge sombre
+const SEG={a:[0.6,0,3.3,0.8],b:[3.9,0.6,0.8,4.2],c:[3.9,5.6,0.8,4.2],d:[0.6,9.4,3.3,0.8],e:[-0.2,5.6,0.8,4.2],f:[-0.2,0.6,0.8,4.2],g:[0.6,4.7,3.3,0.8]};
+const ON={1:'bc',2:'abged',3:'abgcd',4:'fgbc'};
+[1,2,3,4].forEach((dgt,k)=>{const x=11.4+k*6.9+(k>1?1.6:0),y=6.8;Object.keys(SEG).forEach(sg=>{const [sx,sy,w,h]=SEG[sg];g+='<rect x="'+(x+sx)+'" y="'+(y+sy)+'" width="'+w+'" height="'+h+'" rx="0.3" fill="'+(ON[dgt].includes(sg)?'#ff3b30':'#3a1212')+'"/>';});});
+return g+'<circle cx="25.4" cy="10" r="0.55" fill="#ff3b30"/><circle cx="25.4" cy="13.8" r="0.55" fill="#ff3b30"/>';},
 mdrv:()=>{let g=pcb(60,40)+plugV(40);
 const term=(x,y,l1,l2)=>'<rect x="'+x+'" y="'+y+'" width="9" height="10" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[2.6,7.4].map(d=>'<circle cx="'+(x+4.5)+'" cy="'+(y+d)+'" r="1.9" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M'+(x+3.2)+' '+(y+d)+'h2.6" stroke="#5f666c" stroke-width="0.5"/>').join('')+'<text x="'+(x-0.8)+'" y="'+(y+3.4)+'" font-size="1.9" fill="#fff" text-anchor="end">'+l1+'</text><text x="'+(x-0.8)+'" y="'+(y+8.2)+'" font-size="1.9" fill="#fff" text-anchor="end">'+l2+'</text>';
 g+=term(17,2.5,'GND','VM')+'<text x="21.5" y="15.6" font-size="2" fill="#fff" text-anchor="middle">Power In</text>';
