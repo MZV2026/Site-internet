@@ -254,3 +254,10 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Règle validée par l'enseignant** : les actionneurs (DEL, puis buzzer, servomoteur… quand ils seront ajoutés) se placent au-dessus du shield, les capteurs sur les côtés. Le télémètre à ultrasons reste une exception (au-dessus). Les règles « pas de croisement » et « regroupement des modules de même type » restent prioritaires.
 - Mise en œuvre : point de départ de la recherche avec les actionneurs en haut (dans l'ordre des connecteurs), pénalités pour un actionneur hors du haut et pour un capteur en haut ou en bas.
 - Tests (40 montages aléatoires de 6 modules) : aucun croisement ; capteurs sur les côtés 158/160 ; DEL au-dessus 31/40 (les autres cas : la place du haut est prise par le télémètre ou un câble se croiserait) ; télémètre au-dessus 27/40 (31 auparavant, il partage maintenant le haut avec les DEL). Cas signalé (DEL sur D8 et D6) : les deux DEL sont au-dessus, côte à côte. Générateur 15/15.
+
+## 10 décembre 2026 — Inventaire des blocs retrouvé par ChatGPT
+
+- Réponse de ChatGPT transmise par l'enseignant, rangée et comparée à l'application dans `vaublocks/conception/BLOCS_RETROUVES.md`.
+- Défini : DEL, bouton, luminosité, température (conversion non figée à l'époque). Concepts : joystick, buzzer, servomoteur, relais, 6 blocs moteurs CC (TB6612FNG). Rien de retrouvé pour LCD, afficheur, interrupteur, PIR, ultrasons et autres capteurs.
+- Convention « le bloc affiche le port » : déjà respectée (menu « DEL 1 · D4 »).
+- Joystick : la page Gotronic indiquée par l'enseignant donne 40 × 33 × 20 mm, cote déjà appliquée (40 × 33 mm vue de dessus, 20 mm de hauteur).
