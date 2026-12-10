@@ -398,3 +398,15 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 3. Modules suivants : écran LCD, interrupteur, touche tactile, capteurs « à venir ».
 4. Maquette Designer : composants supplémentaires, puis lien avec le montage VAUBLOCKS.
 5. Modes UPLOAD puis LIVE, après la validation matérielle.
+
+## 11 décembre 2026 — Contrôleur de 2 moteurs (I²C) et pompe commandée par relais
+
+- **Retours de l'enseignant** : création de variables testée en ligne avec le vrai Blockly, **fonctionne** ; hauteur du relais confirmée (42 × 24 × 20 mm, 24 = hauteur) ; Maquette Designer mis en pause (le tracé de polygones point par point, attendu par l'enseignant, n'existe pas dans le prototype, limité aux formes de base et aux gabarits) : priorité aux modules Grove, les maquettes viendront ensuite.
+- **Contrôleur de 2 moteurs CC Grove 108020103 (TB6612FNG)**, famille Actionneurs › Mouvement :
+  - premier module **I²C** : se branche sur I2C1 à I2C4 (refusé ailleurs) ; occupe le bus I²C (A4 = SDA, A5 = SCL sur l'Uno) : un joystick sur A3 (qui utilise A4) est refusé ; un seul contrôleur possible (adresse fixe 0x14) ;
+  - dessin 60 × 40 mm (Gotronic) d'après la photo fournie : connecteur I2C à gauche, bornier Power In (GND, VM), borniers moteur A et B, sorties pas-à-pas, MCU et TB6612FNG ;
+  - 3 blocs repris des 6 blocs conçus avec ChatGPT (choix « moteur A / moteur B / les deux moteurs » dans le bloc) : « ⚙ faire tourner … en avant / en arrière à [75] % de vitesse », « ⚙ arrêter » (roue libre), « ⚙ freiner » (blocage) ;
+  - code : bibliothèque Seeed `Grove_Motor_Driver_TB6612FNG` + `Wire`, `MotorDriver moteurs;`, `Wire.begin(); moteurs.init();`, `dcMotorRun(MOTOR_CHA, vitesse)` (vitesse en % convertie en −255 à 255), `dcMotorStop`, `dcMotorBrake` ; rappel en commentaire : moteurs alimentés par le bornier Power In (2,5 à 12 V).
+- **Pompe PM3V commandée par relais** (Actionneurs › Eau, « Pompe PM3V (avec relais) ») : un seul élément regroupe le relais Grove et son circuit de puissance, dessinés à l'échelle : support 2 piles AA (3 V), pompe (38,5 × 23,9 mm, vue de dessus) et fils : + des piles → COM du relais, NO du relais → fil rouge de la pompe, fil noir de la pompe → − des piles. L'élève programme le relais (mêmes blocs « activer / désactiver ») et voit ce qu'il commande.
+- Câblage : toute l'emprise d'un module est cliquable ; les textes des modules placés à gauche du shield restent lisibles (plus de texte en miroir).
+- Tests : générateur 26/26 (contrôleur, vitesse donnée par une mesure, pompe ; syntaxe C++ vérifiée avec une bibliothèque simulée) ; navigateur : contrôleur refusé sur D5, accepté sur I2C2, conflit joystick A3 / bus I²C, second contrôleur refusé, blocs proposés, aucun croisement, aucune erreur JavaScript. **Non testé sur carte** ; bibliothèque Seeed à installer dans l'IDE Arduino.

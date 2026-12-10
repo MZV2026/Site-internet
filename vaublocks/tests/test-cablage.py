@@ -130,6 +130,26 @@ with sync_playwright() as p:
         if pg.get_attribute("#wiring svg", "data-crossings") != "0": bad11 += 1
     res["montages à 11 modules avec croisement (sur 15)"] = bad11
     pg.locator("#wiring svg").screenshot(path="onze.png")
+    # contrôleur de moteurs I2C et pompe commandée par relais
+    pg.goto(page_path.as_uri())
+    for t in ["mdrv", "relayp", "joy"]: add(pg, t)
+    I = pg.evaluate("VB_TEST.insts().map(i=>i.uid)")
+    pg.click('[data-mod="%s"]' % I[2]); pg.click('[data-conn="D5"]')
+    res["contrôleur sur D5 : refusé"] = pg.locator("#wiringMsg").inner_text()
+    pg.click('[data-conn="I2C2"]')  # le module reste choisi après un refus
+    res["contrôleur sur I2C2 : accepté"] = pg.eval_on_selector("#port_" + I[2], "e=>e.value") + " · " + pg.locator("#wiringMsg").inner_text()
+    pg.click('[data-mod="%s"]' % I[4]); pg.click('[data-conn="A3"]')
+    res["joystick sur A3 avec le bus I2C (A4) : refusé"] = pg.locator("#wiringMsg").inner_text()
+    pg.click('[data-conn="A1"]')
+    pg.click('[data-mod="%s"]' % I[3]); pg.click('[data-conn="D6"]')
+    pg.click('.cat-btn[data-fam="3"]')
+    res["second contrôleur : refusé dans le menu"] = pg.evaluate("()=>{const b=document.querySelector('.cat-item[data-prev=\"mdrv\"]');return b.getAttribute('aria-disabled')+' / '+b.textContent;}")
+    pg.hover('.cat-item[data-prev="relayp"]'); pg.locator(".cat-pop").screenshot(path="menu-pompe.png")
+    pg.keyboard.press("Escape")
+    tb = json.dumps(pg.evaluate("window.__toolbox"))
+    res["blocs moteurs et relais proposés"] = [x for x in ["vb_motor_run", "vb_motor_stop", "vb_motor_brake", "vb_relay_on", "vb_relay_off"] if x in tb]
+    res["croisements (moteurs + pompe)"] = pg.get_attribute("#wiring svg", "data-crossings")
+    pg.locator("#wiring svg").screenshot(path="moteurs-pompe.png")
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
     b.close()

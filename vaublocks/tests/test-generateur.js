@@ -12,13 +12,13 @@ function B(type, opt = {}) {
   return b;
 }
 const seq = (...bs) => { for (let i = 0; i < bs.length - 1; i++) bs[i].next = bs[i + 1]; return bs[0]; };
-const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' }, joy: { kind: 'A', dir: 'in', pins: 2 }, buzzer: { kind: 'D', dir: 'out' }, relay: { kind: 'D', dir: 'out' }, servo: { kind: 'D', dir: 'out', servo: true }, cservo: { kind: 'D', dir: 'out', servo: true } };
+const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' }, joy: { kind: 'A', dir: 'in', pins: 2 }, buzzer: { kind: 'D', dir: 'out' }, relay: { kind: 'D', dir: 'out' }, servo: { kind: 'D', dir: 'out', servo: true }, cservo: { kind: 'D', dir: 'out', servo: true }, mdrv: { kind: 'I', dir: 'out' }, relayp: { kind: 'D', dir: 'out' } };
 let INSTS = [];
 const dom = { code: {}, status: {} };
 let tops = [];
 const env = new Function('$', 'ws', 'stmt', 'syncLabels', 'TYPES', 'instOf', 'INSTS', 'nextPin', 'pinsOf', gen + '; return generate;');
 const VARS = { v1: 'compteur', v2: 'Lumière ambiante', v3: 'appui', v4: 'température', v5: 'int', v6: 'oubliée' };
-const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [], getVariableById: id => (VARS[id] ? { name: VARS[id] } : null) }, (b, n) => b && b.getInputTargetBlock(n), () => {}, TYPES, uid => INSTS.find(i => i.uid === uid), INSTS, p => p[0] + (+p.slice(1) + 1), i => TYPES[i.type].pins === 2 ? [i.port, i.port[0] + (+i.port.slice(1) + 1)] : [i.port]);
+const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [], getVariableById: id => (VARS[id] ? { name: VARS[id] } : null) }, (b, n) => b && b.getInputTargetBlock(n), () => {}, TYPES, uid => INSTS.find(i => i.uid === uid), INSTS, p => p[0] + (+p.slice(1) + 1), i => TYPES[i.type].kind === 'I' ? ['A4', 'A5'] : TYPES[i.type].pins === 2 ? [i.port, i.port[0] + (+i.port.slice(1) + 1)] : [i.port]);
 
 const base = () => [{ uid: 'L', type: 'light', port: 'A0', label: 'Capteur de luminosité' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }];
 const light = () => B('vb_light_read', { f: { INST: 'L' } });
@@ -75,6 +75,12 @@ const cases = [
    ['bool appui = false;', 'float temperature = 0;  // « température »', 'appui = (digitalRead(2) == HIGH);', 'temperature = lireTemperature(A1);', 'if (appui) {'], ['ATTENTION']],
   ['23. Nom réservé et variable jamais remplie', base(), () => [loop(seq(B('variables_set', { f: { VAR: 'v5' }, i: { VALUE: num(2.5) } }), B('controls_if', { i: { IF0: cmp('GT', B('variables_get', { f: { VAR: 'v6' } }), num(1)), DO0: on() } })))],
    ['float int_var = 0;  // « int »', 'int_var = 2.5;', 'int oubliee = 0;', 'ATTENTION : La variable « oubliée » est utilisée mais ne reçoit jamais de valeur'], []],
+  ['24. Contrôleur de 2 moteurs (I2C)', [{ uid: 'M', type: 'mdrv', port: 'I2C1', label: 'Contrôleur de 2 moteurs (I²C)' }], () => [loop(seq(B('vb_motor_run', { f: { INST: 'M', MOTOR: 'AB', DIR: 'F' }, i: { SPEED: num(75) } }), wait(1000), B('vb_motor_run', { f: { INST: 'M', MOTOR: 'B', DIR: 'R' }, i: { SPEED: num(150) } }), B('vb_motor_brake', { f: { INST: 'M', MOTOR: 'A' } }), B('vb_motor_stop', { f: { INST: 'M', MOTOR: 'AB' } })))],
+   ['#include <Wire.h>', '#include "Grove_Motor_Driver_TB6612FNG.h"', 'MotorDriver moteurs;', '  Wire.begin();\n  moteurs.init();', 'moteurs.dcMotorRun(MOTOR_CHA, 191);\n  moteurs.dcMotorRun(MOTOR_CHB, 191);', 'moteurs.dcMotorRun(MOTOR_CHB, -255);', 'moteurs.dcMotorBrake(MOTOR_CHA);', 'moteurs.dcMotorStop(MOTOR_CHA);\n  moteurs.dcMotorStop(MOTOR_CHB);', 'sur I2C1 (bus I2C : SDA = A4, SCL = A5)'], ['ATTENTION', 'pinMode']],
+  ['25. Vitesse donnée par une mesure', [{ uid: 'M', type: 'mdrv', port: 'I2C2', label: 'Contrôleur de 2 moteurs (I²C)' }, ...base()], () => [loop(B('vb_motor_run', { f: { INST: 'M', MOTOR: 'A', DIR: 'R' }, i: { SPEED: light() } }))],
+   ['moteurs.dcMotorRun(MOTOR_CHA, -map(constrain(analogRead(A0), 0, 100), 0, 100, 0, 255));'], ['ATTENTION']],
+  ['26. Pompe commandée par le relais', [{ uid: 'P', type: 'relayp', port: 'D6', label: 'Relais + pompe PM3V' }, ...base()], () => [loop(B('controls_if', { i: { IF0: cmp('LT', light(), num(300)), DO0: B('vb_relay_on', { f: { INST: 'P' } }), ELSE: B('vb_relay_off', { f: { INST: 'P' } }) } }))],
+   ['pinMode(6, OUTPUT);  // Relais + pompe PM3V', 'digitalWrite(6, HIGH);', 'digitalWrite(6, LOW);'], ['ATTENTION']],
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

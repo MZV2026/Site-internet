@@ -14,7 +14,11 @@ joy:{name:'Joystick',ref:'101020028',kind:'A',w:40,h:27.5,dir:'in',cat:'Capteurs
 buzzer:{name:'Buzzer',ref:'107020000',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
 relay:{name:'Relais',ref:'103020005',kind:'D',w:40,h:20,dir:'out',cat:'Actionneurs Grove'},
 servo:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
-cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true}
+cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
+// commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
+mdrv:{name:'Contrôleur de 2 moteurs (I²C)',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
+// relais qui commande une pompe PM3V alimentée par 2 piles AA (3 V) : le dessin montre tout le circuit de puissance
+relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:106,h:58,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true}
 };
 // servomoteurs (vue de dessus, cotes Gotronic) : prise JR + câble adaptateur Grove au bout du cordon ; corps DF9GMS 22 × 12,5 mm, FS90R 23 × 12 mm, pattes de fixation (32 mm)
 // charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue = corps noir, roue et flèche circulaire orange
@@ -42,6 +46,22 @@ buzzer:()=>pcb(20,20)+plugV(20)+'<circle cx="13.2" cy="10" r="5.8" fill="#1f2226
 relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="30" y="3.5" width="8" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="34" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M32.6 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
 servo:()=>servoSVG('#1e88e5','#0d5aa7',false,22,12.5),
 cservo:()=>servoSVG('#26292d','#0e1012',true,23,12),
+mdrv:()=>{let g=pcb(60,40)+plugV(40);
+const term=(x,y,l1,l2)=>'<rect x="'+x+'" y="'+y+'" width="9" height="10" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[2.6,7.4].map(d=>'<circle cx="'+(x+4.5)+'" cy="'+(y+d)+'" r="1.9" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M'+(x+3.2)+' '+(y+d)+'h2.6" stroke="#5f666c" stroke-width="0.5"/>').join('')+'<text x="'+(x-0.8)+'" y="'+(y+3.4)+'" font-size="1.9" fill="#fff" text-anchor="end">'+l1+'</text><text x="'+(x-0.8)+'" y="'+(y+8.2)+'" font-size="1.9" fill="#fff" text-anchor="end">'+l2+'</text>';
+g+=term(17,2.5,'GND','VM')+'<text x="21.5" y="15.6" font-size="2" fill="#fff" text-anchor="middle">Power In</text>';
+g+=term(49,2.5,'B1','B2')+term(49,27.5,'A1','A2')+'<text x="53.5" y="16.4" font-size="1.8" fill="#fff" text-anchor="middle">Moteur B</text><text x="53.5" y="26.2" font-size="1.8" fill="#fff" text-anchor="middle">Moteur A</text>';
+[0,1,2,3].forEach(k=>{g+='<rect x="'+(56.2)+'" y="'+(17.6+k*1.3)+'" width="1" height="0.9" fill="#e0a11b"/>';});
+g+='<rect x="15" y="18" width="10" height="9" rx="0.5" fill="#26282b"/><text x="20" y="31" font-size="1.8" fill="#fff" text-anchor="middle">MCU</text><rect x="30" y="18" width="10" height="9" rx="0.5" fill="#26282b"/><text x="35" y="31" font-size="1.8" fill="#fff" text-anchor="middle">TB6612FNG</text>';
+[[33,5],[33,11],[38,33]].forEach(([x,y])=>{g+='<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#2b2b2b" stroke="#777" stroke-width="0.3"/>';});
+return g+'<text x="9.5" y="37.6" font-size="2" fill="#fff">I2C · 0x14</text>';},
+relayp:()=>{let g='<g transform="translate(0 19)">'+DRAW.relay()+'</g>';
+// support 2 piles AA (55 × 29 mm) : + à gauche, − à droite
+g+='<rect x="46" y="0" width="55" height="29" rx="1.5" fill="#1f1f1f" stroke="#000" stroke-width="0.4"/>'+[2,15].map(y=>'<rect x="49" y="'+(y+0.5)+'" width="49" height="11.5" rx="5.6" fill="#d9a520" stroke="#8a6a12" stroke-width="0.3"/>').join('')+'<text x="73.5" y="16.1" font-size="3" fill="#fff" text-anchor="middle" font-weight="700">2 piles AA · 3 V</text><text x="47.6" y="5.6" font-size="3.4" fill="#ff5252" font-weight="700">+</text><text x="97.2" y="26.4" font-size="3.6" fill="#fff" font-weight="700">−</text>';
+// pompe PM3V (vue de dessus 38,5 × 23,9 mm), à plonger dans l'eau
+g+='<rect x="52" y="33" width="38.5" height="23.9" rx="6" fill="#3c4046" stroke="#1f2226" stroke-width="0.4"/><rect x="88" y="40.6" width="7" height="8.6" rx="1.5" fill="#5c6168"/><text x="71" y="44.4" font-size="3.4" fill="#fff" text-anchor="middle" font-weight="700">Pompe PM3V</text><text x="71" y="48.8" font-size="2.4" fill="#9fd3ff" text-anchor="middle">à plonger dans l\'eau</text>';
+// câblage du circuit de puissance : + piles → COM du relais ; NO du relais → fil rouge de la pompe ; fil noir de la pompe → − piles
+g+='<path d="M46 6 H41.5 V25.8 H36" fill="none" stroke="#d32f2f" stroke-width="1.1" stroke-linejoin="round"/><path d="M36 32.2 H40 V39 H52" fill="none" stroke="#d32f2f" stroke-width="1.1" stroke-linejoin="round"/><path d="M101 23 H104.5 V52 H90.5" fill="none" stroke="#1a1a1a" stroke-width="1.1" stroke-linejoin="round"/>';
+return g+'<text x="37.4" y="24.6" font-size="1.8" fill="#4a3029">COM</text><text x="37.4" y="35.6" font-size="1.8" fill="#4a3029">NO</text>';},
 joy:()=>'<g transform="translate(0 3.75)">'+pcb(40,20)+'</g>'+plugV(27.5)+'<path d="M37 9.6v8.3M32.9 13.75h8.2M37 9.6l-0.9 1.2M37 9.6l0.9 1.2M37 17.9l-0.9-1.2M37 17.9l0.9-1.2M32.9 13.75l1.2-0.9M32.9 13.75l1.2 0.9M41.1 13.75l-1.2-0.9M41.1 13.75l-1.2 0.9" stroke="#fff" stroke-width="0.35" fill="none" opacity="0.85"/><circle cx="20.8" cy="13.75" r="13.7" fill="#2a2d31" stroke="#16181a" stroke-width="0.4"/><circle cx="20.8" cy="13.75" r="10.6" fill="#1d1f22" stroke="#3a3f45" stroke-width="0.5"/><circle cx="20.8" cy="13.75" r="8.6" fill="#24272b"/>',
 ultra:()=>{const B='#ffffff';let g='<rect width="43" height="21.1" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+[[2.2,10.6],[27.6,1.75],[27.6,19.3]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1" fill="'+B+'" stroke="#0d47a1" stroke-width="0.3"/>').join('');
 [11.5,31.4].forEach(cx=>{g+='<circle cx="'+cx+'" cy="10.3" r="7.2" fill="#c9ced2" stroke="#8d959b" stroke-width="0.4"/><circle cx="'+cx+'" cy="10.3" r="5.6" fill="#3b4045"/><path d="M'+(cx-4.6)+' 8.3h9.2M'+(cx-5.2)+' 10.3h10.4M'+(cx-4.6)+' 12.3h9.2M'+(cx-2)+' 5.2v10.2M'+cx+' 4.7v11.2M'+(cx+2)+' 5.2v10.2" stroke="#555b61" stroke-width="0.25"/>';});

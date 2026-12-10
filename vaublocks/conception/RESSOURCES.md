@@ -17,7 +17,7 @@ L'ordre des trois cotes **n'est pas le même sur toutes les fiches** :
 | Module | Fiche Gotronic | Lecture retenue (vue de dessus, hauteur) | Contrôle |
 |---|---|---|---|
 | Joystick 101020028 | 40 x 33 x 20 mm | 40 × 20 mm, hauteur 33 mm | photo Seeed avec règle |
-| Relais 103020005 | 42 x 24 x 20 mm | 40 × 20 mm (1×2 ; 42 avec le connecteur), hauteur 24 mm | format Grove 1×2 ; Seeed indique 42 × 24 × 18,5 mm : **à mesurer** |
+| Relais 103020005 | 42 x 24 x 20 mm | 40 × 20 mm (1×2 ; 42 avec le connecteur), hauteur 24 mm | **confirmé par l'enseignant** (24 = hauteur) |
 | Température 101020015 | 20 x 20 x 13 mm | 20 × 20 mm, hauteur 13 mm | format 1×1 |
 | Ultrasons 101020010 | 43 x 25 x 15 mm | 43 × 21 mm + connecteur, hauteur 15 mm | photo fabricant |
 | Buzzer 107020000 | 20 x 20 mm | 20 × 20 mm | format 1×1 |
@@ -34,6 +34,9 @@ L'ordre des trois cotes **n'est pas le même sur toutes les fiches** :
 - Buzzer 107020000 : https://www.gotronic.fr/art-module-buzzer-grove-107020000-19009.htm — dimensions 20 × 20 mm ; commandé par une sortie numérique (modèle actif selon l'enseignant).
 - Servomoteur 180° DFRobot DF9GMS (SER0006) : https://www.gotronic.fr/art-servomoteur-180-df9gms-19377.htm — dimensions 22 × 12,5 × 29,5 mm ; course 2 × 90° ; connecteur JR (adaptateur Grove).
 - Servomoteur à rotation continue Feetech FS90R : https://www.gotronic.fr/art-servomoteur-fs90r-25838.htm — dimensions 23 × 12 × 28 mm ; 4,8 à 6 V ; adaptateur Grove nécessaire (précision de l'enseignant).
+- Commande I2C de 2 moteurs CC 108020103 (TB6612FNG) : https://www.gotronic.fr/art-commande-i2c-de-2-moteurs-cc-grove-108020103-29016.htm — 60 × 40 × 13 mm ; adresse I2C 0x14 ; moteurs 2,5 à 12 V sur bornier ; 1,2 A par voie ; bibliothèque Seeed Grove_Motor_Driver_TB6612FNG (wiki : https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/).
+- Pompe miniature submersible PM3V : https://www.gotronic.fr/art-pompe-miniature-submersible-pm3v-32875.htm — 38,5 × 23,9 × 42,6 mm ; 3 V ; 100 mA maxi ; ne doit jamais tourner à sec.
+- Support 2 piles AA (pour la pompe, 3 V) : 55 × 29 × 15 mm (modèle Keystone 146, à vérifier sur le support utilisé en classe).
 - Grove Base Shield V2 : https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm
 
 ## Fabricant : Seeed Studio

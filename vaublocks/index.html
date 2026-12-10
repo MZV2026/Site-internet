@@ -91,7 +91,7 @@ const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD'],['Afficheur LED 4 chiffres']]],
-['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur moteur'],['Pompe PM3V']]],
+['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Pompe PM3V (avec relais)','relayp']]],
 ['communication / identification',[['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
@@ -101,7 +101,7 @@ const FONCTIONS=[
 ['Suivi de ligne',['Capteur suiveur de ligne']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD','Afficheur LED 4 chiffres']],
-['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur moteur']],['Commutation',['Relais']],['Eau',['Pompe PM3V']],
+['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur de 2 moteurs (I²C)']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
 ['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
@@ -109,16 +109,21 @@ const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',item
 const ADVISED_MODULES=6;  // repère d'usage en classe (5 ou 6), pas une limite : la vraie limite est le nombre de connecteurs du shield
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
 function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind).reduce((n,i)=>n+(TYPES[i.type].pins===2?2:1),0);}
-function canAdd(t){return freeSlots(TYPES[t].kind)>=(TYPES[t].pins===2?2:1);}
+// raison pour laquelle un module ne peut pas être ajouté ('' si c'est possible)
+function addBlock(t){if(t==='mdrv'&&INSTS.some(i=>i.type==='mdrv'))return 'un seul contrôleur (adresse I²C 0x14)';return freeSlots(TYPES[t].kind)>=(TYPES[t].pins===2?2:1)?'':'plus de connecteur libre';}
+function canAdd(t){return !addBlock(t);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});}
 function addInst(type,port){INSTS.push({uid:'m'+(++uidSeq),type,port:port||null});relabel();}
 function instOf(uid){return INSTS.find(i=>i.uid===uid);}
 function nextPin(p){return p[0]+(+p.slice(1)+1);}
-function pinsOf(i,port){const p=port||i.port;if(!p)return [];return TYPES[i.type].pins===2?[p,nextPin(p)]:[p];}
+// broches occupées ; un module I²C occupe le bus (A4 = SDA, A5 = SCL sur l'Uno), partagé entre modules I²C
+function pinsOf(i,port){const p=port||i.port;if(!p)return [];if(TYPES[i.type].kind==='I')return ['A4','A5'];return TYPES[i.type].pins===2?[p,nextPin(p)]:[p];}
+// types qui utilisent les blocs d'un autre type (le relais qui commande la pompe utilise les blocs du relais)
+const BLOCK_ALIAS={relayp:'relay'};const blocksTypeOf=t=>BLOCK_ALIAS[t]||t;
 // broche lue par un bloc : la 2e broche du connecteur pour la position Y du joystick (joystick sur A0 : X = A0, Y = A1)
 const PIN_OF_BLOCK={vb_joy_y:1};
-function instOptions(type,k=0){return function(){const l=INSTS.filter(i=>i.type===type);return l.length?l.map(i=>[i.label+(i.port?' · '+pinsOf(i)[k]:' · non branché'),i.uid]):[['(module non choisi)','']];};}
+function instOptions(type,k=0){return function(){const l=INSTS.filter(i=>blocksTypeOf(i.type)===type);return l.length?l.map(i=>[i.label+(i.port?' · '+(TYPES[i.type].kind==='I'?i.port:pinsOf(i)[k]):' · non branché'),i.uid]):[['(module non choisi)','']];};}
 // blocs bleus Grove : un menu permet de choisir l'exemplaire (DEL 1, DEL 2…)
 const GROVE_BLOCKS={
 light:[['vb_light_read','luminosité de','Number','Mesure analogique brute du capteur (0 à 1023).']],
@@ -133,14 +138,18 @@ buzzer:[['vb_buzzer_on','faire sonner','stmt','Fait sonner le buzzer (buzzer act
 relay:[['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s’allume).'],['vb_relay_off','désactiver','stmt','Ouvre le contact du relais.']],
 servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à un angle compris entre 0 et 180°.',{input:'ANGLE',label:'à',suffix:'°',shadow:90}]],
 cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],['vb_cservo_stop','↻ arrêter','stmt','Arrête la rotation du servomoteur.']],
+mdrv:[['vb_motor_run','⚙ faire tourner','stmt','Fait tourner un moteur (ou les deux) branché sur le contrôleur, dans le sens choisi, à la vitesse choisie (0 à 100 %). Sur un robot, les deux moteurs sont montés face à face : pour avancer, il faut parfois inverser le sens de l\'un d\'eux.',{motor:true,dir:[['en avant','F'],['en arrière','R']],input:'SPEED',label:'à',suffix:'% de vitesse',shadow:75}],
+['vb_motor_stop','⚙ arrêter','stmt','Coupe l\'alimentation du moteur : il s\'arrête en roue libre.',{motor:true}],
+['vb_motor_brake','⚙ freiner','stmt','Freine le moteur : il s\'arrête net et reste bloqué.',{motor:true}]],
 joy:[['vb_joy_x','position X de','Number','Position horizontale du joystick, lue sur la 1re broche du connecteur (joystick sur A0 : X sur A0). Environ 200 à 700 ; 1023 quand on appuie.'],['vb_joy_y','position Y de','Number','Position verticale du joystick, lue sur la 2e broche du connecteur (joystick sur A0 : Y sur A1). Environ 200 à 700.'],['vb_joy_pressed','bouton appuyé :','Boolean','Vrai quand on appuie sur le joystick (la position X passe à 1023).']]
 };
 Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out,tip,x])=>{
 Blockly.Blocks[bt]={init(){
 const before=out==='Boolean';
 if(x){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST');
-if(x.dir)d.appendField(new Blockly.FieldDropdown([['dans le sens horaire','CW'],['dans le sens anti-horaire','CCW']]),'DIR');
-this.appendValueInput(x.input).setCheck('Number').appendField(x.label);this.appendDummyInput().appendField(x.suffix);this.setInputsInline(true);
+if(x.motor)d.appendField(new Blockly.FieldDropdown([['le moteur A','A'],['le moteur B','B'],['les deux moteurs','AB']]),'MOTOR');
+if(x.dir)d.appendField(new Blockly.FieldDropdown(Array.isArray(x.dir)?x.dir:[['dans le sens horaire','CW'],['dans le sens anti-horaire','CCW']]),'DIR');
+if(x.input){this.appendValueInput(x.input).setCheck('Number').appendField(x.label);this.appendDummyInput().appendField(x.suffix);this.setInputsInline(true);}
 this.setPreviousStatement(true);this.setNextStatement(true);this.setStyle('grove_blocks');this.setTooltip(tip);return;}
 if(before)this.appendDummyInput().appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(text);
 else this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST');
@@ -150,7 +159,7 @@ this.setStyle('grove_blocks');this.setTooltip(tip);}};
 // --- fin modules Grove ---
 const ws=Blockly.inject('blocklyDiv',{toolbox:$('toolbox'),trashcan:true,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:20,length:3,colour:'#e6e0d9',snap:true},zoom:{controls:true,wheel:true,startScale:.9,maxScale:1.35,minScale:.55}});
 const stmt=(b,n)=>b&&b.getInputTargetBlock(n);
-function syncLabels(){if(!ws)return;ws.getAllBlocks(false).forEach(b=>{const f=b.getField&&b.getField('INST');if(f){const v=f.getValue();if(v&&!instOf(v)){const first=INSTS.find(i=>GROVE_BLOCKS[i.type].some(x=>x[0]===b.type));if(first)f.setValue(first.uid);}else if(f.forceRerender)f.forceRerender();}});}
+function syncLabels(){if(!ws)return;ws.getAllBlocks(false).forEach(b=>{const f=b.getField&&b.getField('INST');if(f){const v=f.getValue();if(v&&!instOf(v)){const first=INSTS.find(i=>(GROVE_BLOCKS[blocksTypeOf(i.type)]||[]).some(x=>x[0]===b.type));if(first)f.setValue(first.uid);}else if(f.forceRerender)f.forceRerender();}});}
 // --- générateur VAUBLOCKS : blocs -> C++ Arduino ---
 const OPS={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='};
 let warnings=[],needs={};
@@ -191,6 +200,12 @@ const c=valCode(b);return (b.type==='logic_compare'||/^\((digitalRead|analogRead
 function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}return s;}
 function codeBlock(b,ind){
 if(['vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
+if(['vb_motor_run','vb_motor_stop','vb_motor_brake'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// contrôleur de moteurs non branché\n';
+const m=b.getFieldValue('MOTOR')||'A',chans=m==='AB'?['MOTOR_CHA','MOTOR_CHB']:[m==='B'?'MOTOR_CHB':'MOTOR_CHA'];
+if(b.type==='vb_motor_run'){const v=valCode(stmt(b,'SPEED')),neg=b.getFieldValue('DIR')==='R';
+const sp=isNum(v)?String((neg?-1:1)*Math.round(Math.min(100,Math.max(0,+v))*2.55)):(neg?'-':'')+'map(constrain('+v+', 0, 100), 0, 100, 0, 255)';
+return chans.map(c=>ind+'moteurs.dcMotorRun('+c+', '+sp+');\n').join('');}
+return chans.map(c=>ind+'moteurs.'+(b.type==='vb_motor_stop'?'dcMotorStop':'dcMotorBrake')+'('+c+');\n').join('');}
 if(b.type==='vb_servo_angle'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';const v=valCode(stmt(b,'ANGLE'));
 return ind+'servo_'+digitalPin(i.port)+'.write('+(isNum(v)?Math.min(180,Math.max(0,Math.round(+v))):'constrain('+v+', 0, 180)')+');\n';}
 if(b.type==='vb_cservo_run'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';const v=valCode(stmt(b,'SPEED')),cw=b.getFieldValue('DIR')!=='CCW';
@@ -223,6 +238,8 @@ const plugged=INSTS.filter(i=>i.port);
 let head='',glob='',init='';
 const ultras=plugged.filter(i=>i.type==='ultra'&&needs[i.uid]);
 if(ultras.length){head+='#include "Ultrasonic.h"  // bibliothèque Grove Ultrasonic Ranger (Seeed) à installer\n';ultras.forEach(i=>{glob+='Ultrasonic telemetre_'+digitalPin(i.port)+'('+digitalPin(i.port)+');  // '+i.label+'\n';});}
+const drivers=plugged.filter(i=>i.type==='mdrv'&&needs[i.uid]);
+if(drivers.length){head+='#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"  // bibliothèque Seeed Grove Motor Driver TB6612FNG à installer\n';glob+='MotorDriver moteurs;  // '+drivers[0].label+' (adresse I2C 0x14) ; moteurs alimentés par le bornier Power In (2,5 à 12 V)\n';init+='  Wire.begin();\n  moteurs.init();\n';}
 const servos=plugged.filter(i=>TYPES[i.type].servo&&needs[i.uid]);
 if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const n=(i.type==='servo'?'servo_':'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';});}
 const vars=Object.values(varInfo).filter(v=>v.used);
@@ -230,7 +247,7 @@ if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('flo
 if(needs.tempHelper)glob+='\n// température à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\nfloat lireTemperature(int broche) {\n  int a = analogRead(broche);\n  float r = 1023.0 / a - 1.0;\n  r = 100000.0 * r;\n  return 1.0 / (log(r / 100000.0) / 4275.0 + 1.0 / 298.15) - 273.15;\n}\n';
 plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra'&&!TYPES[i.type].servo)init+='  pinMode('+digitalPin(i.port)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+'\n';});
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
-const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':'')).join(', ')+'\n':'';
+const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':TYPES[i.type].kind==='I'?' (bus I2C : SDA = A4, SCL = A5)':'')).join(', ')+'\n':'';
 const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// Arduino Uno R3 + Grove Base Shield V2.1\n'+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
 $('code').textContent=code;
 if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
@@ -274,7 +291,7 @@ const name=id.startsWith('I2C')?'I2C':id;
 if(c.side)t+='<text transform="translate('+(c.x-0.9)+' '+(c.y+c.h/2)+') rotate(-90)" font-size="2.3" font-weight="bold" fill="#fff" text-anchor="middle">'+name+'</text>';
 else t+='<text x="'+(c.x+c.w/2+1.5)+'" y="'+(c.y+c.h+2.9)+'" font-size="2.6" font-weight="bold" fill="#fff" text-anchor="middle">'+name+'</text>';
 return t+'</g>';}
-const KIND_MSG={A:'est une entrée analogique : branche-le sur un connecteur A0 à A3.',D:'se branche sur un connecteur numérique D2 à D8.'};
+const KIND_MSG={A:'est une entrée analogique : branche-le sur un connecteur A0 à A3.',D:'se branche sur un connecteur numérique D2 à D8.',I:'se branche sur un connecteur I2C (I2C1 à I2C4).'};
 let picked=null,lastCrossings=0;
 function portsFor(kind){return Object.keys(CONN).filter(id=>CONN[id].kind===kind);}
 // disposition : modules à gauche, à droite, au-dessus ou en dessous du shield ;
@@ -362,8 +379,11 @@ const lane=j=>P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,o=(j-1.5)*sp
 [0,1,2,3].forEach(j=>{out+='<path d="'+lane(j)+'" stroke="'+cols[j]+'" stroke-width="0.58" fill="none" stroke-linecap="round"/>';});
 plugEnds.forEach(q=>{plugs+='<rect x="'+(q.cx-q.w/2)+'" y="'+(q.cy-q.h/2)+'" width="'+q.w+'" height="'+q.h+'" rx="0.7" fill="#f7f5f0" stroke="#a9a193" stroke-width="0.35"/><rect x="'+(q.cx-q.w/2+1.1)+'" y="'+(q.cy-q.h/2+0.9)+'" width="'+(q.w-2.2)+'" height="'+(q.h-1.8)+'" rx="0.4" fill="#ebe6dc"/>';});
 return {wires:out,plugs};}
-function moduleSVG(i,geo){const t=TYPES[i.type],g=DRAW[i.type](),r=geo.rot||0;
-if(geo.flip)return '<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>';
+function moduleSVG(i,geo){const t=TYPES[i.type],r=geo.rot||0;
+// zone cliquable sur toute l'emprise du module (les grands modules ont des vides entre leurs pièces)
+let g='<rect width="'+t.w+'" height="'+t.h+'" fill="transparent"/>'+DRAW[i.type]();
+// module retourné (à gauche du shield) : les textes sont retournés une seconde fois pour rester lisibles
+if(geo.flip){g=g.replace(/<text x="([-\d.]+)"/g,(m,x)=>'<text transform="matrix(-1 0 0 1 '+(2*x)+' 0)" x="'+x+'"');return '<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>';}
 if(r===-90)return '<g transform="matrix(0 -1 1 0 0 '+t.w+')">'+g+'</g>';
 if(r===90)return '<g transform="matrix(0 1 -1 0 '+t.h+' 0)">'+g+'</g>';
 if(r===180)return '<g transform="matrix(-1 0 0 -1 '+t.w+' '+t.h+')">'+g+'</g>';
@@ -389,7 +409,7 @@ $('wiring').innerHTML=s;
 if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de câbles n\'a été trouvée pour ce montage.');
 }
 function wiringMsg(t){$('wiringMsg').textContent=t;}
-function pinClash(i,id){const mine=pinsOf(i,id);for(const o of INSTS){if(o===i||!o.port)continue;const theirs=pinsOf(o),both=mine.filter(p=>theirs.includes(p));if(both.length)return 'Conflit de broches : « '+i.label+' » sur '+id+' utiliserait '+mine.join(' et ')+', mais '+both.join(', ')+' est déjà utilisé par « '+o.label+' ». Choisis un autre connecteur.';}
+function pinClash(i,id){const mine=pinsOf(i,id);for(const o of INSTS){if(o===i||!o.port)continue;if(TYPES[i.type].kind==='I'&&TYPES[o.type].kind==='I')continue;const theirs=pinsOf(o),both=mine.filter(p=>theirs.includes(p));if(both.length)return 'Conflit de broches : « '+i.label+' » sur '+id+' utiliserait '+mine.join(' et ')+', mais '+both.join(', ')+' est déjà utilisé par « '+o.label+' ». Choisis un autre connecteur.';}
 return null;}
 function plug(i,id){const u=INSTS.find(x=>x.port===id&&x!==i);if(u)u.port=null;i.port=id||null;}
 function wiringClick(e){
@@ -398,7 +418,7 @@ if(mod){picked=picked===mod.dataset.mod?null:mod.dataset.mod;wiringMsg(picked?'C
 if(con){const id=con.dataset.conn,c=CONN[id];
 if(!picked){const u=INSTS.find(i=>i.port===id);wiringMsg(u?'Connecteur '+id+' : '+u.label+'.':'Choisis d\'abord un module.');return;}
 const i=instOf(picked),t=TYPES[i.type],u=INSTS.find(x=>x.port===id&&x!==i);
-if(c.kind==='I'||c.kind==='U'){wiringMsg('Le connecteur '+id+' est réservé '+(c.kind==='I'?'aux modules I²C':'à la liaison série')+'. Le module « '+i.label+' » '+KIND_MSG[t.kind]);return;}
+if(c.kind==='U'||(c.kind==='I'&&t.kind!=='I')){wiringMsg('Le connecteur '+id+' est réservé '+(c.kind==='I'?'aux modules I²C':'à la liaison série')+'. Le module « '+i.label+' » '+KIND_MSG[t.kind]);return;}
 if(c.kind!==t.kind){wiringMsg('Le module « '+i.label+' » '+KIND_MSG[t.kind]);return;}
 if(u){wiringMsg('Le connecteur '+id+' est déjà utilisé par « '+u.label+' ».');return;}
 const clash=pinClash(i,id);if(clash){wiringMsg(clash);return;}
@@ -406,7 +426,7 @@ plug(i,id);picked=null;wiringMsg('« '+i.label+' » branché sur '+id+'.');refre
 }
 // tableau des ports (accessible au clavier) et liste du montage
 function buildPortTable(){
-$('portTable').innerHTML=INSTS.length?INSTS.map(i=>{const t=TYPES[i.type];return '<div class="port-field"><label for="port_'+i.uid+'">'+i.label+' — '+(t.kind==='A'?'entrée analogique':t.dir==='out'?'sortie numérique':'entrée numérique')+'</label><select id="port_'+i.uid+'" data-port="'+i.uid+'"><option value="">non branché</option>'+portsFor(t.kind).map(p=>'<option'+(i.port===p?' selected':'')+'>'+p+'</option>').join('')+'</select></div>';}).join(''):'<p class="note" style="padding:0">Aucun module dans le montage.</p>';
+$('portTable').innerHTML=INSTS.length?INSTS.map(i=>{const t=TYPES[i.type];return '<div class="port-field"><label for="port_'+i.uid+'">'+i.label+' — '+(t.kind==='A'?'entrée analogique':t.kind==='I'?'bus I²C':t.dir==='out'?'sortie numérique':'entrée numérique')+'</label><select id="port_'+i.uid+'" data-port="'+i.uid+'"><option value="">non branché</option>'+portsFor(t.kind).map(p=>'<option'+(i.port===p?' selected':'')+'>'+p+'</option>').join('')+'</select></div>';}).join(''):'<p class="note" style="padding:0">Aucun module dans le montage.</p>';
 $('unplug').innerHTML=INSTS.map(i=>'<div class="inst-row"><span>'+i.label+' <small>('+TYPES[i.type].ref+')</small></span>'+(i.port?'<button type="button" data-unplug="'+i.uid+'">Débrancher</button>':'')+(montageMode==='libre'?'<button type="button" data-remove="'+i.uid+'">Retirer</button>':'')+'</div>').join('');
 }
 let openFam=null;
@@ -424,13 +444,13 @@ if(montageMode==='libre'){
 h+='<div class="catalogue">'+CATALOGUE.map(([fam,items],k)=>{const dispo=items.filter(([n,t])=>t).length,open=openFam===k;
 const byFn=items.every(([n])=>fonctionOf(n)>=0),sorted=items.slice().sort((a,b)=>(byFn?fonctionOf(a[0])-fonctionOf(b[0]):0)||a[0].localeCompare(b[0],'fr',{sensitivity:'base'}));
 return '<div class="cat-fam"><span>'+fam+'</span><button type="button" class="cat-btn" data-fam="'+k+'" aria-haspopup="true" aria-expanded="'+open+'">'+(dispo?'+ ajouter… ('+dispo+')':'à venir')+'</button>'+
-(open?'<div class="cat-pop" role="menu"><ul class="cat-list">'+sorted.map(([n,t],i)=>(byFn&&(i===0||fonctionOf(sorted[i-1][0])!==fonctionOf(n))?'<li class="cat-sub" role="presentation">'+FONCTIONS[fonctionOf(n)][0]+'</li>':'')+'<li><button type="button" role="menuitem" class="cat-item" data-prev="'+(t||'')+'" data-name="'+n+'"'+(!t||!canAdd(t)?' aria-disabled="true"':' data-add="'+t+'"')+'>'+n+(!t?' <small>à venir</small>':!canAdd(t)?' <small>plus de connecteur libre</small>':'')+'</button></li>').join('')+'</ul><div class="cat-prev" aria-live="polite">'+previewHTML(sorted.find(x=>x[1])||sorted[0])+'</div></div>':'')+'</div>';}).join('')+
-'<span class="cat-count">'+INSTS.length+' module'+(INSTS.length>1?'s':'')+' · libres : '+freeSlots('A')+' A, '+freeSlots('D')+' D'+(INSTS.length>ADVISED_MODULES?'<br><em>schéma chargé : en classe, 5 ou 6 modules suffisent souvent</em>':'')+'</span></div>';}
+(open?'<div class="cat-pop" role="menu"><ul class="cat-list">'+sorted.map(([n,t],i)=>(byFn&&(i===0||fonctionOf(sorted[i-1][0])!==fonctionOf(n))?'<li class="cat-sub" role="presentation">'+FONCTIONS[fonctionOf(n)][0]+'</li>':'')+'<li><button type="button" role="menuitem" class="cat-item" data-prev="'+(t||'')+'" data-name="'+n+'"'+(!t||!canAdd(t)?' aria-disabled="true"':' data-add="'+t+'"')+'>'+n+(!t?' <small>à venir</small>':!canAdd(t)?' <small>'+addBlock(t)+'</small>':'')+'</button></li>').join('')+'</ul><div class="cat-prev" aria-live="polite">'+previewHTML(sorted.find(x=>x[1])||sorted[0])+'</div></div>':'')+'</div>';}).join('')+
+'<span class="cat-count">'+INSTS.length+' module'+(INSTS.length>1?'s':'')+' · libres : '+freeSlots('A')+' A, '+freeSlots('D')+' D, '+freeSlots('I')+' I²C'+(INSTS.length>ADVISED_MODULES?'<br><em>schéma chargé : en classe, 5 ou 6 modules suffisent souvent</em>':'')+'</span></div>';}
 $('montage').innerHTML=h;
 }
 function refreshToolbox(){
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
-['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t].cat===cat).forEach(t=>GROVE_BLOCKS[t].forEach(b=>bl.push(b[4]?{kind:'block',type:b[0],inputs:{[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}}}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:'grove_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
+['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:{[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}}}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:'grove_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
 ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'logic_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:[{kind:'block',type:'vb_delay'}]}])});
 }
 function refreshAll(){relabel();if(montageMode==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();generate(false);}
@@ -443,7 +463,7 @@ $('portTable').addEventListener('change',e=>{const s=e.target.closest('[data-por
 $('montage').addEventListener('click',e=>{
 const fb=e.target.closest('.cat-btn');if(fb){const k=+fb.dataset.fam;openFam=openFam===k?null:k;buildMontage();if(openFam!==null){const f=$('montage').querySelector('.cat-pop .cat-item:not([aria-disabled])')||$('montage').querySelector('.cat-pop .cat-item');if(f)f.focus();}return;}
 const it=e.target.closest('.cat-item');if(!it)return;showPreview(it);const t=it.dataset.add;if(!t)return;
-if(!canAdd(t)){wiringMsg('Plus de connecteur libre pour ce module sur le shield.');return;}
+if(!canAdd(t)){wiringMsg('Impossible d\'ajouter ce module : '+addBlock(t)+'.');return;}
 addInst(t);openFam=null;const i=INSTS[INSTS.length-1];wiringMsg('« '+i.label+' » ajouté : branche-le sur le shield.');refreshAll();});
 $('montage').addEventListener('mouseover',e=>{const it=e.target.closest('.cat-item');if(it)showPreview(it);});
 $('montage').addEventListener('focusin',e=>{const it=e.target.closest('.cat-item');if(it)showPreview(it);});
