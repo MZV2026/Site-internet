@@ -89,7 +89,7 @@ a{color:inherit}button{font:inherit;cursor:pointer}:focus-visible{outline:3px so
 .pm div{background:var(--tint);border-radius:8px;padding:8px 10px;font-size:15px}
 .pm b{display:block;font-size:13px}
 .ph{margin:0;background:var(--tint)}.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
-.ph figcaption{font-size:13px;color:var(--soft);padding:4px 12px}
+.ph figcaption a{color:inherit}.ph figcaption{font-size:13px;color:var(--soft);padding:4px 12px}
 .see{margin:auto 18px 18px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:22px;border:2px solid var(--wall);color:var(--wall);font-weight:700;text-decoration:none}
 .see svg{width:22px;height:22px}.see:hover{background:var(--wall);color:var(--wallink)}
 :root[data-theme=dark] .see{border-color:var(--gold);color:var(--gold)}
@@ -238,6 +238,8 @@ automobile:['Fardier de Cugnot','Benz Patent-Motorwagen','La Jamais Contente','F
 const qurl=q=>'https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search='+encodeURIComponent(q);
 /* Photos fournies par le professeur : clé "salle-numéro" (numéro de vitrine à partir de 1) → {f:'photos/fichier.jpg', c:'crédit et licence'} */
 const P={
+'eclairage-1':{f:'photos/eclairage-1.jpg',c:'Lampe à huile romaine en bronze — <a href="https://commons.wikimedia.org/wiki/File:Roman_oil_lamp-IMG_4665-white.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> (auteur et licence sur la page)'},
+'eclairage-2':{f:'photos/eclairage-2.jpg',c:'Bougie allumée — <a href="https://commons.wikimedia.org/wiki/File:Candle_(Slava_celebration).jpg" target="_blank" rel="noopener">Wikimedia Commons</a> (auteur et licence sur la page)'},
 'telephone-1':{f:'photos/telephone-1.jpg',c:'Téléphone de Graham Bell (1876), illustration d\'époque'}};
 
 const $=s=>document.querySelector(s);
