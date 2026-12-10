@@ -207,3 +207,13 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **9 décembre 2026 — Essai par l'enseignant :** le câblage graphique a été essayé en ligne avec le vrai Blockly (PR #15 fusionnée) ; retour positif. Reste non testé sur carte.
 - **9 décembre 2026 — Repères d'étapes :** les pastilles bleues numérotées 1, 2, 3 du parcours sont reprises devant le titre de chaque fenêtre (Affectation, Programmation, Code généré), à la place des caractères ①②③.
 - Fenêtre 3 renommée « Code à téléverser sur la carte », pour correspondre à l'étape 3 « Test sur la carte ».
+
+
+## 10 décembre 2026 — Nouveau dossier 4e : Musée des objets techniques
+
+- Création du dossier `4e/` à la racine du dépôt pour les activités de 4e.
+- Ajout de `4e/musee-objets-techniques.html` : portail élève de la séquence « Évolution des objets techniques » (programme 2024, 4e). Une salle commune (l'éclairage, pour les notions de famille et de lignée) et six salles au choix : téléphone, appareil photo, musique, télévision, mesure du temps, automobile ; 48 vitrines datées (principe technique, innovation, usages, avantage, inconvénient) et bouton « Voir une photo » vers Wikimedia Commons.
+- Ajout de `4e/photos/telephone-1.jpg` (téléphone de Bell, 1876), fournie par l'enseignant ; source et licence à préciser. Les autres photos seront ajoutées dans `4e/photos/` sous la forme `salle-numéro.jpg`.
+- Page non encore reliée à l'accueil du site.
+- Fiches élèves associées (fiche d'activité et fiche ressource) rédigées à part, hors dépôt.
+- Niveau de validation : syntaxe JavaScript contrôlée ; rendu publié sur GitHub Pages à vérifier dans le navigateur.

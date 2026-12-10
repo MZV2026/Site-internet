@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musée des objets techniques</title>
+<meta name="claude:search" content="Portail élève de technologie collège sur l'évolution des objets techniques. L'élève choisit une salle (éclairage, téléphone, appareil photo, musique, télévision, mesure du temps, automobile) et parcourt une frise de fiches datées décrivant principe technique, innovation, usages, avantages et inconvénients. Mise en page de musée avec salles et vitrines, glossaire famille, lignée, invention, innovation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: musée de sciences pour collégiens, clair et curieux
+   IDEA: un musée avec un hall, des salles et des vitrines alignées le long d'une frise
+   PICTURE: le plan du hall (7 portes de salles illustrées), puis la frise de vitrines de chaque salle
+   COLOUR and TYPE: mur rouge musée profond, blanc des vitrines, accent or des cartels ; Archivo + Source Sans 3
+   LAYOUT: bandeau hall pleine largeur, salle = intro + frise horizontale à défilement, glossaire en pied */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1615,#f3ece9);--soft:light-dark(#5d4f4c,#bfb1ad);--wall:light-dark(#7a1f2b,#5a1620);--wallink:#fff6f0;--card:light-dark(#ffffff,#221a18);--line:light-dark(#e6dcd9,#3a2f2c);--gold:light-dark(#c98a12,#f2b134);--tint:light-dark(#fbf1ee,#2a1f1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hall{background:var(--wall);color:var(--wallink)}
+.hall h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hall p.lead{max-width:62ch;margin:14px 0 28px;opacity:.92}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.door{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 12px 16px;border-radius:14px 14px 4px 4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:var(--wallink);text-decoration:none;min-height:150px;transition:background .2s,transform .2s}
+.door:hover,.door[aria-current=true]{background:rgba(255,255,255,.18);transform:translateY(-3px)}
+.door svg{width:56px;height:56px}
+.door b{font-family:Archivo,sans-serif;font-size:17px;text-align:center}
+.door small{font-size:13px;opacity:.85;text-align:center}
+.door.common{background:var(--gold);color:#2a1a05;border-color:var(--gold)}
+.door.common:hover,.door.common[aria-current=true]{background:#f5c35a}
+.tag{font-size:13px;font-weight:700}
+</style>
+<header class="hall band">
+ <div class="wrap">
+  <h1>Musée des objets techniques</h1>
+  <p class="lead">Commence par la salle « Exemple commun : l'éclairage » avec toute la classe, puis choisis ta salle. Dans chaque salle, les vitrines sont rangées du plus ancien au plus récent : lis chaque cartel pour trouver le principe technique, l'innovation et les nouveaux usages.</p>
+  <nav class="doors" id="doors" aria-label="Choisir une salle"></nav>
+ </div>
+</header>
+
+<style>
+.room-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+.room-head h2{font-size:clamp(30px,4vw,44px)}
+.room-head .kicker{color:var(--wall);font-weight:700;margin-bottom:8px}
+:root[data-theme=dark] .room-head .kicker{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .room-head .kicker{color:var(--gold)}}
+.need{background:var(--tint);border-left:4px solid var(--gold);padding:16px 18px;border-radius:6px}
+.need dt{font-weight:700;font-size:14px;color:var(--soft)}.need dd{margin:0 0 10px}
+.mini{position:relative;margin:30px 0 8px;padding:0 6px}
+.mini .axis{position:absolute;left:0;right:0;top:15px;height:3px;background:var(--line);border-radius:2px}
+.mini ol{position:relative;list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;gap:4px}
+.mini button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:44px;color:var(--ink)}
+.mini .dot{width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--wall)}
+.mini button.on .dot{background:var(--gold);border-color:var(--gold)}
+.mini span.y{font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){.room-head{grid-template-columns:1fr}.mini span.y{font-size:11px}}
+</style>
+<main id="room" class="band" tabindex="-1">
+ <div class="wrap">
+  <div class="room-head">
+   <div><div class="kicker" id="rKicker"></div><h2 id="rTitle"></h2><p id="rIntro"></p></div>
+   <dl class="need" id="rNeed"></dl>
+  </div>
+  <div class="mini" aria-label="Frise de la salle"><div class="axis"></div><ol id="mini"></ol></div>
+ </div>
+</main>
+
+<style>
+.track-wrap{position:relative;padding:0 max(5vw,16px) 8px}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 22px;scrollbar-width:thin}
+.vit{flex:0 0 min(340px,84vw);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.vit .top{background:var(--wall);color:var(--wallink);padding:14px 18px}
+.vit .date{font-family:Archivo,sans-serif;font-size:30px;font-weight:800;line-height:1}
+.vit h3{font-size:19px;margin-top:6px;font-weight:700}
+.vit .en{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:var(--gold);color:#2a1a05;padding:2px 9px;border-radius:20px}
+.vit dl{margin:0;padding:14px 18px 18px;display:grid;gap:10px}
+.vit dt{font-size:13px;font-weight:700;color:var(--soft)}
+.vit dd{margin:0;font-size:16px}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pm div{background:var(--tint);border-radius:8px;padding:8px 10px;font-size:15px}
+.pm b{display:block;font-size:13px}
+.ph{margin:0;background:var(--tint)}.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
+.ph figcaption{font-size:13px;color:var(--soft);padding:4px 12px}
+.see{margin:auto 18px 18px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:22px;border:2px solid var(--wall);color:var(--wall);font-weight:700;text-decoration:none}
+.see svg{width:22px;height:22px}.see:hover{background:var(--wall);color:var(--wallink)}
+:root[data-theme=dark] .see{border-color:var(--gold);color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .see{border-color:var(--gold);color:var(--gold)}}
+.nav{display:flex;gap:10px;justify-content:flex-end;max-width:1240px;margin:0 auto}
+.nav button{min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.nav button:hover{border-color:var(--wall)}
+</style>
+<section class="track-wrap" aria-label="Vitrines">
+ <div class="nav"><button id="prev" aria-label="Vitrine précédente">← Précédente</button><button id="next" aria-label="Vitrine suivante">Suivante →</button></div>
+ <div class="track" id="track" tabindex="0"></div>
+</section>
+
+<style>
+.glo{background:var(--tint);border-top:1px solid var(--line)}
+.glo h2{font-size:clamp(26px,3vw,34px);margin-bottom:18px}
+.glo dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:0}
+.glo dl div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.glo dt{font-family:Archivo,sans-serif;font-weight:700;font-size:18px;color:var(--wall)}
+:root[data-theme=dark] .glo dt{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .glo dt{color:var(--gold)}}
+.glo dd{margin:6px 0 0;font-size:16px}
+footer{padding:18px max(5vw,16px);font-size:13px;color:var(--soft)}
+</style>
+<section class="glo band" aria-labelledby="gloT">
+ <div class="wrap">
+  <h2 id="gloT">Les mots du musée</h2>
+  <dl>
+   <div><dt>Besoin</dt><dd>Ce que l'utilisateur veut pouvoir faire : s'éclairer, communiquer, se déplacer…</dd></div>
+   <div><dt>Fonction principale</dt><dd>Le service rendu par l'objet pour répondre au besoin.</dd></div>
+   <div><dt>Principe technique</dt><dd>Le phénomène scientifique sur lequel repose le fonctionnement de l'objet (combustion, magnétisme, électronique…).</dd></div>
+   <div><dt>Invention</dt><dd>Une idée ou un objet qui n'existait pas encore, souvent à l'état de prototype.</dd></div>
+   <div><dt>Innovation</dt><dd>Une invention améliorée, fabriquée et adoptée par le public, ou une amélioration nouvelle d'un objet existant.</dd></div>
+   <div><dt>Contrainte</dt><dd>Une exigence imposée à l'objet : sécurité, coût, économie d'énergie, respect de l'environnement, santé…</dd></div>
+  </dl>
+ </div>
+</section>
+<footer>Musée virtuel réalisé pour la technologie au collège (cycle 4). Dates arrondies : certaines inventions ont plusieurs « pères » et des dates différentes selon les pays.</footer>
+
+<script>
+{
+const ic={
+bulb:'<path d="M17 30c-3-3-5-6.5-5-11a12 12 0 0 1 24 0c0 4.5-2 8-5 11v5H17z"/><path d="M18 40h12M20 44h8M21 24l3 4 3-4"/>',
+phone:'<path d="M14 6l7 2 1 9-5 3c2 5 6 9 11 11l3-5 9 1 2 7c-1 4-4 6-8 6C19 39 9 29 8 14c0-4 2-7 6-8z"/>',
+photo:'<rect x="5" y="14" width="38" height="26" rx="4"/><path d="M16 14l3-6h10l3 6"/><circle cx="24" cy="27" r="8"/><circle cx="36" cy="20" r="1.5"/>',
+music:'<path d="M18 36V10l22-5v26"/><circle cx="13" cy="36" r="5"/><circle cx="35" cy="31" r="5"/><path d="M18 17l22-5"/>',
+tv:'<rect x="5" y="12" width="38" height="26" rx="3"/><path d="M17 4l7 8 7-8M16 44h16M24 38v6"/>',
+clock:'<circle cx="24" cy="24" r="18"/><path d="M24 12v12l8 5"/><path d="M24 7v3M24 38v3M7 24h3M38 24h3"/>',
+car:'<path d="M5 32v-6l5-2 6-9h16l7 9 5 2v6z"/><circle cx="14" cy="33" r="4.5"/><circle cx="34" cy="33" r="4.5"/><path d="M17 16l-3 8h22l-5-8"/>'};
+const svg=k=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+
+const R=[
+{id:'eclairage',ic:'bulb',name:'Exemple commun : l\'éclairage',short:'Éclairage',common:true,
+intro:'De la flamme à la LED, les humains ont toujours cherché à prolonger le jour. Cette salle est étudiée par toute la classe : elle sert de modèle pour comprendre les notions de famille et de lignée.',
+need:'Voir et se repérer quand il fait sombre.',fp:'Produire de la lumière.',
+v:[
+{d:'Antiquité',n:'Lampe à huile',e:'Combustible',p:'Une mèche plongée dans l\'huile brûle : c\'est la combustion du combustible qui produit la flamme et donc la lumière.',i:'Une réserve d\'huile permet une flamme durable, transportable dans une coupelle en terre cuite.',u:'S\'éclairer à l\'intérieur après le coucher du soleil.',a:'Simple, fabriquée avec des matériaux locaux.',m:'Peu lumineuse, fumée, odeur, risque d\'incendie.'},
+{d:'Moyen Âge',n:'Bougie',e:'Combustible',p:'Une mèche entourée de suif ou de cire brûle : la combustion de la cire fondue entretient la flamme.',i:'Combustible solide : plus de liquide qui se renverse. Au XIXe siècle, la stéarine rend les bougies moins chères et moins fumantes.',u:'S\'éclairer en se déplaçant dans la maison, éclairer les églises.',a:'Facile à transporter et à ranger.',m:'Lumière faible, flamme dangereuse, il faut la remplacer souvent.'},
+{d:'1879',n:'Ampoule à incandescence',e:'Électrique',p:'Le courant électrique chauffe un filament placé dans une ampoule de verre vide d\'air. Porté à très haute température, le filament devient incandescent et brille.',i:'Thomas Edison et Joseph Swan mettent au point une ampoule qui dure assez longtemps pour être vendue. Plus de flamme : on allume avec un interrupteur.',u:'Éclairer les maisons, les rues et les usines grâce au réseau électrique.',a:'Sans flamme ni fumée, allumage instantané.',m:'Environ 95 % de l\'énergie part en chaleur ; durée de vie d\'environ 1 000 h.'},
+{d:'1959',n:'Lampe halogène',e:'Électrique',p:'Comme l\'ampoule classique, un filament chauffé devient incandescent. Un gaz halogène ajouté dans l\'ampoule redépose le métal évaporé sur le filament.',i:'Le filament s\'use moins vite : la lampe éclaire plus fort et dure environ deux fois plus longtemps.',u:'Lampadaires de salon, phares de voiture, éclairage de spectacles.',a:'Lumière blanche et puissante.',m:'Très chaude (brûlures), consomme encore beaucoup d\'énergie.'},
+{d:'1980',n:'Lampe fluocompacte',e:'Électrique',p:'Une décharge électrique traverse un gaz contenant un peu de mercure. Le gaz émet des rayons ultraviolets, transformés en lumière visible par une poudre fluorescente déposée sur le tube.',i:'Le tube fluorescent est replié pour tenir dans le culot d\'une ampoule ordinaire : on peut la visser à la place.',u:'Remplacer les ampoules à incandescence pour faire des économies d\'électricité.',a:'Consomme environ 4 à 5 fois moins, dure 6 000 à 10 000 h.',m:'Contient du mercure (déchet dangereux), met du temps à atteindre sa pleine lumière.'},
+{d:'Années 2000',n:'Lampe LED',e:'Électrique',p:'Une diode électroluminescente est un composant électronique semi-conducteur qui émet directement de la lumière quand le courant la traverse : c\'est l\'électroluminescence.',i:'La LED bleue (1993, prix Nobel 2014) permet de fabriquer des LED blanches. Les lampes LED se répandent dans les années 2010, quand l\'Union européenne retire les ampoules à incandescence de la vente (2009-2012).',u:'Éclairage de la maison, des écrans, des voitures ; lampes connectées dont on règle la couleur.',a:'Consomme environ 8 à 10 fois moins qu\'une ampoule à incandescence, dure 15 000 à 25 000 h.',m:'Électronique difficile à recycler, lumière bleue gênante le soir.'}]},
+
+{id:'telephone',ic:'phone',name:'Le téléphone',short:'Téléphone',
+intro:'En moins de 150 ans, la voix a quitté le fil de cuivre pour voyager par ondes radio, puis sous forme de données numériques.',
+need:'Parler avec une personne éloignée.',fp:'Transmettre la voix à distance.',
+v:[
+{d:'1876',n:'Téléphone de Graham Bell',e:'Électrique',p:'Un microphone transforme les vibrations de la voix en signal électrique qui circule dans un fil. À l\'arrivée, un écouteur retransforme ce signal en son.',i:'Pour la première fois, la voix elle-même voyage par un fil, et pas seulement un code comme avec le télégraphe.',u:'Appeler en passant par une opératrice qui relie les lignes à la main (les « demoiselles du téléphone »).',a:'Conversation directe et immédiate.',m:'Il faut une opératrice, peu de lignes, très cher.'},
+{d:'Années 1920',n:'Téléphone à cadran',e:'Électrique',p:'Le signal de la voix circule toujours par fil. En tournant le cadran, on envoie des impulsions électriques qui commandent un central automatique.',i:'La commutation automatique : on compose soi-même le numéro sans opératrice.',u:'Le téléphone s\'installe dans les foyers après la Seconde Guerre mondiale.',a:'Plus besoin d\'opératrice, appels plus rapides et confidentiels.',m:'Fixé au mur par son fil, composer un numéro est lent.'},
+{d:'1963',n:'Téléphone à touches',e:'Électrique',p:'Toujours un téléphone filaire. Chaque touche envoie un son composé de deux fréquences que le central reconnaît.',i:'La numérotation par fréquences : plus rapide, elle permet aussi la mémoire des numéros et les serveurs vocaux. En France, ces postes se répandent dans les années 1980.',u:'Appeler plus vite, utiliser les services téléphoniques.',a:'Composition rapide, numéros enregistrés.',m:'Toujours attaché à une prise.'},
+{d:'1983',n:'Motorola DynaTAC 8000X',e:'Batterie',p:'La voix est transmise par ondes radio vers des antennes relais. Chaque antenne couvre une zone, appelée cellule : c\'est le réseau cellulaire, encore analogique.',i:'Premier téléphone portable vendu au public : on téléphone en se déplaçant.',u:'Téléphoner dans la rue ou en voiture, surtout pour les professionnels.',a:'Liberté de mouvement.',m:'Pèse près de 800 g, 30 minutes de conversation, coûte environ 4 000 dollars.'},
+{d:'1992',n:'Téléphone mobile GSM',e:'Batterie',p:'Toujours par ondes radio et antennes relais, mais la voix est transformée en nombres (signal numérique) avant d\'être envoyée : c\'est la 2G.',i:'Le réseau numérique GSM, la carte SIM et le SMS (premier SMS envoyé en 1992). Les téléphones deviennent petits et bon marché.',u:'Chacun a son téléphone personnel, on envoie des messages écrits.',a:'Son plus clair, appareil léger, plusieurs jours d\'autonomie.',m:'Écran minuscule, Internet quasi impossible.'},
+{d:'2007',n:'Smartphone',e:'Batterie',p:'Un petit ordinateur avec écran tactile qui communique par ondes radio en numérique (3G puis 4G et 5G), et aussi par Wi-Fi et Bluetooth.',i:'L\'écran tactile, l\'Internet mobile et les applications : le téléphone devient appareil photo, GPS, console de jeu…',u:'Naviguer sur Internet, réseaux sociaux, photos, paiement, applications.',a:'Un seul objet remplace de nombreux autres.',m:'Métaux rares difficiles à recycler, dépendance aux écrans, données personnelles exposées.'}]},
+
+{id:'photo',ic:'photo',name:'L\'appareil photo',short:'Appareil photo',
+intro:'Fixer une image du réel a d\'abord demandé des jours de pose et des produits chimiques. Aujourd\'hui, un capteur électronique le fait en un millième de seconde.',
+need:'Garder un souvenir fidèle de ce que l\'on voit.',fp:'Enregistrer une image.',
+v:[
+{d:'XVIe siècle',n:'Chambre noire',e:'Aucune',p:'La lumière entre par un petit trou (puis une lentille) dans une boîte noire et projette une image renversée sur la paroi du fond : c\'est un principe optique.',i:'Les peintres l\'utilisent pour dessiner des paysages exacts, mais l\'image n\'est pas enregistrée.',u:'Aide au dessin, observation des éclipses.',a:'Image très réaliste.',m:'Il faut recopier l\'image à la main.'},
+{d:'1827',n:'Héliographie de Niépce',e:'Lumière',p:'Une plaque d\'étain recouverte de bitume est placée dans une chambre noire. Le bitume durcit là où la lumière le frappe : l\'image est fixée par une réaction chimique.',i:'Nicéphore Niépce obtient la première photographie conservée, vue depuis sa fenêtre.',u:'Expérience scientifique.',a:'L\'image s\'enregistre toute seule.',m:'Temps de pose de plusieurs heures, voire plusieurs jours ; image floue.'},
+{d:'1839',n:'Daguerréotype',e:'Lumière',p:'Une plaque de cuivre argentée, rendue sensible à la lumière, est révélée par des vapeurs de mercure : procédé chimique.',i:'Louis Daguerre réduit la pose à quelques minutes ; l\'État français rend le procédé public.',u:'Portraits dans les ateliers de photographes.',a:'Image très détaillée.',m:'Image unique impossible à copier, produits toxiques, matériel lourd.'},
+{d:'1888',n:'Kodak n° 1',e:'Mécanique',p:'Toujours un procédé chimique, mais sur une pellicule souple enroulée, sensible à la lumière.',i:'George Eastman vend un appareil léger chargé de 100 vues : on photographie, puis on renvoie l\'appareil à l\'usine qui développe les photos.',u:'La photo devient un loisir familial.',a:'Simple, pas besoin d\'être spécialiste.',m:'Il faut attendre le développement, pas de contrôle de l\'image.'},
+{d:'1925',n:'Leica I',e:'Mécanique',p:'Pellicule chimique de 35 mm de large, images au format 24 × 36 mm.',i:'Un appareil de poche robuste et précis qui utilise le film du cinéma.',u:'Le reportage : photographier sur le vif, dans la rue, en voyage.',a:'Petit, rapide, nombreuses vues par film.',m:'Cher, réglages manuels délicats.'},
+{d:'1948',n:'Polaroid',e:'Mécanique',p:'Procédé chimique dans l\'appareil : un film contenant ses propres produits se développe tout seul en sortant.',i:'La photo instantanée : on obtient un tirage en une minute environ.',u:'Voir et partager tout de suite la photo.',a:'Résultat immédiat.',m:'Chaque photo coûte cher, une seule copie.'},
+{d:'1975',n:'Premier appareil numérique',e:'Électrique',p:'Un capteur électronique transforme la lumière en signal électrique, puis en nombres (pixels) enregistrés sur une mémoire.',i:'Steven Sasson (Kodak) construit un prototype : 0,01 mégapixel, 23 secondes pour enregistrer une image sur cassette. Les appareils numériques grand public arrivent dans les années 1990.',u:'Voir la photo sur un écran, la copier sans perte.',a:'Plus de pellicule ni de produits chimiques.',m:'Le prototype pèse près de 4 kg et l\'image est très pauvre.'},
+{d:'Années 2010',n:'Smartphone photo',e:'Batterie',p:'Capteur électronique et logiciel : des calculs combinent plusieurs images pour améliorer la photo (photographie computationnelle).',i:'L\'appareil est intégré au téléphone et connecté : on photographie et on partage en quelques secondes.',u:'Réseaux sociaux, selfies, vidéos, scan de documents.',a:'Toujours dans la poche, partage immédiat.',m:'Milliards de photos stockées dans les centres de données, questions de droit à l\'image.'}]},
+
+{id:'musique',ic:'music',name:'Écouter de la musique',short:'Musique',
+intro:'Avant 1877, pour écouter de la musique, il fallait des musiciens. Depuis, le son a été gravé, aimanté, lu au laser puis transformé en fichiers qui voyagent sur Internet.',
+need:'Écouter de la musique quand on le veut.',fp:'Enregistrer et restituer des sons.',
+v:[
+{d:'1877',n:'Phonographe d\'Edison',e:'Mécanique',p:'Le son fait vibrer une membrane reliée à une aiguille qui grave un sillon sur un cylindre. À la lecture, l\'aiguille suit le sillon et fait vibrer la membrane : enregistrement mécanique.',i:'Pour la première fois, un son est enregistré puis réécouté.',u:'Curiosité scientifique, enregistrement de la voix.',a:'Fonctionne sans électricité (manivelle).',m:'Son faible, cylindres fragiles et difficiles à copier.'},
+{d:'1887',n:'Gramophone',e:'Mécanique',p:'Même principe de gravure mécanique, mais sur un disque plat.',i:'Emile Berliner invente le disque : on peut le presser en grande série à partir d\'un moule.',u:'Écouter des disques de chanteurs célèbres chez soi.',a:'Disques faciles à fabriquer et à vendre.',m:'Quelques minutes par face, son grésillant.'},
+{d:'1948',n:'Disque vinyle 33 tours',e:'Électrique',p:'Toujours un sillon gravé, plus fin (microsillon), lu par une tête de lecture ; le signal est amplifié électriquement et envoyé à des haut-parleurs.',i:'Environ 20 minutes par face : on peut graver un album entier.',u:'Les électrophones et chaînes hi-fi entrent dans les salons.',a:'Bonne qualité de son, pochettes illustrées.',m:'Le disque s\'use et se raye.'},
+{d:'1963',n:'Cassette audio',e:'Électrique',p:'Le son est enregistré sur une bande recouverte de particules magnétiques : enregistrement magnétique.',i:'La cassette compacte (Philips) permet à chacun d\'enregistrer. En 1979, le Walkman de Sony rend la musique portable au casque.',u:'Écouter sa musique en marchant, faire ses compilations.',a:'Petite, enregistrable, transportable.',m:'La bande s\'use, s\'emmêle, il faut rembobiner.'},
+{d:'1982',n:'Disque compact (CD)',e:'Électrique',p:'Le son est transformé en nombres gravés sous forme de minuscules creux. Un laser lit ces creux sans toucher le disque : lecture optique d\'un signal numérique.',i:'Le son numérique : qualité constante, environ 74 minutes, accès direct à chaque piste.',u:'Écouter un album sans usure, sauter d\'un morceau à l\'autre.',a:'Pas d\'usure à la lecture, son très propre.',m:'Le CD se raye, il reste un objet à acheter et à ranger.'},
+{d:'2001',n:'Baladeur MP3 (iPod)',e:'Batterie',p:'La musique est un fichier numérique compressé (format MP3) stocké dans une mémoire électronique.',i:'La compression MP3 divise la taille des fichiers par 10 environ : des milliers de chansons tiennent dans la poche.',u:'Télécharger des morceaux et les emporter partout.',a:'Énorme capacité, aucune pièce qui s\'use.',m:'Téléchargement illégal, qualité réduite par la compression.'},
+{d:'2008',n:'Streaming',e:'Batterie et réseau',p:'La musique est envoyée en continu depuis des serveurs par Internet vers un smartphone ou une enceinte connectée.',i:'On ne possède plus les morceaux : un abonnement donne accès à des millions de titres.',u:'Écouter tout, partout, découvrir grâce aux recommandations.',a:'Catalogue presque infini.',m:'Consomme de l\'énergie (serveurs, réseau), dépend d\'un abonnement et d\'une connexion.'}]},
+
+{id:'television',ic:'tv',name:'La télévision',short:'Télévision',
+intro:'La télévision transmet des images animées à distance. D\'un disque qui tourne à un écran connecté, elle a changé plusieurs fois de technologie.',
+need:'Voir des images d\'événements lointains, s\'informer et se divertir chez soi.',fp:'Recevoir et afficher des images animées.',
+v:[
+{d:'1926',n:'Télévision mécanique',e:'Électrique',p:'Un disque percé de trous en spirale tourne devant l\'image et la découpe en lignes : l\'analyse de l\'image est mécanique.',i:'John Logie Baird transmet des images de visages en mouvement (30 lignes).',u:'Démonstrations publiques et premières émissions expérimentales.',a:'Premières images animées à distance.',m:'Image minuscule, floue et orange, bruit du disque.'},
+{d:'Années 1930',n:'Téléviseur à tube cathodique',e:'Électrique',p:'Dans un tube de verre vide d\'air, un faisceau d\'électrons balaie l\'écran ligne par ligne et fait briller sa surface : l\'image est électronique.',i:'Plus de pièce mobile : l\'image devient nette. En France, la diffusion régulière s\'installe après la guerre.',u:'La famille se réunit devant le poste dans les années 1950-1960.',a:'Image nette, plusieurs centaines de lignes.',m:'Noir et blanc, appareil lourd et profond.'},
+{d:'1967',n:'Télévision couleur',e:'Électrique',p:'Toujours un tube cathodique, mais avec trois faisceaux qui allument des points rouges, verts et bleus.',i:'Le 1er octobre 1967, la couleur arrive en France (procédé SECAM).',u:'Regarder le sport, les films et les émissions en couleur.',a:'Images plus réalistes.',m:'Téléviseurs chers, consommation élevée.'},
+{d:'Années 1980',n:'Télécommande et magnétoscope',e:'Électrique',p:'La télécommande envoie des signaux infrarouges ; le magnétoscope enregistre les émissions sur une bande magnétique (cassette VHS).',i:'On zappe sans se lever et on regarde une émission quand on le veut.',u:'Plus de chaînes, enregistrement des programmes, location de films.',a:'Liberté de choix pour le téléspectateur.',m:'Cassettes encombrantes qui s\'usent.'},
+{d:'Années 2000',n:'Écran plat',e:'Électrique',p:'Fin du tube : des millions de petites cellules (plasma, puis cristaux liquides LCD éclairés par l\'arrière) forment l\'image.',i:'Des écrans fins et grands. En France, la TNT (télévision numérique terrestre) arrive en 2005 avec la haute définition.',u:'Grands écrans au mur, home cinéma.',a:'Fin, léger, image plus détaillée.',m:'Renouvellement rapide des téléviseurs, beaucoup de déchets électroniques.'},
+{d:'Années 2010',n:'Téléviseur connecté',e:'Électrique',p:'Écran à cristaux liquides ou OLED (chaque point produit sa propre lumière) relié à Internet, avec un ordinateur intégré.',i:'Le téléviseur reçoit les plateformes de vidéo à la demande et le streaming.',u:'Choisir son programme à tout moment, sur la télé comme sur le téléphone.',a:'Offre de programmes immense.',m:'Données de visionnage collectées, temps d\'écran en hausse.'}]},
+
+{id:'temps',ic:'clock',name:'Mesurer le temps',short:'Mesure du temps',
+intro:'Pour mesurer le temps, il faut un phénomène qui se répète ou s\'écoule de façon régulière : le soleil, l\'eau, un balancier, un cristal…',
+need:'Connaître l\'heure, organiser sa journée, être à l\'heure.',fp:'Mesurer et afficher le temps qui passe.',
+v:[
+{d:'Antiquité',n:'Cadran solaire',e:'Lumière du soleil',p:'L\'ombre d\'une tige se déplace avec la course apparente du soleil : sa position indique l\'heure.',i:'Une des premières façons de découper la journée en heures.',u:'Rythmer la vie des villes et des temples.',a:'Aucune énergie, aucun entretien.',m:'Inutile la nuit ou par temps couvert, intransportable.'},
+{d:'Antiquité',n:'Clepsydre',e:'Gravité',p:'L\'eau s\'écoule régulièrement d\'un récipient : le niveau atteint mesure une durée.',i:'On mesure le temps de jour comme de nuit, et à l\'intérieur.',u:'Limiter le temps de parole dans les tribunaux grecs.',a:'Fonctionne sans soleil.',m:'Peu précise, l\'eau gèle ou s\'évapore. Le sablier, plus tard, suit le même principe.'},
+{d:'Fin du XIIIe siècle',n:'Horloge mécanique à poids',e:'Mécanique',p:'Un poids qui descend entraîne des roues dentées ; un mécanisme appelé échappement libère les roues par petits coups réguliers.',i:'La première horloge entièrement mécanique, installée dans les clochers.',u:'Sonner les heures pour toute la ville.',a:'Fonctionne jour et nuit.',m:'Erreur de plusieurs minutes par jour, une seule aiguille.'},
+{d:'1656',n:'Horloge à pendule',e:'Mécanique',p:'Un pendule oscille avec une période très régulière qui règle la marche de l\'horloge.',i:'Christiaan Huygens améliore énormément la précision : l\'erreur passe à quelques secondes par jour, et l\'aiguille des minutes devient utile.',u:'Horloges de salon, observatoires astronomiques.',a:'Grande précision.',m:'Doit rester immobile et bien droite.'},
+{d:'Début du XXe siècle',n:'Montre-bracelet mécanique',e:'Mécanique',p:'Un ressort remonté à la main fournit l\'énergie ; un petit balancier avec un ressort spiral oscille régulièrement.',i:'La montre quitte la poche pour le poignet, adoptée en masse après la Première Guerre mondiale.',u:'Lire l\'heure d\'un coup d\'œil, en toute situation.',a:'Portable et pratique.',m:'À remonter chaque jour, sensible aux chocs.'},
+{d:'1969',n:'Montre à quartz',e:'Pile',p:'Un petit cristal de quartz alimenté par une pile vibre exactement 32 768 fois par seconde ; un circuit électronique compte ces vibrations.',i:'Seiko commercialise la première montre à quartz : bien plus précise et, peu à peu, beaucoup moins chère.',u:'Montres digitales, chronomètres, réveils.',a:'Quelques secondes d\'erreur par mois seulement.',m:'Piles à remplacer et à recycler.'},
+{d:'2015',n:'Montre connectée',e:'Batterie',p:'Un petit ordinateur électronique avec écran, capteurs et liaison sans fil ; l\'heure est synchronisée avec le smartphone et le réseau.',i:'La montre devient un écran de notifications et un appareil de mesure (pas, rythme cardiaque).',u:'Suivre son activité sportive, lire ses messages, payer.',a:'Heure toujours exacte, nombreuses fonctions.',m:'À recharger souvent, données de santé collectées.'}]},
+
+{id:'automobile',ic:'car',name:'L\'automobile',short:'Automobile',
+intro:'Se déplacer sans cheval : la vapeur, le pétrole et l\'électricité se sont disputé l\'automobile, et la question revient aujourd\'hui avec le climat.',
+need:'Se déplacer avec ses bagages, rapidement et sur de longues distances.',fp:'Transporter des personnes sur route.',
+v:[
+{d:'1769',n:'Fardier de Cugnot',e:'Vapeur',p:'Du bois brûle dans une chaudière ; la vapeur d\'eau pousse des pistons qui font tourner la roue : machine à vapeur.',i:'Premier véhicule qui avance par sa propre force, conçu pour tirer des canons.',u:'Expérience militaire, il n\'a jamais servi.',a:'Pas besoin de chevaux.',m:'Environ 4 km/h, lourd, difficile à diriger.'},
+{d:'1886',n:'Benz Patent-Motorwagen',e:'Essence',p:'Moteur à combustion interne : un mélange d\'essence et d\'air explose dans un cylindre et pousse un piston.',i:'Carl Benz dépose le brevet du premier véhicule à moteur à essence, à trois roues.',u:'Démonstrations, premiers voyages ; Bertha Benz parcourt plus de 100 km en 1888.',a:'Moteur léger, plein rapide.',m:'Environ 16 km/h, fumée et bruit.'},
+{d:'1899',n:'La Jamais Contente',e:'Électrique',p:'Des batteries alimentent des moteurs électriques qui font tourner les roues.',i:'Première voiture à dépasser 100 km/h, pilotée par Camille Jenatzy.',u:'Vers 1900, de nombreux taxis des grandes villes sont électriques.',a:'Silencieuse, sans fumée, facile à démarrer.',m:'Batteries très lourdes, faible autonomie : l\'essence l\'emporte ensuite.'},
+{d:'1908',n:'Ford T',e:'Essence',p:'Moteur à combustion interne à essence.',i:'Henry Ford organise la fabrication en série puis, à partir de 1913, le travail à la chaîne : le prix baisse fortement. Plus de 15 millions d\'exemplaires.',u:'La voiture devient accessible aux familles modestes.',a:'Robuste, bon marché, pièces faciles à réparer.',m:'Développement des routes et du pétrole, premières pollutions de masse.'},
+{d:'1959',n:'Ceinture de sécurité à trois points',e:'Essence',p:'Le principe du moteur ne change pas : une sangle retient le corps en cas de choc.',i:'Le constructeur Volvo la met au point et laisse les autres constructeurs l\'utiliser librement. En France, elle devient obligatoire à l\'avant en 1973.',u:'Rouler en limitant les blessures lors des accidents.',a:'Sauve un très grand nombre de vies.',m:'Il faut penser à la boucler !'},
+{d:'1997',n:'Toyota Prius',e:'Essence et électricité',p:'Voiture hybride : un moteur à essence et un moteur électrique travaillent ensemble ; la batterie se recharge pendant le freinage.',i:'Première voiture hybride vendue en grande série.',u:'Rouler en ville en consommant et en polluant moins.',a:'Consommation de carburant réduite.',m:'Plus complexe et plus chère, utilise encore de l\'essence.'},
+{d:'Années 2010',n:'Voiture électrique moderne',e:'Électrique',p:'Des batteries lithium-ion rechargées sur une prise alimentent un moteur électrique.',i:'Les batteries lithium-ion offrent plusieurs centaines de kilomètres d\'autonomie ; les voitures électriques se vendent en grand nombre.',u:'Lutter contre la pollution des villes et le réchauffement climatique.',a:'Aucun gaz d\'échappement en roulant, silencieuse.',m:'Extraction des métaux des batteries, temps de recharge, prix d\'achat élevé.'},
+{d:'Aujourd\'hui',n:'Aides à la conduite et véhicule autonome',e:'Électrique',p:'Caméras, radars et capteurs envoient des informations à un ordinateur qui peut freiner, garder la voie ou se garer.',i:'Des voitures freinent seules en cas d\'urgence ; des taxis sans conducteur sont testés dans quelques villes.',u:'Rendre la conduite plus sûre et plus confortable.',a:'Moins d\'erreurs humaines.',m:'Qui est responsable en cas d\'accident ? Données collectées, systèmes coûteux.'}]}
+];
+
+/* Recherches Wikimedia Commons, une par vitrine, dans l'ordre */
+const Q={
+eclairage:['ancient Roman oil lamp','candle','Edison light bulb','halogen lamp','compact fluorescent lamp','LED lamp bulb'],
+telephone:['Bell telephone 1876','rotary dial telephone','push-button telephone','Motorola DynaTAC 8000X','Nokia 1011','smartphone'],
+photo:['camera obscura','View from the Window at Le Gras','daguerreotype camera','Kodak No. 1 camera','Leica I camera','Polaroid Land Camera Model 95','Steven Sasson digital camera','smartphone camera'],
+musique:['Edison phonograph','Berliner gramophone','vinyl record LP','compact cassette','compact disc','iPod first generation','music streaming smartphone'],
+television:['Baird televisor','1950s television set','color television 1960s','VHS video recorder','flat screen television','smart TV'],
+temps:['sundial','clepsydra','medieval clock mechanism','Huygens pendulum clock','vintage wristwatch','Seiko Astron 1969','smartwatch'],
+automobile:['Fardier de Cugnot','Benz Patent-Motorwagen','La Jamais Contente','Ford Model T','Volvo three-point seat belt','Toyota Prius first generation','electric car charging','self-driving car']};
+const qurl=q=>'https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search='+encodeURIComponent(q);
+/* Photos fournies par le professeur : clé "salle-numéro" (numéro de vitrine à partir de 1) → {f:'photos/fichier.jpg', c:'crédit et licence'} */
+const P={
+'telephone-1':{f:'photos/telephone-1.jpg',c:'Téléphone de Graham Bell (1876), illustration d\'époque'}};
+
+const $=s=>document.querySelector(s);
+const doors=$('#doors'),track=$('#track'),mini=$('#mini');
+doors.innerHTML=R.map(r=>`<a class="door${r.common?' common':''}" href="#${r.id}" data-id="${r.id}">${svg(r.ic)}<b>${r.common?'Exemple commun':r.short}</b><small>${r.common?'L\'éclairage, pour toute la classe':r.v.length+' vitrines'}</small></a>`).join('');
+
+let cur=null;
+function show(id,focus){
+ const r=R.find(x=>x.id===id)||R[0];cur=r;
+ doors.querySelectorAll('.door').forEach(d=>d.setAttribute('aria-current',d.dataset.id===r.id));
+ $('#rKicker').textContent=r.common?'Salle commune':'Ta salle';
+ $('#rTitle').textContent=r.name;$('#rIntro').textContent=r.intro;
+ $('#rNeed').innerHTML=`<dt>Le besoin</dt><dd>${r.need}</dd><dt>La fonction principale</dt><dd>${r.fp}</dd>`;
+ mini.innerHTML=r.v.map((v,i)=>`<li><button data-i="${i}" title="${v.n}"><span class="dot"></span><span class="y">${v.d.replace('Années ','').replace(' siècle','').replace('Début du ','').replace('Fin du ','')}</span></button></li>`).join('');
+ track.innerHTML=r.v.map((v,i)=>{const ph=P[r.id+'-'+(i+1)],q=(Q[r.id]||[])[i]||v.n;return `<article class="vit" id="v${i}" aria-label="${v.d} – ${v.n}">
+  ${ph?`<figure class="ph"><img src="${ph.f}" alt="${v.n}" loading="lazy"><figcaption>${ph.c||''}</figcaption></figure>`:''}
+  <div class="top"><div class="date">${v.d}</div><h3>${v.n}</h3><span class="en">Énergie : ${v.e}</span></div>
+  <dl><div><dt>Comment ça marche ?</dt><dd>${v.p}</dd></div>
+  <div><dt>Ce qui est nouveau</dt><dd>${v.i}</dd></div>
+  <div><dt>Usages</dt><dd>${v.u}</dd></div>
+  <div class="pm"><div><b>+ Avantage</b>${v.a}</div><div><b>− Inconvénient</b>${v.m}</div></div></dl>
+  <a class="see" href="${qurl(q)}" target="_blank" rel="noopener">${svg('photo')}${ph?'Voir d\'autres photos':'Voir une photo'}</a></article>`}).join('');
+ track.scrollLeft=0;mark(0);
+ if(focus)$('#room').focus({preventScroll:true}),$('#room').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function mark(i){mini.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i))}
+function idx(){const c=[...track.children];const x=track.scrollLeft;let best=0,bd=1e9;c.forEach((el,i)=>{const d=Math.abs(el.offsetLeft-track.offsetLeft-x);if(d<bd){bd=d;best=i}});return best}
+function go(i){const c=track.children;i=Math.max(0,Math.min(c.length-1,i));track.scrollTo({left:c[i].offsetLeft-track.offsetLeft,behavior:'smooth'});mark(i)}
+mini.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('#prev').addEventListener('click',()=>go(idx()-1));$('#next').addEventListener('click',()=>go(idx()+1));
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(idx()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(idx()-1)}});
+let t;track.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>mark(idx()),80)});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+show(location.hash.slice(1),false);
+}
+</script>
+</body>
+</html>
