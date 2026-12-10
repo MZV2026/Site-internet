@@ -226,3 +226,9 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Liste des ports : une liste par module (accessible au clavier), toujours synchronisée avec le schéma.
 - Tests : `test-generateur.js` 14/14 (dont bouton, deux DEL, température, ultrasons, module débranché) ; programmes générés vérifiés en syntaxe C++ (g++, fonctions Arduino simulées) ; `test-cablage.py` (Chrome, Blockly simulé) : ajouts, retraits, refus, synchronisation, mode maquette, aucune erreur JavaScript.
 - Non testé avec le vrai Blockly ni sur carte.
+- **Corrections du 10 décembre au soir (retours de l'enseignant) :**
+  - dimensions reprises de la fiche Gotronic indiquée par l'enseignant : télémètre à ultrasons 43 × 25 mm, capteur de température 20 × 20 mm (thermistance dessinée sur la carte) ;
+  - **connecteur du télémètre à ultrasons signalé comme incorrect** : position à corriger d'après les photos que l'enseignant fournira ;
+  - mode « Maquette imposée » renommé « Maquettes » ;
+  - montage limité à 6 modules (usage en classe : 5 ou 6) ; boutons d'ajout désactivés au-delà ;
+  - test : 40 montages aléatoires de 6 modules, aucun croisement de câbles.

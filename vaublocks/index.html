@@ -83,12 +83,12 @@ Blockly.defineBlocksWithJsonArray([
 // Formats et références : fiches fabricant / distributeurs (voir JOURNAL_PROJET.md). Dimensions en mm.
 const TYPES={
 light:{name:'Capteur de luminosité',ref:'101020132',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-temp:{name:'Capteur de température',ref:'101020015',kind:'A',w:24,h:20,dir:'in',cat:'Capteurs Grove'},
+temp:{name:'Capteur de température',ref:'101020015',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 pot:{name:'Potentiomètre',ref:'101020017',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 button:{name:'Bouton',ref:'101020003',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 pir:{name:'Détecteur PIR',ref:'101020020',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove'},
 pirmini:{name:'Détecteur PIR miniature',ref:'101020353',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:50,h:25,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
+ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:43,h:25,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
 led:{name:'DEL',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'}
 };
 // catalogue de conception (28 composants), avec le type VAUBLOCKS quand il est disponible
@@ -99,8 +99,9 @@ const CATALOGUE=[
 ['actionneurs',[['Servomoteur'],['Relais'],['Contrôleur moteur'],['Pompe PM3V']]],
 ['communication / identification',[['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
-// maquettes imposées : liste définitive à fournir par l'enseignant
+// mode maquettes : liste définitive à fournir par l'enseignant
 const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]}];
+const MAX_MODULES=6;  // nombre maximal de modules d'un montage (usage en classe : 5 ou 6)
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});}
 function addInst(type,port){INSTS.push({uid:'m'+(++uidSeq),type,port:port||null});relabel();}
@@ -276,11 +277,11 @@ const DRAW={
 light:()=>pcb(20,20)+plugV(20)+'<circle cx="13.8" cy="12.6" r="3.6" fill="#f1dcc0" stroke="#8a6a4a" stroke-width="0.35"/><path d="M11.6 11.2h4.4M11.6 12.6h4.4M11.6 14h4.4M16 11.2v1.4M11.6 12.6v1.4" stroke="#d9771e" stroke-width="0.35" fill="none"/><circle cx="14.6" cy="5.6" r="1.2" fill="#fff"/><path d="M14.6 3.4v.8M14.6 7v.8M12.4 5.6h.8M16 5.6h.8M13 4l.5.5M15.7 6.7l.5.5M16.2 4l-.5.5M13.5 6.7l-.5.5" stroke="#fff" stroke-width="0.35"/>',
 led:()=>pcb(20,20)+plugV(20)+'<rect x="12.4" y="4" width="3.6" height="3.6" rx="0.5" fill="#f4f1ea"/><circle cx="14.2" cy="5.8" r="1.3" fill="#e8a23a"/><path d="M13.5 5.8h1.4M14.2 5.1v1.4" stroke="#7a4b00" stroke-width="0.3"/><circle cx="14.2" cy="13" r="3" fill="#d32f2f" stroke="#8e1b1b" stroke-width="0.35"/><circle cx="13.2" cy="12" r="0.8" fill="#ff8a80"/>',
 pot:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="10.5" r="5" fill="#b8c0c6" stroke="#5f666c" stroke-width="0.4"/><circle cx="13.6" cy="10.5" r="3.2" fill="#2e3236"/><rect x="13.1" y="7.6" width="1" height="3.4" rx="0.4" fill="#d9dee2"/><path d="M9.4 17.2a5.5 5.5 0 0 1 8.4 0" stroke="#fff" stroke-width="0.35" fill="none"/>',
-temp:()=>pcb(20,20)+plugV(20)+'<path d="M17.6 9.3H21.2M17.6 10.7H21.2" stroke="#c9c9c9" stroke-width="0.4"/><ellipse cx="22.2" cy="10" rx="1.8" ry="2.2" fill="#5a3a22" stroke="#2d1c10" stroke-width="0.3"/><path d="M13 4.2v6.2" stroke="#fff" stroke-width="0.9" stroke-linecap="round"/><circle cx="13" cy="11.6" r="1.5" fill="#fff"/>',
+temp:()=>pcb(20,20)+plugV(20)+'<path d="M15.6 11.8V15.6M16.8 11.8V15.6" stroke="#c9c9c9" stroke-width="0.4"/><ellipse cx="16.2" cy="10.4" rx="1.8" ry="2.2" fill="#5a3a22" stroke="#2d1c10" stroke-width="0.3"/><path d="M13 4.2v6.2" stroke="#fff" stroke-width="0.9" stroke-linecap="round"/><circle cx="13" cy="11.6" r="1.5" fill="#fff"/>',
 button:()=>pcb(20,20)+plugV(20)+'<rect x="9.8" y="5.8" width="8.4" height="8.4" rx="0.8" fill="#f1f1f1" stroke="#8f8f8f" stroke-width="0.35"/><circle cx="14" cy="10" r="2.6" fill="#1e88e5" stroke="#0d5aa8" stroke-width="0.35"/>'+[[10.8,6.8],[17.2,6.8],[10.8,13.2],[17.2,13.2]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="0.5" fill="#333"/>').join(''),
 pir:()=>pcb(40,20)+plugV(20)+'<circle cx="27" cy="10" r="8" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M27 2.6v14.8M20.6 6.3l12.8 7.4M20.6 13.7l12.8-7.4" stroke="#dcdcdc" stroke-width="0.35"/><circle cx="27" cy="10" r="3.2" fill="none" stroke="#dcdcdc" stroke-width="0.35"/><rect x="9" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/><rect x="12.6" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/>',
 pirmini:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="10" r="5.4" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M13.6 4.8v10.4M9.1 7.4l9 5.2M9.1 12.6l9-5.2" stroke="#dcdcdc" stroke-width="0.3"/>',
-ultra:()=>pcb(50,25)+plugH(50,25)+[13,37].map(cx=>'<circle cx="'+cx+'" cy="11" r="8.5" fill="#e6eaed" stroke="#9aa4ab" stroke-width="0.4"/><circle cx="'+cx+'" cy="11" r="6" fill="#3b4045"/><circle cx="'+cx+'" cy="11" r="4.2" fill="none" stroke="#565c62" stroke-width="0.3"/>').join('')
+ultra:()=>pcb(43,25)+plugH(43,25)+[11,32].map(cx=>'<circle cx="'+cx+'" cy="11" r="8.5" fill="#e6eaed" stroke="#9aa4ab" stroke-width="0.4"/><circle cx="'+cx+'" cy="11" r="6" fill="#3b4045"/><circle cx="'+cx+'" cy="11" r="4.2" fill="none" stroke="#565c62" stroke-width="0.3"/>').join('')
 };
 function moduleSVG(i,flip){const t=TYPES[i.type],g=DRAW[i.type]();return flip?'<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>':g;}
 function drawWiring(){
@@ -319,10 +320,10 @@ $('portTable').innerHTML=INSTS.length?INSTS.map(i=>{const t=TYPES[i.type];return
 $('unplug').innerHTML=INSTS.map(i=>'<div class="inst-row"><span>'+i.label+' <small>('+TYPES[i.type].ref+')</small></span>'+(i.port?'<button type="button" data-unplug="'+i.uid+'">Débrancher</button>':'')+(montageMode==='libre'?'<button type="button" data-remove="'+i.uid+'">Retirer</button>':'')+'</div>').join('');
 }
 function buildMontage(){
-let h='<div class="montage-bar"><strong>Montage :</strong><label><input type="radio" name="montageMode" value="maquette"'+(montageMode==='maquette'?' checked':'')+'> Maquette imposée</label><label><input type="radio" name="montageMode" value="libre"'+(montageMode==='libre'?' checked':'')+'> Libre</label>';
+let h='<div class="montage-bar"><strong>Montage :</strong><label><input type="radio" name="montageMode" value="maquette"'+(montageMode==='maquette'?' checked':'')+'> Maquettes</label><label><input type="radio" name="montageMode" value="libre"'+(montageMode==='libre'?' checked':'')+'> Libre</label>';
 if(montageMode==='maquette')h+='<select id="maquetteSel" aria-label="Choix de la maquette"><option value="">— choisir une maquette —</option>'+MAQUETTES.map(m=>'<option value="'+m.id+'"'+(m.id===maquetteId?' selected':'')+'>'+m.name+'</option>').join('')+'</select>';
 h+='</div>';
-if(montageMode==='libre')h+='<div class="catalogue">'+CATALOGUE.map(([fam,items])=>'<div class="cat-fam"><span>'+fam+'</span>'+items.map(([n,t])=>t?'<button type="button" data-add="'+t+'" title="Ajouter au montage">+ '+n+'</button>':'<button type="button" disabled title="Pas encore disponible dans VAUBLOCKS">'+n+' · à venir</button>').join('')+'</div>').join('')+'</div>';
+if(montageMode==='libre')h+='<div class="catalogue">'+CATALOGUE.map(([fam,items])=>'<div class="cat-fam"><span>'+fam+'</span>'+items.map(([n,t])=>t?'<button type="button" data-add="'+t+'"'+(INSTS.length>=MAX_MODULES?' disabled title="Montage complet ('+MAX_MODULES+' modules au maximum)"':' title="Ajouter au montage"')+'>+ '+n+'</button>':'<button type="button" disabled title="Pas encore disponible dans VAUBLOCKS">'+n+' · à venir</button>').join('')+'</div>').join('')+'</div>';
 $('montage').innerHTML=h;
 }
 function refreshToolbox(){
@@ -330,16 +331,16 @@ const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t].cat===cat).forEach(t=>GROVE_BLOCKS[t].forEach(b=>bl.push({kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:'grove_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
 ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'logic_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:[{kind:'block',type:'vb_delay'}]}])});
 }
-function refreshAll(){relabel();buildPortTable();drawWiring();refreshToolbox();generate(false);}
+function refreshAll(){relabel();if(montageMode==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();generate(false);}
 $('wiring').addEventListener('click',wiringClick);
 $('wiring').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wiringClick(e);}});
 $('unplug').addEventListener('click',e=>{const u=e.target.closest('[data-unplug]'),r=e.target.closest('[data-remove]');
 if(u){const i=instOf(u.dataset.unplug);i.port=null;wiringMsg('« '+i.label+' » débranché.');refreshAll();}
 if(r){const i=instOf(r.dataset.remove);INSTS=INSTS.filter(x=>x!==i);if(picked===i.uid)picked=null;wiringMsg('« '+i.label+' » retiré du montage.');refreshAll();}});
 $('portTable').addEventListener('change',e=>{const s=e.target.closest('[data-port]');if(!s)return;plug(instOf(s.dataset.port),s.value);refreshAll();});
-$('montage').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a)return;addInst(a.dataset.add);const i=INSTS[INSTS.length-1];wiringMsg('« '+i.label+' » ajouté : branche-le sur le shield.');refreshAll();});
+$('montage').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a||a.disabled)return;if(INSTS.length>=MAX_MODULES){wiringMsg('Le montage est complet : '+MAX_MODULES+' modules au maximum.');return;}addInst(a.dataset.add);const i=INSTS[INSTS.length-1];wiringMsg('« '+i.label+' » ajouté : branche-le sur le shield.');refreshAll();});
 $('montage').addEventListener('change',e=>{
-if(e.target.name==='montageMode'){montageMode=e.target.value;if(montageMode==='maquette'){INSTS=[];maquetteId='';wiringMsg('Choisis une maquette : ses capteurs et actionneurs sont imposés.');}else wiringMsg('Mode libre : ajoute les modules de ton choix.');picked=null;buildMontage();refreshAll();}
+if(e.target.name==='montageMode'){montageMode=e.target.value;if(montageMode==='maquette'){INSTS=[];maquetteId='';wiringMsg('Mode maquettes : choisis une maquette, ses capteurs et actionneurs sont imposés.');}else wiringMsg('Mode libre : ajoute les modules de ton choix.');picked=null;buildMontage();refreshAll();}
 if(e.target.id==='maquetteSel'){maquetteId=e.target.value;INSTS=[];const m=MAQUETTES.find(x=>x.id===maquetteId),missing=[];if(m)m.items.forEach(([t,name])=>{if(t&&TYPES[t])addInst(t);else missing.push(name);});wiringMsg(m?'Maquette « '+m.name+' » : branche chaque module.'+(missing.length?' Pas encore disponible dans VAUBLOCKS : '+missing.join(', ')+'.':''):'');picked=null;refreshAll();}
 });
 addInst('light','A0');addInst('led','D4');

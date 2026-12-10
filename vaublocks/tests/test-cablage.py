@@ -34,26 +34,28 @@ with sync_playwright() as p:
     pg.click('[data-conn="A3"]')
     res["luminosité sur A3 -> liste"] = pg.eval_on_selector("#port_m1", "e=>e.value")
     # mode libre : ajout de capteurs
-    for t in ["button", "temp", "pir", "ultra", "led"]:
+    for t in ["button", "temp", "pir", "ultra"]:
         pg.click('[data-add="%s"]' % t)
+    res["7e module refusé (6 max)"] = pg.locator('[data-add="led"]').is_disabled()
     res["modules après ajout"] = pg.locator("[data-mod]").count()
     tb = pg.evaluate("JSON.stringify(window.__toolbox)")
     res["blocs bleus proposés"] = sorted(set(x for x in ["vb_light_read","vb_temp_read","vb_button_pressed","vb_pir_detect","vb_ultra_cm","vb_led_on","vb_pot_read"] if x in tb))
-    res["deux DEL numérotées"] = pg.evaluate("VB_TEST.insts().filter(i=>i.type==='led').map(i=>i.label)")
     # règle : pas de croisement, sur des montages tirés au hasard
     random.seed(1); bad = []
     A = ["A0","A1","A2","A3"]; D = ["D2","D3","D4","D5","D6","D7","D8"]
     for essai in range(40):
-        a = random.sample(A, 2); d = random.sample(D, 5)
-        ports = {"m1": a[0], "m4": a[1], "m3": d[0], "m5": d[1], "m6": d[2], "m2": d[3], "m7": d[4]}
+        a = random.sample(A, 2); d = random.sample(D, 4)
+        ports = {"m1": a[0], "m4": a[1], "m3": d[0], "m5": d[1], "m6": d[2], "m2": d[3]}
         pg.evaluate("p=>{VB_TEST.insts().forEach(i=>i.port=p[i.uid]||null);VB_TEST.refreshAll();}", ports)
         if pg.get_attribute("#wiring svg", "data-crossings") != "0": bad.append(ports)
-    res["montages à 7 modules avec croisement (sur 40)"] = len(bad)
-    pg.evaluate("p=>{VB_TEST.insts().forEach(i=>i.port=p[i.uid]||null);VB_TEST.refreshAll();}", {"m1":"A0","m4":"A2","m3":"D2","m5":"D4","m6":"D7","m2":"D6","m7":"D8"})
+    res["montages à 6 modules avec croisement (sur 40)"] = len(bad)
+    pg.evaluate("p=>{VB_TEST.insts().forEach(i=>i.port=p[i.uid]||null);VB_TEST.refreshAll();}", {"m1":"A0","m4":"A2","m3":"D2","m5":"D4","m6":"D7","m2":"D6"})
     pg.locator("#wiring svg").screenshot(path="cablage-test.png")
     # retirer un module
-    pg.click('[data-remove="m7"]')
-    res["après retrait"] = pg.locator("[data-mod]").count()
+    pg.click('[data-remove="m6"]')
+    res["après retrait (5)"] = pg.locator("[data-mod]").count()
+    pg.click('[data-add="led"]')
+    res["deux DEL numérotées"] = pg.evaluate("VB_TEST.insts().filter(i=>i.type==='led').map(i=>i.label)")
     # mode maquette imposée
     pg.check('input[name="montageMode"][value="maquette"]')
     pg.select_option("#maquetteSel", "abribus")
