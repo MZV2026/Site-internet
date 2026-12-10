@@ -353,3 +353,14 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Demande de l'enseignant** : dans le menu des capteurs (mode libre), un classement par fonction est plus logique que l'ordre alphabétique.
 - Le menu « Capteurs » affiche maintenant des intertitres : Lumière ; Température et humidité de l'air ; Présence et mouvement ; Distance et obstacles ; Suivi de ligne ; Eau et sol. Ordre alphabétique à l'intérieur de chaque groupe. Les autres familles restent par ordre alphabétique. Aperçu au survol inchangé.
 - Tests navigateur conformes, aucune erreur JavaScript.
+
+## 10 décembre 2026 — Toutes les familles rangées par fonction ; carte Uno visible sous le shield
+
+- **Rangement par fonction** étendu à toutes les familles du mode libre (choix de l'enseignant), avec intertitres :
+  - commandes manuelles : Appui et contact (bouton, interrupteur, microrupteur, touche tactile) ; Réglage et direction (joystick, potentiomètre) ;
+  - affichage / signalisation : Signal lumineux (DEL) ; Signal sonore (buzzer) ; Texte et nombres (écran LCD, afficheur 4 chiffres) ;
+  - actionneurs : Mouvement (contrôleur moteur, servomoteurs) ; Commutation (relais) ; Eau (pompe) ;
+  - communication : Sans fil (Bluetooth) ; Infrarouge (émetteur, récepteur).
+  - Maquette Designer : même rangement dans la bibliothèque (modules Grove par fonction ; motorisation en Moteurs / Roues).
+- **Câblage : on devine la carte Arduino Uno sous le Grove Base Shield** (demande de l'enseignant) : bord bleu-vert de la carte autour du shield, prise USB-B qui dépasse de 6,35 mm à gauche et prise d'alimentation, aux cotes standard de l'Uno ; légende « monté sur une Arduino Uno ».
+- Tests : VAUBLOCKS (câblage sans croisement, aucune erreur JavaScript) et Maquette Designer conformes.

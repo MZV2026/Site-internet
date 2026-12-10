@@ -94,10 +94,15 @@ const CATALOGUE=[
 ['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur moteur'],['Pompe PM3V']]],
 ['communication / identification',[['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
-// capteurs rangés par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
-const FONCTIONS=[['Lumière',['Capteur de luminosité']],['Température et humidité de l’air',['Capteur de température','Capteur température/humidité DHT11']],
+// chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
+const FONCTIONS=[
+['Lumière',['Capteur de luminosité']],['Température et humidité de l’air',['Capteur de température','Capteur température/humidité DHT11']],
 ['Présence et mouvement',['Détecteur PIR','Détecteur PIR miniature']],['Distance et obstacles',['Télémètre à ultrasons','Capteur IR réfléchissant']],
-['Suivi de ligne',['Capteur suiveur de ligne']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']]];
+['Suivi de ligne',['Capteur suiveur de ligne']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']],
+['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
+['Signal lumineux',['DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD','Afficheur LED 4 chiffres']],
+['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur moteur']],['Commutation',['Relais']],['Eau',['Pompe PM3V']],
+['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
 const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]}];
@@ -244,6 +249,11 @@ const GRID=[['D4','D3','D2','UART'],['D8','D7','D6','D5'],['I2C1','I2C2','I2C3',
 GRID.forEach((row,r)=>row.forEach((id,c)=>{const kind=id==='UART'?'U':id.startsWith('I2C')?'I':'D',n=+id.slice(1);
 CONN[id]={x:SH.x+GX[c],y:SH.y+GY[r],w:5.3,h:10.2,kind,ax:SH.x+GX[c]+2.65,ay:SH.y+GY[r]+5.1,pins:kind==='U'?['GND','VCC','TX','RX']:kind==='I'?['GND','VCC','SDA','SCL']:['GND','VCC','D'+(n+1),id]};}));
 function shieldSVG(){const X=SH.x,Y=SH.y,P=(x,y)=>(X+x)+' '+(Y+y);let t='';
+// carte Arduino Uno sous le shield : on devine son bord bleu-vert, la prise USB-B (dépasse de 6,35 mm) et la prise d'alimentation (cotes standard de l'Uno)
+t+='<rect x="'+(X-6.35)+'" y="'+(Y+9.5)+'" width="18" height="12.1" rx="0.7" fill="#c9ced3" stroke="#7d848b" stroke-width="0.35"/><rect x="'+(X-6.35)+'" y="'+(Y+11.3)+'" width="1.6" height="8.5" rx="0.3" fill="#8f969c"/><rect x="'+(X-5.4)+'" y="'+(Y+12.4)+'" width="3.2" height="6.3" rx="0.6" fill="#4b5157"/>';
+t+='<rect x="'+(X-1.8)+'" y="'+(Y+41.1)+'" width="13.7" height="8.9" rx="0.9" fill="#26282b" stroke="#0e1013" stroke-width="0.35"/><circle cx="'+(X-0.6)+'" cy="'+(Y+45.55)+'" r="1.6" fill="#3d4146"/>';
+t+='<path d="M'+P(-0.7,-0.7)+'L'+P(66.6,-0.7)+'L'+P(66.6,12.9)+'L'+P(69.28,15.5)+'L'+P(69.28,47.8)+'L'+P(66.6,50.5)+'L'+P(66.6,54.04)+'L'+P(-0.7,54.04)+'Z" fill="#00878f" stroke="#005c63" stroke-width="0.35"/>';
+t+='<text x="'+(X-3.6)+'" y="'+(Y+26)+'" font-size="1.7" fill="#77716c" text-anchor="middle" transform="rotate(-90 '+(X-3.6)+' '+(Y+26)+')">USB</text>';
 t+='<path d="M'+P(0,0)+'L'+P(66.04,0)+'L'+P(66.04,13.2)+'L'+P(68.58,15.7)+'L'+P(68.58,47.6)+'L'+P(66.04,50.2)+'L'+P(66.04,53.34)+'L'+P(0,53.34)+'Z" fill="#23272d" stroke="#0e1013" stroke-width="1.1" stroke-linejoin="round"/>';
 [[15.24,2.54],[66.04,17.78],[66.04,45.72]].forEach(([x,y])=>{t+='<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="2.1" fill="#3a3f46"/><circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="1.45" fill="#ffffff" stroke="#0e1013" stroke-width="0.35"/>';});
 const hdr=(x1,x2,y)=>{let h='<rect x="'+(X+x1)+'" y="'+(Y+y)+'" width="'+(x2-x1)+'" height="2.4" rx="0.6" fill="#2f74e6" stroke="#1a4aa8" stroke-width="0.35"/>';for(let x=x1+1.27;x<x2-0.5;x+=2.54)h+='<rect x="'+(X+x-0.45)+'" y="'+(Y+y+0.75)+'" width="0.9" height="0.9" rx="0.2" fill="#0d2d6e"/>';return h;};
@@ -252,7 +262,7 @@ t+='<rect x="'+(X+3.5)+'" y="'+(Y+50)+'" width="5.6" height="2.6" rx="0.7" fill=
 t+='<rect x="'+(X+13.4)+'" y="'+(Y+50)+'" width="4.2" height="2.6" rx="0.7" fill="#e2e2e2" stroke="#8c8c8c" stroke-width="0.3"/><circle cx="'+(X+15.5)+'" cy="'+(Y+51.3)+'" r="0.95" fill="#6d6d6d"/><text x="'+(X+15.5)+'" y="'+(Y+49.2)+'" font-size="1.4" fill="#fff" text-anchor="middle">RST</text>';
 t+='<circle cx="'+(X+22.6)+'" cy="'+(Y+50.6)+'" r="1.3" fill="#2fc24f" stroke="#17742d" stroke-width="0.3"/><circle cx="'+(X+22.2)+'" cy="'+(Y+50.2)+'" r="0.4" fill="#b9f5c6"/><text x="'+(X+22.6)+'" y="'+(Y+48.6)+'" font-size="1.3" fill="#fff" text-anchor="middle">PWR</text>';
 t+='<rect x="'+(X+61.2)+'" y="'+(Y+21)+'" width="5" height="7.4" rx="0.6" fill="#2c3036" stroke="#d0d0d0" stroke-width="0.25"/>';[0,1].forEach(i=>[0,1,2].forEach(j=>{t+='<circle cx="'+(X+62.5+i*2.54)+'" cy="'+(Y+22.3+j*2.4)+'" r="0.55" fill="#d9a520"/>';}));t+='<text x="'+(X+63.7)+'" y="'+(Y+20.2)+'" font-size="1.5" fill="#fff" text-anchor="middle">ISP</text>';
-t+='<text x="'+(X+SH.w/2)+'" y="'+(Y+SH.h+5)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Grove Base Shield V2 · 68,6 × 53,3 mm</text><text x="'+(X+SH.w/2)+'" y="'+(Y+SH.h+8.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">d\'après la vue de dessus du fabricant</text>';
+t+='<text x="'+(X+SH.w/2)+'" y="'+(Y+SH.h+5)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Grove Base Shield V2 · 68,6 × 53,3 mm</text><text x="'+(X+SH.w/2)+'" y="'+(Y+SH.h+8.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">d\'après la vue de dessus du fabricant · monté sur une Arduino Uno</text>';
 return t;}
 function connSVG(id,c,ok,used){let t='<g data-conn="'+id+'" tabindex="0" role="button" aria-label="Connecteur '+id+(used?', utilisé par '+used.label:'')+'" style="cursor:pointer">';
 t+='<rect x="'+(c.x-0.9)+'" y="'+(c.y-0.9)+'" width="'+(c.w+1.8)+'" height="'+(c.h+1.8)+'" rx="1" fill="'+(ok?'#20b9b7':'transparent')+'" opacity="0.6"/>';
@@ -331,7 +341,7 @@ if(r.cost<best.cost){best=r;cfg=c;}
 }
 const geo=best.geo;
 // limites du dessin
-let x0=SH.x-4,y0=SH.y-4,x1=SH.x+SH.w+4,y1=SH.y+SH.h+10;
+let x0=SH.x-9,y0=SH.y-4,x1=SH.x+SH.w+4,y1=SH.y+SH.h+10;
 placed.forEach(i=>{const g=geo[i.uid],lw=labelW(i);x0=Math.min(x0,g.x-3,g.x+g.bw/2-lw/2-1);x1=Math.max(x1,g.x+g.bw/2+lw/2+1);y0=Math.min(y0,g.y-(g.labelAbove?9:3));x1=Math.max(x1,g.x+g.bw+3);y1=Math.max(y1,g.y+g.bh+9);});
 const free=INSTS.filter(i=>!i.port);let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
 free.forEach(i=>{const t=TYPES[i.type];if(px+t.w>Math.max(x1,x0+160)){px=x0+1;py+=rowH+12;rowH=0;}geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false,rot:0,bw:t.w,bh:t.h,labelAbove:!!t.bottom};px+=t.w+10;rowH=Math.max(rowH,t.h);});

@@ -60,6 +60,11 @@ Object.keys(TYPES).forEach(k => {
   LIB['g_' + k] = { name: t.name, cat: t.servo ? 'Motorisation' : 'Modules Grove', w: t.w, h: t.h, face: 'dessus', src: 'réf. ' + t.ref, draw: DRAW[k] };
 });
 const CATS = ['Cartes', 'Modules Grove', 'Motorisation', 'Alimentation'];
+// dans chaque famille, rangement par fonction (puis ordre alphabétique)
+const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']],
+  ['Appui et contact', ['g_button']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']],
+  ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Roues', ['wheel', 'caster']]];
+const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 
 // ---------- état ----------
 let S, uid = 0, sel = null, undo = [], vb = null, drag = null;
@@ -217,8 +222,9 @@ function panel(pbs) {
 }
 function buildLib() {
   const keys = Object.keys(LIB);
-  $('lib').innerHTML = CATS.map(cat => '<div class="grp">' + cat + '</div>' + keys.filter(k => LIB[k].cat === cat).sort((a, b) => LIB[a].name.localeCompare(LIB[b].name, 'fr', { sensitivity: 'base' }))
-    .map(k => '<button type="button" data-lib="' + k + '">' + LIB[k].name + ' <small>' + fmt(LIB[k].w) + ' × ' + fmt(LIB[k].h) + '</small></button>').join('')).join('');
+  $('lib').innerHTML = CATS.map(cat => { const ks = keys.filter(k => LIB[k].cat === cat).sort((a, b) => (fnOf(a) - fnOf(b)) || LIB[a].name.localeCompare(LIB[b].name, 'fr', { sensitivity: 'base' }));
+    return '<div class="grp">' + cat + '</div>' + ks.map((k, i) => (fnOf(k) >= 0 && (i === 0 || fnOf(ks[i - 1]) !== fnOf(k)) ? '<div class="sub">' + FN[fnOf(k)][0] + '</div>' : '') +
+      '<button type="button" data-lib="' + k + '">' + LIB[k].name + ' <small>' + fmt(LIB[k].w) + ' × ' + fmt(LIB[k].h) + '</small></button>').join(''); }).join('');
 }
 function libPreview(k) {
   const L = LIB[k], sc = Math.min(3, 200 / (L.w + 8));
