@@ -17,7 +17,8 @@ let INSTS = [];
 const dom = { code: {}, status: {} };
 let tops = [];
 const env = new Function('$', 'ws', 'stmt', 'syncLabels', 'TYPES', 'instOf', 'INSTS', 'nextPin', 'pinsOf', gen + '; return generate;');
-const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [] }, (b, n) => b && b.getInputTargetBlock(n), () => {}, TYPES, uid => INSTS.find(i => i.uid === uid), INSTS, p => p[0] + (+p.slice(1) + 1), i => TYPES[i.type].pins === 2 ? [i.port, i.port[0] + (+i.port.slice(1) + 1)] : [i.port]);
+const VARS = { v1: 'compteur', v2: 'Lumière ambiante', v3: 'appui', v4: 'température', v5: 'int', v6: 'oubliée' };
+const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [], getVariableById: id => (VARS[id] ? { name: VARS[id] } : null) }, (b, n) => b && b.getInputTargetBlock(n), () => {}, TYPES, uid => INSTS.find(i => i.uid === uid), INSTS, p => p[0] + (+p.slice(1) + 1), i => TYPES[i.type].pins === 2 ? [i.port, i.port[0] + (+i.port.slice(1) + 1)] : [i.port]);
 
 const base = () => [{ uid: 'L', type: 'light', port: 'A0', label: 'Capteur de luminosité' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }];
 const light = () => B('vb_light_read', { f: { INST: 'L' } });
@@ -66,6 +67,14 @@ const cases = [
    ['servo_5.write(constrain(analogRead(A0), 0, 180));'], ['ATTENTION']],
   ['19. Rotation continue : sens, vitesse, arrêt', [{ uid: 'C', type: 'cservo', port: 'D6', label: 'Servomoteur à rotation continue' }], () => [loop(seq(B('vb_cservo_run', { f: { INST: 'C', DIR: 'CW' }, i: { SPEED: num(50) } }), B('vb_cservo_run', { f: { INST: 'C', DIR: 'CCW' }, i: { SPEED: num(100) } }), B('vb_cservo_stop', { f: { INST: 'C' } })))],
    ['Servo rotation_6;', '  rotation_6.attach(6);', 'rotation_6.write(45);', 'rotation_6.write(180);', 'rotation_6.write(90);  // arrêt'], ['ATTENTION', 'pinMode(6']],
+  ['20. Variable compteur', base(), () => [setup(B('variables_set', { f: { VAR: 'v1' }, i: { VALUE: num(0) } })), loop(seq(B('math_change', { f: { VAR: 'v1' }, i: { DELTA: num(1) } }), B('controls_if', { i: { IF0: cmp('GT', B('variables_get', { f: { VAR: 'v1' } }), num(10)), DO0: seq(on(), B('variables_set', { f: { VAR: 'v1' }, i: { VALUE: num(0) } })) } })))],
+   ['// variables\nint compteur = 0;', '  compteur = 0;\n}', '  compteur += 1;', '  if (compteur > 10) {', '    compteur = 0;'], ['ATTENTION']],
+  ['21. Nom avec accent et espace, mesure stockée', base(), () => [loop(seq(B('variables_set', { f: { VAR: 'v2' }, i: { VALUE: light() } }), B('controls_if', { i: { IF0: cmp('LT', B('variables_get', { f: { VAR: 'v2' } }), num(300)), DO0: on() } })))],
+   ['int Lumiere_ambiante = 0;  // « Lumière ambiante »', 'Lumiere_ambiante = analogRead(A0);', 'if (Lumiere_ambiante < 300) {'], ['ATTENTION']],
+  ['22. Variable booléenne et variable décimale', [{ uid: 'B', type: 'button', port: 'D2', label: 'Bouton' }, { uid: 'T', type: 'temp', port: 'A1', label: 'Capteur de température' }, ...base()], () => [loop(seq(B('variables_set', { f: { VAR: 'v3' }, i: { VALUE: B('vb_button_pressed', { f: { INST: 'B' } }) } }), B('variables_set', { f: { VAR: 'v4' }, i: { VALUE: B('vb_temp_read', { f: { INST: 'T' } }) } }), B('controls_if', { i: { IF0: B('variables_get', { f: { VAR: 'v3' } }), DO0: on() } })))],
+   ['bool appui = false;', 'float temperature = 0;  // « température »', 'appui = (digitalRead(2) == HIGH);', 'temperature = lireTemperature(A1);', 'if (appui) {'], ['ATTENTION']],
+  ['23. Nom réservé et variable jamais remplie', base(), () => [loop(seq(B('variables_set', { f: { VAR: 'v5' }, i: { VALUE: num(2.5) } }), B('controls_if', { i: { IF0: cmp('GT', B('variables_get', { f: { VAR: 'v6' } }), num(1)), DO0: on() } })))],
+   ['float int_var = 0;  // « int »', 'int_var = 2.5;', 'int oubliee = 0;', 'ATTENTION : La variable « oubliée » est utilisée mais ne reçoit jamais de valeur'], []],
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

@@ -68,6 +68,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 <category name="Capteurs Grove" categorystyle="grove_category"><block type="vb_light_read"></block></category>
 <category name="DEL Grove" categorystyle="grove_category"><block type="vb_led_on"></block><block type="vb_led_off"></block></category>
 <category name="Logique" categorystyle="logic_category"><block type="controls_if"></block><block type="logic_compare"></block><block type="logic_boolean"></block><block type="math_number"></block></category>
+<category name="Variables" categorystyle="variable_category" custom="VARIABLE"></category>
 <category name="Contrôle" categorystyle="loop_category"><block type="vb_delay"></block></category>
 </xml>
 <script>
@@ -158,11 +159,23 @@ const OPS={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='};
 let warnings=[],needs={};
 function warn(m){if(!warnings.includes(m))warnings.push(m);}
 function digitalPin(p){return p.slice(1);}
+// variables Blockly -> variables C++ globales (nom sans accent ni espace, type déduit des valeurs reçues)
+const C_RESERVED=new Set(['int','float','long','bool','char','void','if','else','for','while','do','return','true','false','setup','loop','delay','HIGH','LOW','INPUT','OUTPUT','A0','A1','A2','A3','A4','A5','map','constrain','min','max','abs','Servo','switch','case','break','const','new','delete','class','struct','unsigned','signed','double','byte','word','boolean','string','String']);
+let varInfo={};
+function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVariableMap():ws,v=map&&map.getVariableById?map.getVariableById(id):null,name=v?(v.getName?v.getName():v.name):String(id);
+if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
+const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
+varInfo[id].used=true;return varInfo[id];}
+const BOOL_BLOCKS=['logic_compare','logic_boolean','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_joy_pressed'];
+function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read')return 'float';
+if(b.type==='math_number')return Number.isInteger(Number(b.getFieldValue('NUM')))?'int':'float';
+if(b.type==='variables_get'){const k=varOf(b).kinds;return k.has('float')?'float':k.size===1&&k.has('bool')?'bool':'int';}return 'int';}
 function isNum(v){return /^-?\d+(\.\d+)?$/.test(v);}
 function pinOf(b){const i=instOf(b.getFieldValue('INST'));if(!i){warn('Un bloc utilise un module qui n\'est pas (ou plus) dans le montage.');return null;}if(!i.port){warn('Le module « '+i.label+' » est utilisé dans le programme mais n\'est branché sur aucun connecteur.');return null;}needs[i.uid]=i;return i;}
 function valCode(b){
 if(!b){warn('Une comparaison est incomplète : une case vide a été remplacée par 0.');return '0';}
 if(b.type==='math_number')return String(Number(b.getFieldValue('NUM'))||0);
+if(b.type==='variables_get')return varOf(b).c;
 if(b.type==='logic_boolean')return b.getFieldValue('BOOL')==='TRUE'?'true':'false';
 if(b.type==='logic_compare')return '('+valCode(stmt(b,'A'))+' '+OPS[b.getFieldValue('OP')]+' '+valCode(stmt(b,'B'))+')';
 if(['vb_light_read','vb_pot_read'].includes(b.type)){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
@@ -189,6 +202,8 @@ const w=isNum(v)?String(cw?90-Math.round(Math.min(100,Math.max(0,+v))*0.9):90+Ma
 return ind+'rotation_'+digitalPin(i.port)+'.write('+w+');\n';}
 if(b.type==='vb_cservo_stop'){const i=pinOf(b);return i?ind+'rotation_'+digitalPin(i.port)+'.write(90);  // arrêt\n':ind+'// servomoteur non branché\n';}
 if(b.type==='vb_led_on'||b.type==='vb_led_off'){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(b.type==='vb_led_on'?'HIGH':'LOW')+');\n':ind+'// DEL non branchée\n';}
+if(b.type==='variables_set'){const v=varOf(b),e=stmt(b,'VALUE');if(!e)warn('Le bloc « mettre "'+v.name+'" à » n\'a pas de valeur : 0 est utilisé.');v.set=true;v.kinds.add(kindOf(e));return ind+v.c+' = '+(e?valCode(e):'0')+';\n';}
+if(b.type==='math_change'){const v=varOf(b),d=stmt(b,'DELTA');v.set=true;v.kinds.add(kindOf(d)==='float'?'float':'int');return ind+v.c+' += '+(d?valCode(d):'1')+';\n';}
 if(b.type==='vb_delay')return ind+'delay('+Math.max(0,Number(b.getFieldValue('MS'))||0)+');\n';
 if(b.type==='controls_if'){
 let s='',n=0;
@@ -199,7 +214,7 @@ return s+'\n';
 warn('Le bloc « '+b.type+' » n\'est pas encore traduit en code.');return ind+'// bloc non traduit : '+b.type+'\n';
 }
 function generate(show=true){
-syncLabels();warnings=[];needs={};
+syncLabels();warnings=[];needs={};varInfo={};
 const tops=ws.getTopBlocks(true),setups=tops.filter(b=>b.type==='vb_setup'),loops=tops.filter(b=>b.type==='vb_loop');
 if(setups.length>1)warn('Il y a plusieurs blocs « Au démarrage de la carte » : seul le premier est utilisé.');
 if(loops.length>1)warn('Il y a plusieurs blocs « Répéter indéfiniment » : seul le premier est utilisé.');
@@ -213,6 +228,8 @@ const ultras=plugged.filter(i=>i.type==='ultra'&&needs[i.uid]);
 if(ultras.length){head+='#include "Ultrasonic.h"  // bibliothèque Grove Ultrasonic Ranger (Seeed) à installer\n';ultras.forEach(i=>{glob+='Ultrasonic telemetre_'+digitalPin(i.port)+'('+digitalPin(i.port)+');  // '+i.label+'\n';});}
 const servos=plugged.filter(i=>TYPES[i.type].servo&&needs[i.uid]);
 if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const n=(i.type==='servo'?'servo_':'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';});}
+const vars=Object.values(varInfo).filter(v=>v.used);
+if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('float')?'float':v.kinds.size===1&&v.kinds.has('bool')?'bool':v.kinds.size?'int':'int';glob+=t+' '+v.c+' = '+(t==='bool'?'false':'0')+';'+(v.c!==v.name?'  // « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
 if(needs.tempHelper)glob+='\n// température à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\nfloat lireTemperature(int broche) {\n  int a = analogRead(broche);\n  float r = 1023.0 / a - 1.0;\n  r = 100000.0 * r;\n  return 1.0 / (log(r / 100000.0) / 4275.0 + 1.0 / 298.15) - 273.15;\n}\n';
 plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra'&&!TYPES[i.type].servo)init+='  pinMode('+digitalPin(i.port)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+'\n';});
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
@@ -445,7 +462,7 @@ $('montage').innerHTML=h;
 function refreshToolbox(){
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t].cat===cat).forEach(t=>GROVE_BLOCKS[t].forEach(b=>bl.push(b[4]?{kind:'block',type:b[0],inputs:{[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}}}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:'grove_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
-ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'logic_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:[{kind:'block',type:'vb_delay'}]}])});
+ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'logic_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:[{kind:'block',type:'vb_delay'}]}])});
 }
 function refreshAll(){relabel();if(montageMode==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();generate(false);}
 $('wiring').addEventListener('click',wiringClick);

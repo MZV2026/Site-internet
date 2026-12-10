@@ -325,3 +325,10 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 
 - **Signalé par l'enseignant** : dans les blocs, X doit être sur la 1re broche analogique et Y sur la 2e (joystick sur A0 : X sur A0, Y sur A1).
 - Le code généré était déjà correct (`analogRead(A0)` pour X, `analogRead(A1)` pour Y, test n° 15), mais **le menu du bloc « position Y » affichait « Joystick · A0 »**, le connecteur et non la broche lue : source de confusion. Corrigé : le bloc Y affiche maintenant « Joystick · A1 », les blocs X et bouton « Joystick · A0 ». Infobulles précisées.
+
+## 10 décembre 2026 — Catégorie « Variables » dans l'éditeur
+
+- **Demande de l'enseignant** : ajouter la bibliothèque de variables de Blockly.
+- Nouvelle catégorie **Variables** (catégorie dynamique standard de Blockly, en français) : bouton « Créer une variable… », blocs « mettre … à », « ajouter … à » (incrémenter) et le bloc qui lit la variable.
+- **Traduction en C++** : chaque variable utilisée devient une variable globale, déclarée en tête du programme et initialisée à 0 ; type déduit des valeurs reçues : `bool` (état d'un bouton, d'un PIR, résultat d'une comparaison), `float` (température, nombre décimal), sinon `int` (mesures analogiques, compteurs). Nom rendu valide en C++ : accents et espaces retirés (« Lumière ambiante » → `Lumiere_ambiante`, avec le nom d'origine en commentaire), mots réservés évités (`int` → `int_var`), doublons numérotés. Avertissement si une variable est lue sans jamais recevoir de valeur, ou si « mettre … à » n'a pas de valeur.
+- Tests : générateur 23/23 (compteur, mesure stockée, booléen et décimal, nom réservé et variable jamais remplie ; syntaxe C++ vérifiée avec g++) ; navigateur : catégorie présente, aucune erreur JavaScript. **Non testé avec le vrai Blockly** (bibliothèque en ligne inaccessible depuis l'environnement de test) : à essayer en ligne (création d'une variable, renommage).
