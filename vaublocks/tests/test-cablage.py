@@ -65,6 +65,23 @@ with sync_playwright() as p:
     res["abribus : message"] = pg.locator("#wiringMsg").inner_text()
     res["abribus : bouton Retirer absent"] = pg.locator("[data-remove]").count() == 0
     res["abribus : catalogue masqué"] = pg.locator("[data-add]").count() == 0
+    # cas signalé par l'enseignant : les deux DEL doivent être regroupées du même côté
+    pg.goto(page_path.as_uri())
+    for t in ["led", "pir"]: pg.click('[data-add="%s"]' % t)
+    ids = pg.evaluate("VB_TEST.insts().map(i=>i.uid)")
+    pg.evaluate("p=>{const I=VB_TEST.insts();I[0].port='A0';I[1].port='D8';I[2].port='D6';I[3].port='D5';VB_TEST.refreshAll();}")
+    tops = pg.evaluate("()=>[1,2].map(k=>{const u=VB_TEST.insts()[k].uid,r=document.querySelector('[data-mod=\"'+u+'\"]').getBoundingClientRect(),s=document.querySelector('#wiring svg path').getBoundingClientRect();return r.bottom<s.top+5?'haut':r.left>s.right-5?'droite':r.right<s.left+5?'gauche':'bas';})")
+    res["DEL 1 (D8) et DEL 2 (D6) placées"] = tops
+    pg.locator("#wiring svg").screenshot(path="deux-del.png")
+    # joystick : occupe deux broches, conflit détecté
+    pg.click('[data-remove="%s"]' % ids[3]); pg.click('[data-add="joy"]')
+    j = pg.evaluate("VB_TEST.insts().slice(-1)[0].uid")
+    pg.select_option("#port_" + j, "A3")
+    pg.evaluate("p=>{const I=VB_TEST.insts();I[0].port='A0';VB_TEST.refreshAll();}")
+    pg.click('[data-mod="%s"]' % j); pg.click('[data-conn="A1"]')
+    res["joystick sur A1 avec luminosité sur A0 : accepté (A1+A2)"] = pg.eval_on_selector("#port_" + j, "e=>e.value")
+    pg.click('[data-mod="%s"]' % ids[0]); pg.click('[data-conn="A2"]')
+    res["luminosité sur A2 alors que le joystick utilise A2 : refus"] = pg.locator("#wiringMsg").inner_text()
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
     b.close()

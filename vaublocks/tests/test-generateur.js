@@ -12,12 +12,12 @@ function B(type, opt = {}) {
   return b;
 }
 const seq = (...bs) => { for (let i = 0; i < bs.length - 1; i++) bs[i].next = bs[i + 1]; return bs[0]; };
-const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' } };
+const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' }, joy: { kind: 'A', dir: 'in', pins: 2 } };
 let INSTS = [];
 const dom = { code: {}, status: {} };
 let tops = [];
-const env = new Function('$', 'ws', 'stmt', 'syncLabels', 'TYPES', 'instOf', 'INSTS', gen + '; return generate;');
-const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [] }, (b, n) => b && b.getInputTargetBlock(n), () => {}, TYPES, uid => INSTS.find(i => i.uid === uid), INSTS);
+const env = new Function('$', 'ws', 'stmt', 'syncLabels', 'TYPES', 'instOf', 'INSTS', 'nextPin', 'pinsOf', gen + '; return generate;');
+const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [] }, (b, n) => b && b.getInputTargetBlock(n), () => {}, TYPES, uid => INSTS.find(i => i.uid === uid), INSTS, p => p[0] + (+p.slice(1) + 1), i => TYPES[i.type].pins === 2 ? [i.port, i.port[0] + (+i.port.slice(1) + 1)] : [i.port]);
 
 const base = () => [{ uid: 'L', type: 'light', port: 'A0', label: 'Capteur de luminosité' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }];
 const light = () => B('vb_light_read', { f: { INST: 'L' } });
@@ -56,6 +56,8 @@ const cases = [
    ['#include "Ultrasonic.h"', 'Ultrasonic telemetre_7(7);', 'if (telemetre_7.MeasureInCentimeters() < 20) {'], ['ATTENTION', 'pinMode(7']],
   ['14. Module utilisé mais débranché', [{ uid: 'P', type: 'pir', port: null, label: 'Détecteur PIR' }, ...base()], () => [loop(B('controls_if', { i: { IF0: B('vb_pir_detect', { f: { INST: 'P' } }), DO0: on() } }))],
    ['ATTENTION : Le module « Détecteur PIR » est utilisé dans le programme mais n\'est branché sur aucun connecteur.'], []],
+  ['15. Joystick X, Y et bouton', [{ uid: 'J', type: 'joy', port: 'A0', label: 'Joystick' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }], () => [loop(B('controls_if', { i: { IF0: B('vb_joy_pressed', { f: { INST: 'J' } }), DO0: on(), IF1: cmp('GT', B('vb_joy_y', { f: { INST: 'J' } }), B('vb_joy_x', { f: { INST: 'J' } })), DO1: off() } }))],
+   ['  if (analogRead(A0) >= 1000) {', '} else if (analogRead(A1) > analogRead(A0)) {', 'Joystick sur A0 (utilise A0 et A1)'], ['ATTENTION']],
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

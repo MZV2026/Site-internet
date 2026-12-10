@@ -89,12 +89,13 @@ button:{name:'Bouton',ref:'101020003',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs 
 pir:{name:'Détecteur PIR',ref:'101020020',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove'},
 pirmini:{name:'Détecteur PIR miniature',ref:'101020353',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:43,h:23,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
-led:{name:'DEL',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'}
+led:{name:'DEL',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
+joy:{name:'Joystick',ref:'101020028',kind:'A',w:40,h:40,dir:'in',cat:'Capteurs Grove',pins:2,check:true}
 };
 // catalogue de conception (28 composants), avec le type VAUBLOCKS quand il est disponible
 const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
-['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick']]],
+['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer'],['Écran LCD'],['Afficheur LED 4 chiffres']]],
 ['actionneurs',[['Servomoteur'],['Relais'],['Contrôleur moteur'],['Pompe PM3V']]],
 ['communication / identification',[['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
@@ -106,6 +107,8 @@ let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});}
 function addInst(type,port){INSTS.push({uid:'m'+(++uidSeq),type,port:port||null});relabel();}
 function instOf(uid){return INSTS.find(i=>i.uid===uid);}
+function nextPin(p){return p[0]+(+p.slice(1)+1);}
+function pinsOf(i,port){const p=port||i.port;if(!p)return [];return TYPES[i.type].pins===2?[p,nextPin(p)]:[p];}
 function instOptions(type){return function(){const l=INSTS.filter(i=>i.type===type);return l.length?l.map(i=>[i.label+(i.port?' · '+i.port:' · non branché'),i.uid]):[['(module non choisi)','']];};}
 // blocs bleus Grove : un menu permet de choisir l'exemplaire (DEL 1, DEL 2…)
 const GROVE_BLOCKS={
@@ -116,7 +119,8 @@ button:[['vb_button_pressed','est appuyé :','Boolean','Vrai quand le bouton est
 pir:[['vb_pir_detect','détecte un mouvement :','Boolean','Vrai quand le détecteur voit un mouvement.']],
 pirmini:[['vb_pirmini_detect','détecte un mouvement :','Boolean','Vrai quand le détecteur voit un mouvement.']],
 ultra:[['vb_ultra_cm','distance en cm mesurée par','Number','Distance de l’obstacle en centimètres.']],
-led:[['vb_led_on','allumer','stmt','Allume la DEL.'],['vb_led_off','éteindre','stmt','Éteint la DEL.']]
+led:[['vb_led_on','allumer','stmt','Allume la DEL.'],['vb_led_off','éteindre','stmt','Éteint la DEL.']],
+joy:[['vb_joy_x','position X de','Number','Position horizontale du joystick (environ 200 à 800 ; 1023 quand on appuie).'],['vb_joy_y','position Y de','Number','Position verticale du joystick (environ 200 à 800).'],['vb_joy_pressed','bouton appuyé :','Boolean','Vrai quand on appuie sur le joystick (la position X passe à 1023).']]
 };
 Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out,tip])=>{
 Blockly.Blocks[bt]={init(){
@@ -144,12 +148,15 @@ if(b.type==='logic_compare')return '('+valCode(stmt(b,'A'))+' '+OPS[b.getFieldVa
 if(['vb_light_read','vb_pot_read'].includes(b.type)){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_temp_read'){const i=pinOf(b);if(!i)return '0';needs.tempHelper=true;return 'lireTemperature('+i.port+')';}
 if(['vb_button_pressed','vb_pir_detect','vb_pirmini_detect'].includes(b.type)){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == HIGH)':'false';}
+if(b.type==='vb_joy_x'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
+if(b.type==='vb_joy_y'){const i=pinOf(b);return i?'analogRead('+nextPin(i.port)+')':'0';}
+if(b.type==='vb_joy_pressed'){const i=pinOf(b);return i?'(analogRead('+i.port+') >= 1000)':'false';}
 if(b.type==='vb_ultra_cm'){const i=pinOf(b);return i?'telemetre_'+digitalPin(i.port)+'.MeasureInCentimeters()':'0';}
 warn('Le bloc « '+b.type+' » n\'est pas encore traduit en code.');return '0';
 }
 function cond(b){
 if(!b){warn('Un bloc « si » n\'a pas de condition : sa partie « faire » ne s\'exécutera jamais.');return 'false';}
-const c=valCode(b);return (b.type==='logic_compare'||/^\(digitalRead/.test(c))&&c.startsWith('(')&&c.endsWith(')')?c.slice(1,-1):c;
+const c=valCode(b);return (b.type==='logic_compare'||/^\((digitalRead|analogRead)/.test(c))&&c.startsWith('(')&&c.endsWith(')')?c.slice(1,-1):c;
 }
 function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}return s;}
 function codeBlock(b,ind){
@@ -179,7 +186,7 @@ if(ultras.length){head+='#include "Ultrasonic.h"  // bibliothèque Grove Ultraso
 if(needs.tempHelper)glob+='\n// température à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\nfloat lireTemperature(int broche) {\n  int a = analogRead(broche);\n  float r = 1023.0 / a - 1.0;\n  r = 100000.0 * r;\n  return 1.0 / (log(r / 100000.0) / 4275.0 + 1.0 / 298.15) - 273.15;\n}\n';
 plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra')init+='  pinMode('+digitalPin(i.port)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+'\n';});
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
-const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port).join(', ')+'\n':'';
+const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':'')).join(', ')+'\n':'';
 const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// Arduino Uno R3 + Grove Base Shield V2.1\n'+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
 $('code').textContent=code;
 if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
@@ -250,7 +257,11 @@ const all=[].concat(cfg.L,cfg.R,cfg.T,cfg.B),pts=all.map(i=>cablePoints(cableCtr
 for(let a=0;a<pts.length;a++){for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;for(let s=0;s<pts[a].length-1;s++)len+=Math.hypot(pts[a][s+1][0]-pts[a][s][0],pts[a][s+1][1]-pts[a][s][1]);}
 // préférence de l'enseignant : le télémètre à ultrasons se place au-dessus du shield
 const ultraOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>i.type==='ultra').length;
-return {geo,cross,cost:cross*1e5+len+30*(cfg.T.length+cfg.B.length)+400*ultraOff};
+// regroupement : deux modules de même type placés sur des côtés différents sont pénalisés
+let split=0;const sideOf={};['L','R','T','B'].forEach(sd=>cfg[sd].forEach(i=>{sideOf[i.uid]=sd;}));all.forEach((a,x)=>all.slice(x+1).forEach(b=>{if(a.type===b.type&&sideOf[a.uid]!==sideOf[b.uid])split++;}));
+// ...et côte à côte : un autre module intercalé entre deux modules de même type est pénalisé
+['L','R','T','B'].forEach(sd=>{const l=cfg[sd];l.forEach((m,x)=>{const y=l.findIndex((n,k)=>k>x&&n.type===m.type);if(y>x+1)split+=y-x-1;});});
+return {geo,cross,cost:cross*1e5+len+15*(cfg.T.length+cfg.B.length)+400*ultraOff+120*split};
 }
 function layout(){
 const placed=INSTS.filter(i=>i.port);
@@ -290,6 +301,7 @@ temp:()=>pcb(20,20)+plugV(20)+'<path d="M15.6 11.8V15.6M16.8 11.8V15.6" stroke="
 button:()=>pcb(20,20)+plugV(20)+'<rect x="9.8" y="5.8" width="8.4" height="8.4" rx="0.8" fill="#f1f1f1" stroke="#8f8f8f" stroke-width="0.35"/><circle cx="14" cy="10" r="2.6" fill="#1e88e5" stroke="#0d5aa8" stroke-width="0.35"/>'+[[10.8,6.8],[17.2,6.8],[10.8,13.2],[17.2,13.2]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="0.5" fill="#333"/>').join(''),
 pir:()=>pcb(40,20)+plugV(20)+'<circle cx="27" cy="10" r="8" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M27 2.6v14.8M20.6 6.3l12.8 7.4M20.6 13.7l12.8-7.4" stroke="#dcdcdc" stroke-width="0.35"/><circle cx="27" cy="10" r="3.2" fill="none" stroke="#dcdcdc" stroke-width="0.35"/><rect x="9" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/><rect x="12.6" y="14.8" width="2.4" height="2.4" rx="0.3" fill="#f0c040"/>',
 pirmini:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="10" r="5.4" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M13.6 4.8v10.4M9.1 7.4l9 5.2M9.1 12.6l9-5.2" stroke="#dcdcdc" stroke-width="0.3"/>',
+joy:()=>pcb(40,40)+plugV(40)+'<rect x="11" y="7" width="26" height="26" rx="3" fill="#2f3338" stroke="#1c1f22" stroke-width="0.4"/><circle cx="24" cy="20" r="10.5" fill="#4a4f55"/><circle cx="24" cy="20" r="7.5" fill="#1f2226" stroke="#5d636a" stroke-width="0.5"/><path d="M24 14.6v10.8M18.6 20h10.8" stroke="#3a3f45" stroke-width="0.8" stroke-linecap="round"/><text x="24" y="37.4" font-size="2.4" fill="#fff" text-anchor="middle">X · Y</text>',
 ultra:()=>{const B='#ffffff';let g='<rect width="43" height="21.1" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+[[2.2,10.6],[27.6,1.75],[27.6,19.3]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1" fill="'+B+'" stroke="#0d47a1" stroke-width="0.3"/>').join('');
 [11.5,31.4].forEach(cx=>{g+='<circle cx="'+cx+'" cy="10.3" r="7.2" fill="#c9ced2" stroke="#8d959b" stroke-width="0.4"/><circle cx="'+cx+'" cy="10.3" r="5.6" fill="#3b4045"/><path d="M'+(cx-4.6)+' 8.3h9.2M'+(cx-5.2)+' 10.3h10.4M'+(cx-4.6)+' 12.3h9.2M'+(cx-2)+' 5.2v10.2M'+cx+' 4.7v11.2M'+(cx+2)+' 5.2v10.2" stroke="#555b61" stroke-width="0.25"/>';});
 g+='<text x="15" y="3" font-size="2.4" font-weight="bold" fill="#fff">T</text><text x="35.3" y="3" font-size="2.4" font-weight="bold" fill="#fff">R</text>';
@@ -336,6 +348,8 @@ $('wiring').innerHTML=s;
 if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de câbles n\'a été trouvée pour ce montage.');
 }
 function wiringMsg(t){$('wiringMsg').textContent=t;}
+function pinClash(i,id){const mine=pinsOf(i,id);for(const o of INSTS){if(o===i||!o.port)continue;const theirs=pinsOf(o),both=mine.filter(p=>theirs.includes(p));if(both.length)return 'Conflit de broches : « '+i.label+' » sur '+id+' utiliserait '+mine.join(' et ')+', mais '+both.join(', ')+' est déjà utilisé par « '+o.label+' ». Choisis un autre connecteur.';}
+return null;}
 function plug(i,id){const u=INSTS.find(x=>x.port===id&&x!==i);if(u)u.port=null;i.port=id||null;}
 function wiringClick(e){
 const mod=e.target.closest('[data-mod]'),con=e.target.closest('[data-conn]');
@@ -346,6 +360,7 @@ const i=instOf(picked),t=TYPES[i.type],u=INSTS.find(x=>x.port===id&&x!==i);
 if(c.kind==='I'||c.kind==='U'){wiringMsg('Le connecteur '+id+' est réservé '+(c.kind==='I'?'aux modules I²C':'à la liaison série')+'. Le module « '+i.label+' » '+KIND_MSG[t.kind]);return;}
 if(c.kind!==t.kind){wiringMsg('Le module « '+i.label+' » '+KIND_MSG[t.kind]);return;}
 if(u){wiringMsg('Le connecteur '+id+' est déjà utilisé par « '+u.label+' ».');return;}
+const clash=pinClash(i,id);if(clash){wiringMsg(clash);return;}
 plug(i,id);picked=null;wiringMsg('« '+i.label+' » branché sur '+id+'.');refreshAll();}
 }
 // tableau des ports (accessible au clavier) et liste du montage
@@ -371,7 +386,7 @@ $('wiring').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.pr
 $('unplug').addEventListener('click',e=>{const u=e.target.closest('[data-unplug]'),r=e.target.closest('[data-remove]');
 if(u){const i=instOf(u.dataset.unplug);i.port=null;wiringMsg('« '+i.label+' » débranché.');refreshAll();}
 if(r){const i=instOf(r.dataset.remove);INSTS=INSTS.filter(x=>x!==i);if(picked===i.uid)picked=null;wiringMsg('« '+i.label+' » retiré du montage.');refreshAll();}});
-$('portTable').addEventListener('change',e=>{const s=e.target.closest('[data-port]');if(!s)return;plug(instOf(s.dataset.port),s.value);refreshAll();});
+$('portTable').addEventListener('change',e=>{const s=e.target.closest('[data-port]');if(!s)return;const i=instOf(s.dataset.port),clash=s.value&&pinClash(i,s.value);if(clash){wiringMsg(clash);buildPortTable();return;}plug(i,s.value);refreshAll();});
 $('montage').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a||a.disabled)return;if(INSTS.length>=MAX_MODULES){wiringMsg('Le montage est complet : '+MAX_MODULES+' modules au maximum.');return;}addInst(a.dataset.add);const i=INSTS[INSTS.length-1];wiringMsg('« '+i.label+' » ajouté : branche-le sur le shield.');refreshAll();});
 $('montage').addEventListener('change',e=>{
 if(e.target.name==='montageMode'){montageMode=e.target.value;if(montageMode==='maquette'){INSTS=[];maquetteId='';wiringMsg('Mode maquettes : choisis une maquette, ses capteurs et actionneurs sont imposés.');}else wiringMsg('Mode libre : ajoute les modules de ton choix.');picked=null;buildMontage();refreshAll();}
