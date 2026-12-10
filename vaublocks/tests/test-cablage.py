@@ -9,6 +9,11 @@ FieldDropdown:class{constructor(o){this.o=o}},
 defineBlocksWithJsonArray(){},
 inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},updateToolbox(t){window.__toolbox=t;}};}};
 """
+def add(pg, t):
+    # ajoute un module en choisissant son nom dans le menu déroulant de sa famille
+    sel = pg.evaluate("t=>{const s=[...document.querySelectorAll('.cat-sel')].find(x=>x.querySelector('option[value=\"'+t+'\"]'));return s?'select[data-fam=\"'+s.dataset.fam+'\"]':null;}", t)
+    pg.select_option(sel, t)
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     pg = b.new_page(viewport={"width": 1280, "height": 1100})
@@ -35,8 +40,10 @@ with sync_playwright() as p:
     res["luminosité sur A3 -> liste"] = pg.eval_on_selector("#port_m1", "e=>e.value")
     # mode libre : ajout de capteurs
     for t in ["button", "temp", "pir", "ultra"]:
-        pg.click('[data-add="%s"]' % t)
-    res["7e module refusé (6 max)"] = pg.locator('[data-add="led"]').is_disabled()
+        add(pg, t)
+    res["7e module refusé (6 max) : menus désactivés"] = pg.locator(".cat-sel:disabled").count() == pg.locator(".cat-sel").count() > 0
+    res["menus par famille"] = pg.locator(".cat-sel").count()
+    res["compteur"] = pg.locator(".cat-count").inner_text()
     res["modules après ajout"] = pg.locator("[data-mod]").count()
     tb = pg.evaluate("JSON.stringify(window.__toolbox)")
     res["blocs bleus proposés"] = sorted(set(x for x in ["vb_light_read","vb_temp_read","vb_button_pressed","vb_pir_detect","vb_ultra_cm","vb_led_on","vb_pot_read"] if x in tb))
@@ -62,7 +69,7 @@ with sync_playwright() as p:
     # retirer un module
     pg.click('[data-remove="m6"]')
     res["après retrait (5)"] = pg.locator("[data-mod]").count()
-    pg.click('[data-add="led"]')
+    add(pg, "led")
     res["deux DEL numérotées"] = pg.evaluate("VB_TEST.insts().filter(i=>i.type==='led').map(i=>i.label)")
     # mode maquette imposée
     pg.check('input[name="montageMode"][value="maquette"]')
@@ -70,17 +77,17 @@ with sync_playwright() as p:
     res["abribus : modules"] = pg.evaluate("VB_TEST.insts().map(i=>i.label)")
     res["abribus : message"] = pg.locator("#wiringMsg").inner_text()
     res["abribus : bouton Retirer absent"] = pg.locator("[data-remove]").count() == 0
-    res["abribus : catalogue masqué"] = pg.locator("[data-add]").count() == 0
+    res["abribus : catalogue masqué"] = pg.locator(".cat-sel").count() == 0
     # cas signalé par l'enseignant : les deux DEL doivent être regroupées du même côté
     pg.goto(page_path.as_uri())
-    for t in ["led", "pir"]: pg.click('[data-add="%s"]' % t)
+    for t in ["led", "pir"]: add(pg, t)
     ids = pg.evaluate("VB_TEST.insts().map(i=>i.uid)")
     pg.evaluate("p=>{const I=VB_TEST.insts();I[0].port='A0';I[1].port='D8';I[2].port='D6';I[3].port='D5';VB_TEST.refreshAll();}")
     tops = pg.evaluate("()=>[1,2].map(k=>{const u=VB_TEST.insts()[k].uid,r=document.querySelector('[data-mod=\"'+u+'\"]').getBoundingClientRect(),s=document.querySelector('#wiring svg path').getBoundingClientRect();return r.bottom<s.top+5?'haut':r.left>s.right-5?'droite':r.right<s.left+5?'gauche':'bas';})")
     res["DEL 1 (D8) et DEL 2 (D6) placées"] = tops
     pg.locator("#wiring svg").screenshot(path="deux-del.png")
     # joystick : occupe deux broches, conflit détecté
-    pg.click('[data-remove="%s"]' % ids[3]); pg.click('[data-add="joy"]')
+    pg.click('[data-remove="%s"]' % ids[3]); add(pg, "joy")
     j = pg.evaluate("VB_TEST.insts().slice(-1)[0].uid")
     pg.select_option("#port_" + j, "A3")
     pg.evaluate("p=>{const I=VB_TEST.insts();I[0].port='A0';VB_TEST.refreshAll();}")
@@ -90,7 +97,7 @@ with sync_playwright() as p:
     res["luminosité sur A2 alors que le joystick utilise A2 : refus"] = pg.locator("#wiringMsg").inner_text()
     # actionneurs : buzzer, relais, servomoteur 180° et servomoteur à rotation continue
     pg.goto(page_path.as_uri())
-    for t in ["buzzer", "relay", "servo", "cservo"]: pg.click('[data-add="%s"]' % t)
+    for t in ["buzzer", "relay", "servo", "cservo"]: add(pg, t)
     pg.evaluate("()=>{const I=VB_TEST.insts();const p=['A0','D4','D2','D8','D5','D7'];I.forEach((i,k)=>i.port=p[k]);VB_TEST.refreshAll();}")
     res["actionneurs : croisements"] = pg.get_attribute("#wiring svg", "data-crossings")
     tb = json.dumps(pg.evaluate("window.__toolbox"))

@@ -296,3 +296,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Règle de lecture retenue** (dans `vaublocks/conception/RESSOURCES.md`) : les deux cotes qui correspondent à un format Grove donnent la vue de dessus, la troisième est la hauteur ; contrôle sur photo en cas de doute.
 - **Relais redessiné en 40 × 20 mm** (format 1×2 ; 42 mm avec le connecteur) au lieu de 42 × 24 : relais bleu 19 × 15,5 mm, bornier à vis vert, voyant rouge. Seeed indique 42 × 24 × 18,5 mm : **cote à confirmer en mesurant le module**.
 - Autres modules relus, inchangés : luminosité, température, potentiomètre, bouton, PIR miniature, DEL et buzzer 20 × 20 ; PIR 40 × 20 ; joystick 40 × 20 (manette 27,5) ; ultrasons 43 × 23 (photo).
+
+## 10 décembre 2026 — Mode libre : un menu déroulant par famille
+
+- **Demande de l'enseignant** : la liste des 29 éléments affichée en boutons était trop longue.
+- Remplacée par **5 menus déroulants** (capteurs, commandes manuelles, affichage / signalisation, actionneurs, communication / identification) : chaque menu indique le nombre d'éléments disponibles ; choisir un élément l'ajoute au montage et le menu revient à « + ajouter » ; les éléments pas encore programmés restent visibles, grisés, avec la mention « à venir ».
+- Compteur « x / 6 modules » ; au 6e module, les menus sont désactivés (« montage complet »).
+- Disposition : menus côte à côte sur ordinateur, sur deux colonnes ou empilés sur téléphone.
+- Tests navigateur mis à jour (ajout par les menus) : tous conformes, aucune erreur JavaScript ; générateur 19/19.
