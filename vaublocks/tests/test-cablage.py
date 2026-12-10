@@ -41,7 +41,7 @@ with sync_playwright() as p:
     # mode libre : ajout de capteurs
     for t in ["button", "temp", "pir", "ultra"]:
         add(pg, t)
-    res["7e module refusé (6 max) : menus désactivés"] = pg.locator(".cat-sel:disabled").count() == pg.locator(".cat-sel").count() > 0
+    res["6 modules : menus toujours actifs"] = pg.locator(".cat-sel:disabled").count() == 0
     res["menus par famille"] = pg.locator(".cat-sel").count()
     res["compteur"] = pg.locator(".cat-count").inner_text()
     res["modules après ajout"] = pg.locator("[data-mod]").count()
@@ -105,6 +105,19 @@ with sync_playwright() as p:
     res["actionneurs : case angle préremplie (90)"] = '"NUM": 90' in tb
     res["actionneurs : pinMode buzzer et relais (servos : attach seulement s'ils sont utilisés)"] = [x for x in ["pinMode(2, OUTPUT);  // Buzzer", "pinMode(8, OUTPUT);  // Relais"] if x in pg.locator("#code").inner_text()]
     pg.locator("#wiring svg").screenshot(path="actionneurs.png")
+    # au-delà de 6 : pas de limite fixe, seulement le nombre de connecteurs du shield (4 A + 7 D)
+    pg.goto(page_path.as_uri())
+    for t in ["temp", "pot", "light", "button", "pir", "ultra", "buzzer", "servo", "cservo"]: add(pg, t)
+    res["11 modules ajoutés"] = pg.evaluate("VB_TEST.insts().length")
+    res["plus de connecteur libre (DEL refusée)"] = pg.evaluate("()=>[...document.querySelectorAll('.cat-sel option')].some(o=>o.disabled&&o.textContent.startsWith('DEL'))")
+    res["compteur 11"] = pg.locator(".cat-count").inner_text()
+    random.seed(2); bad11 = 0
+    for essai in range(15):
+        a = random.sample(A, 4); d = random.sample(D, 7)
+        pg.evaluate("p=>{const I=VB_TEST.insts();let a=0,d=0;I.forEach(i=>{const an=['light','temp','pot','joy'].includes(i.type);i.port=an?p.a[a++]:p.d[d++];});VB_TEST.refreshAll();}", {"a": a, "d": d})
+        if pg.get_attribute("#wiring svg", "data-crossings") != "0": bad11 += 1
+    res["montages à 11 modules avec croisement (sur 15)"] = bad11
+    pg.locator("#wiring svg").screenshot(path="onze.png")
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
     b.close()

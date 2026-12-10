@@ -106,7 +106,10 @@ const CATALOGUE=[
 ];
 // mode maquettes : liste définitive à fournir par l'enseignant
 const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]}];
-const MAX_MODULES=6;  // nombre maximal de modules d'un montage (usage en classe : 5 ou 6)
+const ADVISED_MODULES=6;  // repère d'usage en classe (5 ou 6), pas une limite : la vraie limite est le nombre de connecteurs du shield
+// connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
+function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind).reduce((n,i)=>n+(TYPES[i.type].pins===2?2:1),0);}
+function canAdd(t){return freeSlots(TYPES[t].kind)>=(TYPES[t].pins===2?2:1);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});}
 function addInst(type,port){INSTS.push({uid:'m'+(++uidSeq),type,port:port||null});relabel();}
@@ -301,12 +304,17 @@ let best=evalCfg(cfg);
 // générateur pseudo-aléatoire initialisé par le montage : la même configuration donne toujours le même dessin
 let seed=0;placed.forEach(i=>{for(const ch of i.uid+i.port)seed=(seed*31+ch.charCodeAt(0))>>>0;});const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
 const sides=['L','R','T','B'];
-for(let it=0;it<600&&best.cross>0||it<120;it++){
+// recherche par petites modifications (recuit simulé) : on accepte parfois une disposition un peu moins bonne pour sortir des impasses ;
+// tant qu'il reste un croisement, la recherche continue plus longtemps (montages chargés)
+let cur=best,curCfg=cfg;const N=placed.length;
+for(let it=0,lim=Math.max(150,25*N);it<lim||(best.cross>0&&it<900*N);it++){
 if(!placed.length)break;
-const c={L:cfg.L.slice(),R:cfg.R.slice(),T:cfg.T.slice(),B:cfg.B.slice()},m=placed[Math.floor(rnd()*placed.length)],from=sides.find(s=>c[s].includes(m));
+const c={L:curCfg.L.slice(),R:curCfg.R.slice(),T:curCfg.T.slice(),B:curCfg.B.slice()},m=placed[Math.floor(rnd()*placed.length)],from=sides.find(s=>c[s].includes(m));
 if(rnd()<0.5){const to=sides[Math.floor(rnd()*4)];c[from].splice(c[from].indexOf(m),1);c[to].splice(Math.floor(rnd()*(c[to].length+1)),0,m);}
 else{const arr=c[from];if(arr.length<2)continue;const a=arr.indexOf(m),b=Math.floor(rnd()*arr.length);[arr[a],arr[b]]=[arr[b],arr[a]];}
-const r=evalCfg(c);if(r.cost<best.cost){best=r;cfg=c;}
+const r=evalCfg(c),T=best.cross>0?150:40*(1-it/lim)+1;
+if(r.cost<cur.cost||rnd()<Math.exp((cur.cost-r.cost)/T)){cur=r;curCfg=c;}
+if(r.cost<best.cost){best=r;cfg=c;}
 }
 const geo=best.geo;
 // limites du dessin
@@ -416,11 +424,11 @@ let h='<div class="montage-bar"><strong>Montage :</strong><label><input type="ra
 if(montageMode==='maquette')h+='<select id="maquetteSel" aria-label="Choix de la maquette"><option value="">— choisir une maquette —</option>'+MAQUETTES.map(m=>'<option value="'+m.id+'"'+(m.id===maquetteId?' selected':'')+'>'+m.name+'</option>').join('')+'</select>';
 h+='</div>';
 // mode libre : un menu déroulant par famille ; choisir un élément l'ajoute au montage
-if(montageMode==='libre'){const full=INSTS.length>=MAX_MODULES;
+if(montageMode==='libre'){
 h+='<div class="catalogue">'+CATALOGUE.map(([fam,items],k)=>{const dispo=items.filter(([n,t])=>t).length;
-return '<label class="cat-fam"><span>'+fam+'</span><select class="cat-sel" data-fam="'+k+'"'+(full?' disabled':'')+' aria-label="Ajouter un élément : '+fam+'"><option value="">'+(dispo?'+ ajouter… ('+dispo+')':'à venir')+'</option>'+
-items.map(([n,t])=>t?'<option value="'+t+'">'+n+'</option>':'<option disabled>'+n+' · à venir</option>').join('')+'</select></label>';}).join('')+
-'<span class="cat-count">'+INSTS.length+' / '+MAX_MODULES+' modules'+(full?' : montage complet':'')+'</span></div>';}
+return '<label class="cat-fam"><span>'+fam+'</span><select class="cat-sel" data-fam="'+k+'" aria-label="Ajouter un élément : '+fam+'"><option value="">'+(dispo?'+ ajouter… ('+dispo+')':'à venir')+'</option>'+
+items.map(([n,t])=>!t?'<option disabled>'+n+' · à venir</option>':canAdd(t)?'<option value="'+t+'">'+n+'</option>':'<option disabled>'+n+' · plus de connecteur libre</option>').join('')+'</select></label>';}).join('')+
+'<span class="cat-count">'+INSTS.length+' module'+(INSTS.length>1?'s':'')+' · libres : '+freeSlots('A')+' A, '+freeSlots('D')+' D'+(INSTS.length>ADVISED_MODULES?'<br><em>schéma chargé : en classe, 5 ou 6 modules suffisent souvent</em>':'')+'</span></div>';}
 $('montage').innerHTML=h;
 }
 function refreshToolbox(){
@@ -436,7 +444,7 @@ if(u){const i=instOf(u.dataset.unplug);i.port=null;wiringMsg('« '+i.label+' » 
 if(r){const i=instOf(r.dataset.remove);INSTS=INSTS.filter(x=>x!==i);if(picked===i.uid)picked=null;wiringMsg('« '+i.label+' » retiré du montage.');refreshAll();}});
 $('portTable').addEventListener('change',e=>{const s=e.target.closest('[data-port]');if(!s)return;const i=instOf(s.dataset.port),clash=s.value&&pinClash(i,s.value);if(clash){wiringMsg(clash);buildPortTable();return;}plug(i,s.value);refreshAll();});
 $('montage').addEventListener('change',e=>{
-if(e.target.classList.contains('cat-sel')){const t=e.target.value;e.target.value='';if(!t)return;if(INSTS.length>=MAX_MODULES){wiringMsg('Le montage est complet : '+MAX_MODULES+' modules au maximum.');return;}addInst(t);const i=INSTS[INSTS.length-1];wiringMsg('« '+i.label+' » ajouté : branche-le sur le shield.');refreshAll();return;}
+if(e.target.classList.contains('cat-sel')){const t=e.target.value;e.target.value='';if(!t)return;if(!canAdd(t)){wiringMsg('Plus de connecteur libre pour ce module sur le shield.');return;}addInst(t);const i=INSTS[INSTS.length-1];wiringMsg('« '+i.label+' » ajouté : branche-le sur le shield.');refreshAll();return;}
 if(e.target.name==='montageMode'){montageMode=e.target.value;if(montageMode==='maquette'){INSTS=[];maquetteId='';wiringMsg('Mode maquettes : choisis une maquette, ses capteurs et actionneurs sont imposés.');}else wiringMsg('Mode libre : ajoute les modules de ton choix.');picked=null;buildMontage();refreshAll();}
 if(e.target.id==='maquetteSel'){maquetteId=e.target.value;INSTS=[];const m=MAQUETTES.find(x=>x.id===maquetteId),missing=[];if(m)m.items.forEach(([t,name])=>{if(t&&TYPES[t])addInst(t);else missing.push(name);});wiringMsg(m?'Maquette « '+m.name+' » : branche chaque module.'+(missing.length?' Pas encore disponible dans VAUBLOCKS : '+missing.join(', ')+'.':''):'');picked=null;refreshAll();}
 });

@@ -304,3 +304,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Compteur « x / 6 modules » ; au 6e module, les menus sont désactivés (« montage complet »).
 - Disposition : menus côte à côte sur ordinateur, sur deux colonnes ou empilés sur téléphone.
 - Tests navigateur mis à jour (ajout par les menus) : tous conformes, aucune erreur JavaScript ; générateur 19/19.
+
+## 10 décembre 2026 — Plus de limite fixe de 6 modules
+
+- **Précision de l'enseignant** : 6 modules est un repère d'expérience, pas une limite ; il doit être possible d'en brancher plus.
+- **Nouvelle règle** : la seule limite est le nombre de connecteurs du shield, soit 4 analogiques (A0 à A3) et 7 numériques (D2 à D8), donc 11 modules au plus (le joystick compte pour deux connecteurs analogiques). Dans les menus, un élément est grisé « plus de connecteur libre » seulement quand son type de connecteur est épuisé.
+- Compteur : « x modules · libres : n A, n D » ; au-delà de 6, simple remarque « schéma chargé : en classe, 5 ou 6 modules suffisent souvent ».
+- **Disposition sans croisement renforcée** pour les montages chargés (recherche qui accepte parfois une étape moins bonne pour sortir des impasses, et qui continue tant qu'il reste un croisement) : 15 montages aléatoires de 11 modules, aucun croisement (4 sur 15 avec l'ancienne recherche) ; calcul en 30 à 150 ms. Montages de 6 modules : toujours aucun croisement sur 40.
+- Tests : générateur 19/19 ; navigateur : 11 modules ajoutés, DEL refusée quand les connecteurs numériques sont tous pris, aucune erreur JavaScript.
