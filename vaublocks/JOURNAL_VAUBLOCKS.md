@@ -1,0 +1,393 @@
+# Journal de bord — VAUBLOCKS
+
+**Application :** https://mzv2026.github.io/Site-internet/vaublocks/  
+**Dépôt :** MZV2026/Site-internet (dossier `vaublocks/`)  
+**Tableau de suivi (commun au site) :** https://mzv2026.github.io/Site-internet/suivi-projet.html  
+**Journal du site internet :** [`JOURNAL_PROJET.md`](../JOURNAL_PROJET.md)
+
+Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
+
+## Règles de mise à jour (communes au site)
+
+1. Ajouter une entrée datée à chaque séance de travail significative.
+2. Noter les fichiers créés ou modifiés et les décisions prises.
+3. Ne passer une tâche à « terminée » qu'après vérification.
+4. Distinguer les éléments documentés, déduits et testés sur le matériel.
+5. Actualiser en même temps le tableau de bord HTML et ce journal.
+6. Dimensions des modules Grove : d'abord la fiche produit Gotronic, sinon le wiki Seeed Studio (système Grove). Liste des sources : `vaublocks/conception/RESSOURCES.md`.
+
+
+## 28 novembre 2026 — Identité visuelle et première prise en main de VAUBLOCKS
+
+- L'enseignant a testé la page publiée VAUBLOCKS : les blocs sont déplaçables et paramétrables.
+- Demande de réintégrer le logo VAUBLOCKS défini dans les travaux précédents et d'utiliser le bleu caractéristique de Grove pour les blocs correspondants.
+- Ajout d'un logo vectoriel dans l'en-tête de VAUBLOCKS et application d'une couleur bleue dédiée aux catégories « Capteurs Grove » et « DEL Grove », ainsi qu'aux blocs du capteur et de la DEL.
+- PR #5 fusionnée dans `main` : https://github.com/MZV2026/Site-internet/pull/5
+- Fichiers modifiés : `vaublocks/index.html`, ajout de `vaublocks/vaublocks-logo.svg`.
+- État : modification intégrée dans GitHub. La disponibilité de la version publiée après déploiement Pages reste à vérifier dans le navigateur.
+- Limites inchangées : prototype restreint au capteur de luminosité et à la DEL Grove ; génération du code encore à tester/corriger ; aucune simulation ni téléversement physique.
+
+
+## 28 novembre 2026 — Restauration du logo et clarification du parcours VAUBLOCKS
+
+- L'enseignant a retrouvé et transmis le logo original VauBlocks en PNG.
+- Création de la branche `feature/vaublocks-logo-parcours` à partir de `main` (commit de départ `425c15f`).
+- Intégration proposée du PNG original dans l'en-tête, en remplacement du SVG simplifié ; adaptation responsive prévue.
+- Réorganisation de l'interface dans l'ordre pédagogique validé : 1) affectation des entrées/sorties, 2) programmation Blockly, 3) test sur la carte.
+- Ajout de repères visuels pour les deux modes décidés : LIVE (direct USB) et UPLOAD (compilation/téléversement). Les commandes restent désactivées car les fonctions ne sont pas développées.
+- Correction d'un défaut identifié dans le générateur : le contenu du bloc « Au démarrage de la carte » était calculé mais non inséré dans la fonction `setup()`.
+- Décision d'étudier Web Serial et un firmware de communication pour le mode LIVE ; aucune installation logicielle obligatoire n'est retenue à ce stade pour les navigateurs compatibles.
+- Aucun test réel sur carte n'a été effectué dans cette étape. Le mode direct, la compilation et le téléversement restent à développer et valider.
+
+
+## 28 novembre 2026 — Ajustements visuels VAUBLOCKS
+
+- Réduction de 15 % de la largeur maximale du logo dans l'en-tête (560 px à 476 px) et de sa hauteur maximale (190 px à 162 px), sans modifier ses proportions.
+- Correction de l'alignement des champs d'affectation : les deux colonnes utilisent la même grille, les libellés disposent d'une hauteur homogène et les sélecteurs sont alignés.
+- Fichier modifié : `vaublocks/index.html`.
+- Tableau de bord actualisé : `suivi-projet.html`.
+- Modifications proposées dans la branche `fix/vaublocks-logo-port-alignment` et une PR dédiée ; aucun changement sur `main`.
+- Vérifications effectuées sur le contenu HTML/CSS et les deux champs. Le rendu dans un navigateur, l'affichage mobile et le déploiement GitHub Pages restent à vérifier.
+
+
+## 28 novembre 2026 — Fusion des ajustements visuels VAUBLOCKS
+
+- PR #8 fusionnée dans `main` (squash), commit `22c829f88784d7fe12192b2c180b2d179545d734`.
+- Logo réduit d'environ 15 % sans déformation.
+- Alignement des champs d'affectation analogique et numérique harmonisé.
+- Fichier modifié : `vaublocks/index.html` ; tableau de bord actualisé.
+- Le rendu publié dans le navigateur et le responsive restent à contrôler.
+- Prochaine étape technique : vérifier la génération du code puis le compiler et le tester sur Arduino Uno R3 avec le capteur de luminosité et la DEL Grove.
+
+
+## 28 novembre 2026 — Compactage du bandeau VAUBLOCKS (PR #9)
+
+- Retour de l'enseignant : malgré la réduction précédente de 15 %, le bandeau contenant le logo occupait encore trop de hauteur.
+- Correction ciblée de l'en-tête dans `vaublocks/index.html` :
+  - ordinateur : logo limité à 350 px de large et 112 px de haut ;
+  - mobile : logo limité à 250 px de large et 78 px de haut ;
+  - padding vertical du header réduit de 14 px à 6 px ;
+  - espacement entre les éléments du bandeau diminué.
+- PR #9 fusionnée dans `main` (squash), commit `49d2bb3f5ef020223151efe33983afac9f32bb15`.
+- L'enseignant a vérifié le rendu dans son navigateur et confirmé que le bandeau lui convient.
+- Les champs d'affectation analogique et numérique restent alignés depuis la PR #8 ; ils n'ont pas été modifiés dans cette intervention.
+- Aucun test sur carte Arduino n'a été réalisé.
+- Prochaine étape : l'enseignant doit inventorier les capteurs disponibles afin de préparer un test réel du code généré sur Arduino Uno R3.
+
+
+## 8 décembre 2026 — Reprise du chantier VAUBLOCKS : préparation des tests sans matériel
+
+- Relecture du journal, du tableau de bord et du fichier réellement publié `vaublocks/index.html` avant de définir la suite.
+- L'enseignant ne dispose pas actuellement de la carte Arduino Uno R3, du Grove Base Shield, du capteur de luminosité et de la DEL : le test physique est donc reporté. Aucun essai matériel n'est revendiqué.
+- Le code actuel contient déjà un premier générateur C++ et les blocs de démarrage, boucle, lecture de luminosité, commande de DEL, attente, condition, comparaison et valeur numérique.
+- Vérification statique du générateur : le contenu de « Au démarrage de la carte » est bien ajouté à `setup()` dans la version actuelle. Cela corrige le défaut décrit dans l'entrée du 28 novembre.
+- Limites repérées à traiter avant tout essai matériel : la génération des conditions ne couvre qu'un cas limité de comparaison dans `controls_if` ; les booléens, les comparaisons hors de ce cas, les blocs imbriqués plus complexes et les alternatives de type « sinon » ne sont pas correctement pris en charge par le générateur actuel. La liste des blocs visibles dans la boîte à outils est donc plus large que ce que le générateur sait réellement traduire.
+- Décision : ne pas ajouter de nouveaux composants ni reprendre l'interface à ce stade. Fiabiliser d'abord la chaîne Blockly → code C++ et préparer des scénarios de vérification reproductibles, sans prétendre remplacer le test sur carte.
+- Prochaines étapes ordonnées : (1) établir la matrice blocs / code attendu ; (2) corriger et sécuriser le générateur ; (3) vérifier les programmes de référence et les cas limites ; (4) préparer le protocole de test Arduino ; (5) effectuer compilation, téléversement et essais réels dès que le matériel sera disponible ; (6) seulement après validation, étendre les blocs et engager les modes LIVE et UPLOAD.
+- Fichiers de suivi actualisés : `JOURNAL_PROJET.md` et `suivi-projet.html`. Aucun fichier de l'application VAUBLOCKS n'a été modifié pendant cette séance.
+- Niveau de validation : lecture du code et audit statique uniquement ; aucune exécution automatisée, compilation Arduino ou validation matérielle.
+
+
+## 8 décembre 2026 — Audit complet du dépôt et corrections VAUBLOCKS (reprise par Claude)
+
+**Audit du dépôt (lecture de toutes les branches, de toutes les PR et de l'arborescence)**
+
+- **Fiches et blocs des 30 composants absents du dépôt :** aucune fiche JSON, aucune fiche composant ni définition de bloc en dehors du capteur de luminosité et de la DEL n'existe sur GitHub, dans aucune branche. Ce travail, conçu dans des conversations ChatGPT, doit être récupéré et déposé avant de pouvoir être intégré.
+- **VAUBLOCKS :** 2 composants intégrés sur 30 prévus (capteur de luminosité, DEL). Configurateur automatique, détection des conflits, modes LIVE et UPLOAD : non commencés.
+- **Systèmes intelligents et connectés :** rubrique Capteurs avec 3 fiches complètes (ultrasons v27, luminosité v11, PIR v6) et 2 pages en préparation (bouton, température). Actionneurs, Cartes et Communication : page d'accueil seule. Les 3 illustrations SVG de capteurs sont décoratives et doivent être refaites à l'échelle réelle des modules Grove.
+- **Tutoriels :** page avec 4 thèmes, tous « à ajouter ».
+- **Suivi :** PR #2 (second détecteur PIR, références 101020353 et 101020020) et PR #4 encore ouvertes et dépassées ; décompte du catalogue incohérent (30 sur le site, 31 dans la PR #2) ; 10 branches déjà fusionnées pouvant être supprimées.
+
+**Corrections apportées à `vaublocks/index.html`**
+
+- **Port D4 de la DEL :** l'option était mal écrite (`<option>D4 selected>D4</option>`). En choisissant D4, le code généré devenait `pinMode(4 selected>D4, OUTPUT)` et ne pouvait pas compiler. Corrigé en `<option selected>D4</option>` ; D4 est désormais le port proposé par défaut, comme dans les blocs.
+- **Alignement des champs d'affectation :** trois règles CSS commençaient par les caractères `\n` au lieu d'un retour à la ligne (`.port-field`, `.port-field label`, `.port-field select`). Le navigateur les ignorait : l'alignement prévu par la PR #8 n'était donc pas appliqué. Corrigé ; le rendu des deux champs peut légèrement changer.
+- Aucune autre modification de l'application.
+- Tableau de bord `suivi-projet.html` actualisé (journal de bord).
+
+**Niveau de validation**
+
+- Vérifié : syntaxe JavaScript contrôlée automatiquement ; différence avec l'ancien fichier limitée aux deux corrections.
+- À vérifier par l'enseignant : rendu dans le navigateur (ordinateur et mobile) et choix du port D4 dans le code généré.
+- Aucun test sur carte Arduino.
+
+**Prochaines étapes**
+
+1. Récupérer les fiches et blocs conçus avec ChatGPT et les déposer dans le dépôt.
+2. Fermer les PR #2 et #4 après report de l'information utile (deux PIR distincts) ; fixer le décompte exact du catalogue.
+3. Corriger le générateur (booléens, « sinon », imbrications) selon la matrice blocs / code attendu.
+
+
+## 8 décembre 2026 — Étapes 1 et 2 : audit bloc par bloc et fiabilisation du générateur
+
+**Étape 1 — Matrice blocs / code (avant correction)**
+
+| Bloc | Code attendu | État avant correction |
+|---|---|---|
+| Au démarrage de la carte | contenu dans `setup()` | correct |
+| Répéter indéfiniment | contenu dans `loop()` | correct |
+| Allumer / éteindre la DEL | `digitalWrite(4, HIGH/LOW);` | correct |
+| Attendre … ms | `delay(…);` | correct |
+| Lire la luminosité | `analogRead(A0)` | correct |
+| Nombre | valeur | correct |
+| Comparer | `a < b`… | partiel : seulement placé directement dans un « si » |
+| Vrai / faux | `true` / `false` | faux : produisait toujours `0` |
+| Si … alors | `if (…) { }` | correct |
+| Sinon / sinon si | `else` / `else if` | absent : ignoré sans avertissement |
+
+Autres défauts : blocs posés hors du programme et second bloc « Répéter » ignorés sans avertissement ; condition vide transformée en `if (0)` ; indentation incorrecte des « si » imbriqués.
+
+**Étape 2 — Corrections dans `vaublocks/index.html` (apparence inchangée)**
+
+- Booléens traduits en `true` / `false` ; comparaisons traduites où qu'elles soient placées.
+- « sinon si » et « sinon » pris en charge.
+- Indentation correcte des blocs imbriqués.
+- Avertissements visibles en tête du code (`// ATTENTION : …`) et dans la barre d'état pour : condition vide, case vide dans une comparaison, bloc hors programme, bloc « Répéter » manquant ou en double, bloc non traduit. Le code n'est plus produit silencieusement incomplet.
+- Ajout de `vaublocks/tests/test-generateur.js` : 9 programmes de référence (clignotement, seuil avec sinon, sinon si, booléen, si imbriqué, démarrage + boucle, condition vide, bloc hors programme, case vide).
+
+**Niveau de validation**
+
+- Testé hors navigateur : les 9 programmes de référence produisent le code attendu (9/9).
+- Vérifié : un programme combinant démarrage, sinon si, si imbriqué, booléen et sinon passe la vérification de syntaxe C++ (g++ avec des fonctions Arduino simulées). Ce n'est pas une compilation Arduino réelle.
+- À vérifier par l'enseignant : fonctionnement dans le navigateur (le mutateur « si » de Blockly pour ajouter « sinon si » et « sinon »).
+- Aucun test sur carte.
+- Tableau de bord `suivi-projet.html` actualisé.
+
+**Prochaine étape :** étape 3 complétée en partie par ces tests ; préparer ensuite le protocole de test matériel (étape 4).
+
+
+## 8 décembre 2026 — Récupération de la conception VAUBLOCKS (export ChatGPT)
+
+- Ajout de `vaublocks/conception/` : archive de conception exportée de ChatGPT par l'enseignant (39 fichiers, JSON tous valides). Dossier documentaire : il n'est pas utilisé par l'application.
+- Contenu : catalogue, 28 fiches composants, profils Arduino Uno R3 et Grove Base Shield V2.1, liste des blocs, notes de générateur, cahier des charges.
+- **Catalogue : 28 composants retrouvés, et non 30 ou 31.** Les entrées manquantes n'ont pas été reconstituées.
+- **Fiches : fiches d'inventaire seulement.** Nom, référence Grove et type de connexion sont renseignés, presque tous en `to_verify`. Brochages, tensions, courants, bibliothèques et code de génération sont vides.
+- **Bibliothèques et versions : absentes.** Couleurs des blocs et code C++ des six blocs moteurs : non retrouvés.
+- Constat : la mention « définition des blocs largement réalisée » du tableau de bord était surestimée. Il existe un inventaire et des intentions de blocs, pas des spécifications prêtes à intégrer.
+- Point à vérifier dans le profil du shield (corrigé le même jour, formulation initiale trop affirmative) : selon la convention Grove, le connecteur A3 porterait A3 (fil jaune) et A4 (fil blanc), et A4 est aussi la ligne SDA de l'I²C sur l'Uno. Non confirmé sur la documentation officielle du Base Shield V2 : à vérifier au multimètre ou sur le schéma. Même dans ce cas, le conflit ne concerne que les modules qui utilisent le fil blanc (par exemple le joystick), pas les capteurs à un seul signal.
+
+**Niveau de validation :** fichiers relus et JSON contrôlé ; aucune donnée technique vérifiée sur fiche fabricant ni sur le matériel.
+
+
+## 9 décembre 2026 — Prototype du câblage graphique (luminosité + DEL)
+
+- Objectif : remplacer progressivement les listes déroulantes de l'étape ① par un schéma de câblage, en attendant le test matériel.
+- Règles de dessin reprises des échanges avec ChatGPT : vue de dessus, cinq formats Grove (1×1 = 20 × 20 mm, 1×2 = 20 × 40 mm, 1×3 = 20 × 60 mm, 2×2 = 40 × 40 mm, 2×3 = 40 × 60 mm), proportions identiques entre tous les modules ; style des planches validées (circuit bleu, connecteur blanc à gauche, trous de fixation et encoches).
+- Ajout dans `vaublocks/index.html` :
+  - Grove Base Shield V2.1 dessiné à 69 × 53 mm, avec ses 16 connecteurs (A0–A3, D2–D8, 4 × I²C, UART) ; capteur de luminosité et DEL au format 1×1 (20 × 20 mm), à la même échelle (1 unité du dessin = 1 mm).
+  - Branchement au clic : module, puis connecteur. Câble dessiné entre les deux.
+  - Contrôles : module analogique uniquement sur A0–A3, sortie numérique uniquement sur D2–D8, connecteurs I²C et UART refusés pour ces modules, connecteur déjà occupé refusé ; message explicatif à chaque refus.
+  - Synchronisation dans les deux sens avec les listes, les étiquettes des blocs et le code généré ; avertissement dans le code si un module utilisé n'est pas branché.
+  - Liste du capteur de luminosité limitée à A0–A3 (le shield n'a pas de connecteur Grove A4 ou A5).
+  - Utilisable au clavier (Tab puis Entrée).
+- **Limite :** la disposition des connecteurs sur le shield est indicative (planche ChatGPT) et doit être calée sur une photo ou le schéma de la carte réelle. Les formats des autres modules restent à associer à leur référence.
+- Tests : `vaublocks/tests/test-cablage.py` (Chrome sans connexion, Blockly simulé) : branchement, refus des mauvais connecteurs, synchronisation liste ↔ schéma ↔ code, débranchement ; aucune erreur JavaScript. Les 9 programmes de référence du générateur restent conformes.
+- À vérifier par l'enseignant : utilisation réelle dans le navigateur avec Blockly, sur ordinateur et sur tablette. Aucun test sur carte.
+- **Règle ajoutée par l'enseignant : les câbles ne doivent pas se croiser.** Les modules branchés se placent désormais automatiquement à gauche ou à droite du shield (3 emplacements de chaque côté). VAUBLOCKS essaie toutes les dispositions et retient la plus courte sans aucun croisement ; s'il n'en existe pas, un message le signale. Testé sur les 28 combinaisons luminosité (A0–A3) × DEL (D2–D8) : aucun croisement.
+- Limite connue : un câble peut encore passer au-dessus d'un autre connecteur du shield (sans croiser de câble).
+- **Shield redessiné d'après la vue de dessus du fabricant** fournie par l'enseignant (avec règles graduées) : position et taille de chaque connecteur mesurées sur l'image (échelle 4,92 px/mm), contour de l'Arduino Uno (68,58 × 53,34 mm), carte noire, barrettes bleues, 4 connecteurs analogiques sur le bord gauche (A3 en haut, A0 en bas), grille de 12 connecteurs (D4 D3 D2 UART / D8 D7 D6 D5 / 4 × I2C), sélecteur 3V3/5V, RST, voyant PWR, connecteur ISP, broches sérigraphiées à côté de chaque connecteur. Les trois trous de fixation visibles concordent avec les cotes standard de l'Uno.
+- **Conflit A3 / I²C confirmé par la sérigraphie** : le connecteur A3 porte « GND VCC A4 A3 », il utilise donc bien A4 (SDA). Le conflit ne concerne toujours que les modules qui se servent du deuxième fil. Profil `grove_base_shield_v2.json` passé en `manufacturer_declared`.
+- **9 décembre 2026 — Essai par l'enseignant :** le câblage graphique a été essayé en ligne avec le vrai Blockly (PR #15 fusionnée) ; retour positif. Reste non testé sur carte.
+- **9 décembre 2026 — Repères d'étapes :** les pastilles bleues numérotées 1, 2, 3 du parcours sont reprises devant le titre de chaque fenêtre (Affectation, Programmation, Code généré), à la place des caractères ①②③.
+- Fenêtre 3 renommée « Code à téléverser sur la carte », pour correspondre à l'étape 3 « Test sur la carte ».
+
+
+## 10 décembre 2026 — Choix du montage (maquette imposée / libre) et nouveaux capteurs
+
+- **Deux modes de montage en haut de l'étape 1**, d'après le fonctionnement prévu avec ChatGPT :
+  - **Maquette imposée** : on choisit une maquette, ses capteurs et actionneurs sont imposés (pas d'ajout ni de retrait), l'élève les branche. Exemple provisoire : Abribus (2 DEL, détecteur PIR, capteur de luminosité, écran LCD). **La liste des maquettes est à fournir par l'enseignant** ; le nom de ce mode reste à confirmer.
+  - **Libre** : on ajoute les modules de son choix parmi les 28 composants du catalogue de conception ; ceux qui ne sont pas encore programmés sont affichés « à venir ».
+- **Les blocs bleus Grove dépendent du montage** : la boîte à outils ne propose que les blocs des modules présents. Chaque bloc a un menu pour choisir l'exemplaire (DEL 1, DEL 2…).
+- **Nouveaux capteurs**, dessinés à leur format réel (dimensions fabricant / distributeurs) :
+  - capteur de température 101020015 : 1×1 avec thermistance qui dépasse (24 × 20 mm) ; bloc « température en °C » (formule du fabricant, thermistance 100 kΩ, B = 4275) ;
+  - potentiomètre 101020017 : 1×1 (19 × 19 mm) ; bloc « position » (0 à 1023) ;
+  - bouton 101020003 : 1×1 (20 × 20 mm) ; bloc « est appuyé » ;
+  - détecteur PIR 101020020 : 1×2 (20 × 40 mm) ; détecteur PIR miniature 101020353 : 1×1 (20 × 20 mm) ; bloc « détecte un mouvement » ;
+  - télémètre à ultrasons 101020010 : 50 × 25 mm (**format à vérifier**, une ancienne fiche indique 43 × 20 mm) ; bloc « distance en cm » (bibliothèque Grove Ultrasonic Ranger à installer).
+- **Générateur** : `pinMode` automatique pour chaque module numérique branché (entrée ou sortie), ligne « Câblage : … » en tête du code, bibliothèque et fonction ajoutées seulement si besoin, avertissement si un module utilisé n'est pas branché.
+- **Règle « pas de croisement » maintenue avec beaucoup de modules** : les modules peuvent aussi se placer au-dessus et en dessous du shield ; recherche par échanges successifs de la disposition la plus courte sans croisement. 40 montages aléatoires de 7 modules : aucun croisement.
+- Liste des ports : une liste par module (accessible au clavier), toujours synchronisée avec le schéma.
+- Tests : `test-generateur.js` 14/14 (dont bouton, deux DEL, température, ultrasons, module débranché) ; programmes générés vérifiés en syntaxe C++ (g++, fonctions Arduino simulées) ; `test-cablage.py` (Chrome, Blockly simulé) : ajouts, retraits, refus, synchronisation, mode maquette, aucune erreur JavaScript.
+- Non testé avec le vrai Blockly ni sur carte.
+- **Corrections du 10 décembre au soir (retours de l'enseignant) :**
+  - dimensions reprises de la fiche Gotronic indiquée par l'enseignant : télémètre à ultrasons 43 × 25 mm, capteur de température 20 × 20 mm (thermistance dessinée sur la carte) ;
+  - **connecteur du télémètre à ultrasons signalé comme incorrect** : position à corriger d'après les photos que l'enseignant fournira ;
+  - mode « Maquette imposée » renommé « Maquettes » ;
+  - montage limité à 6 modules (usage en classe : 5 ou 6) ; boutons d'ajout désactivés au-delà ;
+  - test : 40 montages aléatoires de 6 modules, aucun croisement de câbles.
+- **Télémètre à ultrasons redessiné d'après la photo du fabricant fournie par l'enseignant** (mesurée à 12,65 px/mm) : carte 43 × 21,1 mm ; connecteur Grove **vertical au centre du bord bas, qui dépasse d'environ 2 mm et s'ouvre vers le bas** (broches GND, VCC, NC, SIG) ; transducteurs T et R, trous de fixation à leur position. Encombrement total 43 × 23 mm. Nom du module affiché au-dessus pour que le câble ne le traverse pas.
+- **Rotation des modules (demande de l'enseignant)** : un module placé au-dessus du shield pivote d'un quart de tour pour présenter son connecteur vers le bas, un module placé en dessous pivote vers le haut (le télémètre, dont le connecteur est déjà en bas, fait un demi-tour sous le shield). Le câble arrive droit, sans boucle ; les noms des modules restent horizontaux.
+- Préférence de l'enseignant : le télémètre à ultrasons se place au-dessus du shield (sauf si cela obligeait des câbles à se croiser).
+- **Joystick 101020028 ajouté** (catalogue « commandes manuelles ») avec les 3 blocs définis avec ChatGPT : « position X », « position Y » et « bouton appuyé ». Le module utilise les deux fils de signal : X sur la broche du connecteur, Y sur la suivante (joystick sur A0 → X = A0, Y = A1). Bouton détecté quand X atteint 1023 (comportement du fabricant), seuil retenu : 1000. Format dessiné 40 × 40 mm **à vérifier** (dimensions non trouvées).
+- **Conflits de broches** : un branchement qui réutiliserait une broche déjà prise (par exemple un capteur sur A1 alors que le joystick sur A0 utilise A1) est refusé avec une explication. La ligne « Câblage » du code indique les deux broches du joystick.
+- **Blocs « valeur » conservés** (choix de l'enseignant) plutôt que la version « dans [variable] » de l'archive.
+- **Disposition améliorée (retour de l'enseignant)** : les modules de même type sont regroupés du même côté et côte à côte. Cas signalé (DEL sur D8 et D6, PIR sur D5) : les deux DEL sont maintenant ensemble.
+- Tests : générateur 15/15 (joystick compris, syntaxe C++ vérifiée) ; navigateur : conflits de broches, regroupement, aucun croisement sur 40 montages de 6 modules.
+
+## 10 décembre 2026 — Sources des dimensions Grove et joystick à l'échelle
+
+- **Règle de l'enseignant** : les dimensions des modules Grove se cherchent d'abord sur la fiche produit Gotronic, sinon sur le wiki Seeed Studio « Grove System ». Règle ajoutée aux règles de mise à jour (n° 6).
+- **Nouveau fichier `vaublocks/conception/RESSOURCES.md`** : Gotronic (catalogue Grove et fiches déjà utilisées : ultrasons, température, joystick, Base Shield) et Seeed Studio (wiki Grove System : 5 formats, couleurs et brochage des connecteurs ; wiki du joystick).
+- **Joystick redessiné à 40 × 33 mm** d'après la fiche Gotronic (40 × 33 × 20 mm ; ce n'est pas un format 2×2 standard, la cote de 33 mm reste à contrôler sur le module réel). Plage indiquée dans l'aide des blocs corrigée : 200 à 700 (fiche Gotronic), 1023 quand on appuie.
+- Statut : dimension **documentée (distributeur)**, non mesurée sur le matériel.
+
+## 10 décembre 2026 — Règle de disposition : actionneurs en haut, capteurs sur les côtés
+
+- **Règle validée par l'enseignant** : les actionneurs (DEL, puis buzzer, servomoteur… quand ils seront ajoutés) se placent au-dessus du shield, les capteurs sur les côtés. Le télémètre à ultrasons reste une exception (au-dessus). Les règles « pas de croisement » et « regroupement des modules de même type » restent prioritaires.
+- Mise en œuvre : point de départ de la recherche avec les actionneurs en haut (dans l'ordre des connecteurs), pénalités pour un actionneur hors du haut et pour un capteur en haut ou en bas.
+- Tests (40 montages aléatoires de 6 modules) : aucun croisement ; capteurs sur les côtés 158/160 ; DEL au-dessus 31/40 (les autres cas : la place du haut est prise par le télémètre ou un câble se croiserait) ; télémètre au-dessus 27/40 (31 auparavant, il partage maintenant le haut avec les DEL). Cas signalé (DEL sur D8 et D6) : les deux DEL sont au-dessus, côte à côte. Générateur 15/15.
+
+## 10 décembre 2026 — Inventaire des blocs retrouvé par ChatGPT
+
+- Réponse de ChatGPT transmise par l'enseignant, rangée et comparée à l'application dans `vaublocks/conception/BLOCS_RETROUVES.md`.
+- Défini : DEL, bouton, luminosité, température (conversion non figée à l'époque). Concepts : joystick, buzzer, servomoteur, relais, 6 blocs moteurs CC (TB6612FNG). Rien de retrouvé pour LCD, afficheur, interrupteur, PIR, ultrasons et autres capteurs.
+- Convention « le bloc affiche le port » : déjà respectée (menu « DEL 1 · D4 »).
+- Joystick : la page Gotronic indiquée par l'enseignant donne 40 × 33 × 20 mm, cote déjà appliquée (40 × 33 mm vue de dessus, 20 mm de hauteur).
+
+## 10 décembre 2026 — Actionneurs : buzzer, relais, servomoteur 180° et servomoteur à rotation continue
+
+- **Choix de l'enseignant** : buzzer simple de type actif (pas de notes) ; servomoteur commandé par un angle de 0 à 180° ; servomoteur à rotation continue en plus, **à distinguer graphiquement**.
+- **Charte graphique des deux servomoteurs** : servomoteur 180° = corps bleu, palonnier à un bras, arc gradué, mention « 180° », blocs précédés de « ∠ » ; rotation continue = corps noir, roue avec flèche circulaire orange, mention « 360° », blocs précédés de « ↻ ».
+- **Blocs ajoutés** (catégorie Actionneurs Grove, proposés seulement si le module est dans le montage) :
+  - buzzer : « faire sonner », « arrêter le son de » → `digitalWrite(broche, HIGH/LOW)` ;
+  - relais : « activer », « désactiver » → `digitalWrite(broche, HIGH/LOW)` ;
+  - servomoteur 180° : « ∠ orienter … à [90] ° » → `servo_N.write(angle)`, angle borné à 0–180 (borné dès la génération si c'est un nombre, avec `constrain` sinon) ;
+  - rotation continue : « ↻ faire tourner … dans le sens horaire / anti-horaire à [50] % de vitesse » et « ↻ arrêter » → `write(90)` = arrêt, vers 0 = sens horaire, vers 180 = sens anti-horaire (`map` si la vitesse vient d'une mesure).
+  - Bibliothèque `Servo.h` (fournie avec l'IDE Arduino) et `attach()` ajoutés seulement si un servomoteur est utilisé ; pas de `pinMode` pour les servomoteurs.
+- **Dimensions** : relais 42 × 24 mm (Gotronic) ; FT90R 23 × 12 mm de corps (Gotronic) ; buzzer 24 × 20 mm et servomoteur Grove 32 × 11 mm avec pattes (distributeurs, fiche Gotronic non trouvée : à vérifier). Les servomoteurs sont dessinés avec leur câble terminé par une fiche Grove.
+- **À vérifier** : référence exacte du servomoteur à rotation continue (FT90R supposé, d'après la conception avec ChatGPT ; son connecteur est un JR, il faut un câble adaptateur Grove) ; sens réel de rotation et point d'arrêt (90) sur le matériel ; le buzzer est actif (un son fixe).
+- Câblage : les noms longs réservent leur largeur au-dessus et en dessous du shield (plus de chevauchement des étiquettes).
+- Tests : générateur 19/19 (4 nouveaux cas, syntaxe C++ vérifiée avec g++) ; navigateur : montage luminosité + DEL + relais + buzzer + 2 servomoteurs sans croisement, 7 blocs proposés, aucune erreur JavaScript. Non testé sur carte.
+
+## 10 décembre 2026 — Joystick : correction de la lecture des cotes
+
+- **Précision de l'enseignant** (photos Seeed, dont la vue de dessous avec règles graduées) : les cotes Gotronic « 40 x 33 x 20 mm » correspondent en réalité à 40 × 20 mm de carte (format Grove 1×2) et 33 mm de hauteur avec la manette.
+- **Joystick redessiné** d'après la photo de dessus (mesurée à 15,4 px/mm) : carte 40 × 20 mm ; manette ronde d'environ 27 mm de diamètre, centrée à 19 mm du bord opposé au connecteur, qui dépasse d'environ 3,7 mm de chaque côté de la carte ; connecteur Grove sur le petit côté ; flèches sérigraphiées de l'autre côté. Encombrement vu de dessus : 40 × 27,5 mm. Mention « à vérifier » retirée.
+
+## 10 décembre 2026 — Références réelles des actionneurs (liens Gotronic de l'enseignant)
+
+- **Buzzer Grove 107020000** : 20 × 20 mm (Gotronic) ; redessiné en 1×1. Modèle actif (précision de l'enseignant).
+- **Servomoteur 180° = DFRobot DF9GMS (SER0006)**, et non le servomoteur Grove 316010005 supposé : corps 22 × 12,5 × 29,5 mm, course 2 × 90°, connecteur JR.
+- **Servomoteur à rotation continue = Feetech FS90R**, et non le FT90R supposé : corps 23 × 12 × 28 mm, 4,8 à 6 V.
+- Les deux servomoteurs ont une prise JR : **un câble adaptateur Grove est nécessaire** (confirmé par l'enseignant). Le dessin montre le cordon terminé par la fiche Grove de l'adaptateur.
+- Code inchangé (bibliothèque Servo, 0–180° ; rotation continue : 90 = arrêt). À vérifier sur le matériel : le FS90R peut nécessiter un réglage de son point milieu (potentiomètre sous le boîtier) pour s'arrêter exactement à 90.
+
+## 10 décembre 2026 — Ordre des cotes Gotronic et relais redessiné
+
+- **Hypothèse de l'enseignant** : chez Gotronic, l'ordre serait longueur × hauteur × largeur pour tous les modules Grove. **Vérification** : vrai pour le joystick (40 x 33 x 20) et le relais (42 x 24 x 20), mais pas pour le capteur de température (20 x 20 x 13 : la hauteur est la dernière cote) ni pour le télémètre à ultrasons (43 x 25 x 15 : 25 = largeur avec le connecteur, confirmé par la photo du fabricant). L'ordre varie donc d'une fiche à l'autre.
+- **Règle de lecture retenue** (dans `vaublocks/conception/RESSOURCES.md`) : les deux cotes qui correspondent à un format Grove donnent la vue de dessus, la troisième est la hauteur ; contrôle sur photo en cas de doute.
+- **Relais redessiné en 40 × 20 mm** (format 1×2 ; 42 mm avec le connecteur) au lieu de 42 × 24 : relais bleu 19 × 15,5 mm, bornier à vis vert, voyant rouge. Seeed indique 42 × 24 × 18,5 mm : **cote à confirmer en mesurant le module**.
+- Autres modules relus, inchangés : luminosité, température, potentiomètre, bouton, PIR miniature, DEL et buzzer 20 × 20 ; PIR 40 × 20 ; joystick 40 × 20 (manette 27,5) ; ultrasons 43 × 23 (photo).
+
+## 10 décembre 2026 — Mode libre : un menu déroulant par famille
+
+- **Demande de l'enseignant** : la liste des 29 éléments affichée en boutons était trop longue.
+- Remplacée par **5 menus déroulants** (capteurs, commandes manuelles, affichage / signalisation, actionneurs, communication / identification) : chaque menu indique le nombre d'éléments disponibles ; choisir un élément l'ajoute au montage et le menu revient à « + ajouter » ; les éléments pas encore programmés restent visibles, grisés, avec la mention « à venir ».
+- Compteur « x / 6 modules » ; au 6e module, les menus sont désactivés (« montage complet »).
+- Disposition : menus côte à côte sur ordinateur, sur deux colonnes ou empilés sur téléphone.
+- Tests navigateur mis à jour (ajout par les menus) : tous conformes, aucune erreur JavaScript ; générateur 19/19.
+
+## 10 décembre 2026 — Plus de limite fixe de 6 modules
+
+- **Précision de l'enseignant** : 6 modules est un repère d'expérience, pas une limite ; il doit être possible d'en brancher plus.
+- **Nouvelle règle** : la seule limite est le nombre de connecteurs du shield, soit 4 analogiques (A0 à A3) et 7 numériques (D2 à D8), donc 11 modules au plus (le joystick compte pour deux connecteurs analogiques). Dans les menus, un élément est grisé « plus de connecteur libre » seulement quand son type de connecteur est épuisé.
+- Compteur : « x modules · libres : n A, n D » ; au-delà de 6, simple remarque « schéma chargé : en classe, 5 ou 6 modules suffisent souvent ».
+- **Disposition sans croisement renforcée** pour les montages chargés (recherche qui accepte parfois une étape moins bonne pour sortir des impasses, et qui continue tant qu'il reste un croisement) : 15 montages aléatoires de 11 modules, aucun croisement (4 sur 15 avec l'ancienne recherche) ; calcul en 30 à 150 ms. Montages de 6 modules : toujours aucun croisement sur 40.
+- Tests : générateur 19/19 ; navigateur : 11 modules ajoutés, DEL refusée quand les connecteurs numériques sont tous pris, aucune erreur JavaScript.
+
+## 10 décembre 2026 — Menus du mode libre : ordre alphabétique et aperçu au survol
+
+- **Demande de l'enseignant** : éléments rangés par ordre alphabétique ; l'image du module apparaît au survol pour lever les hésitations.
+- Les menus natifs du navigateur ne peuvent pas afficher d'image : **menus déroulants reconstruits** (un bouton par famille, liste à gauche, aperçu à droite).
+- Liste par ordre alphabétique (ordre français, accents compris) ; survoler un élément, ou le parcourir au clavier (flèches haut/bas), affiche son **dessin vue de dessus, à la même échelle pour tous** (3 px par mm), avec sa référence et ses dimensions ; éléments « à venir » ou sans connecteur libre grisés, avec « illustration à venir » le cas échéant ; clic = ajout ; Échap ou clic ailleurs = fermeture.
+- Téléphone : la liste s'ouvre sur toute la largeur, l'aperçu en dessous (au toucher, l'aperçu s'affiche au moment du choix).
+- Tests navigateur : ordre alphabétique, aperçu au survol, fermeture par Échap, ajout par le menu, aucune erreur JavaScript ; générateur 19/19.
+
+## 10 décembre 2026 — Joystick : broche affichée dans les blocs
+
+- **Signalé par l'enseignant** : dans les blocs, X doit être sur la 1re broche analogique et Y sur la 2e (joystick sur A0 : X sur A0, Y sur A1).
+- Le code généré était déjà correct (`analogRead(A0)` pour X, `analogRead(A1)` pour Y, test n° 15), mais **le menu du bloc « position Y » affichait « Joystick · A0 »**, le connecteur et non la broche lue : source de confusion. Corrigé : le bloc Y affiche maintenant « Joystick · A1 », les blocs X et bouton « Joystick · A0 ». Infobulles précisées.
+
+## 10 décembre 2026 — Catégorie « Variables » dans l'éditeur
+
+- **Demande de l'enseignant** : ajouter la bibliothèque de variables de Blockly.
+- Nouvelle catégorie **Variables** (catégorie dynamique standard de Blockly, en français) : bouton « Créer une variable… », blocs « mettre … à », « ajouter … à » (incrémenter) et le bloc qui lit la variable.
+- **Traduction en C++** : chaque variable utilisée devient une variable globale, déclarée en tête du programme et initialisée à 0 ; type déduit des valeurs reçues : `bool` (état d'un bouton, d'un PIR, résultat d'une comparaison), `float` (température, nombre décimal), sinon `int` (mesures analogiques, compteurs). Nom rendu valide en C++ : accents et espaces retirés (« Lumière ambiante » → `Lumiere_ambiante`, avec le nom d'origine en commentaire), mots réservés évités (`int` → `int_var`), doublons numérotés. Avertissement si une variable est lue sans jamais recevoir de valeur, ou si « mettre … à » n'a pas de valeur.
+- Tests : générateur 23/23 (compteur, mesure stockée, booléen et décimal, nom réservé et variable jamais remplie ; syntaxe C++ vérifiée avec g++) ; navigateur : catégorie présente, aucune erreur JavaScript. **Non testé avec le vrai Blockly** (bibliothèque en ligne inaccessible depuis l'environnement de test) : à essayer en ligne (création d'une variable, renommage).
+
+## 10 décembre 2026 — Menu « Capteurs » rangé par fonction
+
+- **Demande de l'enseignant** : dans le menu des capteurs (mode libre), un classement par fonction est plus logique que l'ordre alphabétique.
+- Le menu « Capteurs » affiche maintenant des intertitres : Lumière ; Température et humidité de l'air ; Présence et mouvement ; Distance et obstacles ; Suivi de ligne ; Eau et sol. Ordre alphabétique à l'intérieur de chaque groupe. Les autres familles restent par ordre alphabétique. Aperçu au survol inchangé.
+- Tests navigateur conformes, aucune erreur JavaScript.
+
+## 10 décembre 2026 — Toutes les familles rangées par fonction ; carte Uno visible sous le shield
+
+- **Rangement par fonction** étendu à toutes les familles du mode libre (choix de l'enseignant), avec intertitres :
+  - commandes manuelles : Appui et contact (bouton, interrupteur, microrupteur, touche tactile) ; Réglage et direction (joystick, potentiomètre) ;
+  - affichage / signalisation : Signal lumineux (DEL) ; Signal sonore (buzzer) ; Texte et nombres (écran LCD, afficheur 4 chiffres) ;
+  - actionneurs : Mouvement (contrôleur moteur, servomoteurs) ; Commutation (relais) ; Eau (pompe) ;
+  - communication : Sans fil (Bluetooth) ; Infrarouge (émetteur, récepteur).
+  - Maquette Designer : même rangement dans la bibliothèque (modules Grove par fonction ; motorisation en Moteurs / Roues).
+- **Câblage : on devine la carte Arduino Uno sous le Grove Base Shield** (demande de l'enseignant) : bord bleu-vert de la carte autour du shield, prise USB-B qui dépasse de 6,35 mm à gauche et prise d'alimentation, aux cotes standard de l'Uno ; légende « monté sur une Arduino Uno ».
+- Tests : VAUBLOCKS (câblage sans croisement, aucune erreur JavaScript) et Maquette Designer conformes.
+
+## 11 décembre 2026 — Contrôleur de 2 moteurs (I²C) et pompe commandée par relais
+
+- **Retours de l'enseignant** : création de variables testée en ligne avec le vrai Blockly, **fonctionne** ; hauteur du relais confirmée (42 × 24 × 20 mm, 24 = hauteur) ; Maquette Designer mis en pause (le tracé de polygones point par point, attendu par l'enseignant, n'existe pas dans le prototype, limité aux formes de base et aux gabarits) : priorité aux modules Grove, les maquettes viendront ensuite.
+- **Contrôleur de 2 moteurs CC Grove 108020103 (TB6612FNG)**, famille Actionneurs › Mouvement :
+  - premier module **I²C** : se branche sur I2C1 à I2C4 (refusé ailleurs) ; occupe le bus I²C (A4 = SDA, A5 = SCL sur l'Uno) : un joystick sur A3 (qui utilise A4) est refusé ; un seul contrôleur possible (adresse fixe 0x14) ;
+  - dessin 60 × 40 mm (Gotronic) d'après la photo fournie : connecteur I2C à gauche, bornier Power In (GND, VM), borniers moteur A et B, sorties pas-à-pas, MCU et TB6612FNG ;
+  - 3 blocs repris des 6 blocs conçus avec ChatGPT (choix « moteur A / moteur B / les deux moteurs » dans le bloc) : « ⚙ faire tourner … en avant / en arrière à [75] % de vitesse », « ⚙ arrêter » (roue libre), « ⚙ freiner » (blocage) ;
+  - code : bibliothèque Seeed `Grove_Motor_Driver_TB6612FNG` + `Wire`, `MotorDriver moteurs;`, `Wire.begin(); moteurs.init();`, `dcMotorRun(MOTOR_CHA, vitesse)` (vitesse en % convertie en −255 à 255), `dcMotorStop`, `dcMotorBrake` ; rappel en commentaire : moteurs alimentés par le bornier Power In (2,5 à 12 V).
+- **Pompe PM3V commandée par relais** (Actionneurs › Eau, « Pompe PM3V (avec relais) ») : un seul élément regroupe le relais Grove et son circuit de puissance, dessinés à l'échelle : support 2 piles AA (3 V), pompe (38,5 × 23,9 mm, vue de dessus) et fils : + des piles → COM du relais, NO du relais → fil rouge de la pompe, fil noir de la pompe → − des piles. L'élève programme le relais (mêmes blocs « activer / désactiver ») et voit ce qu'il commande.
+- Câblage : toute l'emprise d'un module est cliquable ; les textes des modules placés à gauche du shield restent lisibles (plus de texte en miroir).
+- Tests : générateur 26/26 (contrôleur, vitesse donnée par une mesure, pompe ; syntaxe C++ vérifiée avec une bibliothèque simulée) ; navigateur : contrôleur refusé sur D5, accepté sur I2C2, conflit joystick A3 / bus I²C, second contrôleur refusé, blocs proposés, aucun croisement, aucune erreur JavaScript. **Non testé sur carte** ; bibliothèque Seeed à installer dans l'IDE Arduino.
+
+## 11 décembre 2026 — Pompe PM3V redessinée d'après le plan coté
+
+- Plan coté fourni par l'enseignant : corps cylindrique Ø 27 mm, longueur 58,1 mm (tête de pompe 27,3 mm + bloc moteur), cosses de 4 mm côté moteur, entrée d'eau dans l'axe (Ø 4,3 × 6,3 mm), sortie verticale Ø 4,3 mm (hauteur 8 mm).
+- Pompe dessinée couchée, vue de dessus, à l'échelle : bloc moteur sombre avec ses deux cosses (côté relais), tête de pompe claire avec la sortie vue de dessus (« sortie ↑ ») et l'entrée dans l'axe ; circuit réorganisé sans croisement : + piles → COM, NO → cosse rouge de la pompe, cosse noire → − piles. Emprise de l'ensemble : 116 × 62 mm.
+- Écart à noter : la fiche Gotronic annonce 38,5 × 23,9 × 42,6 mm, différent du plan coté ; le plan de l'enseignant est retenu.
+- Tests navigateur conformes (aucun croisement, aucune erreur JavaScript).
+
+## 11 décembre 2026 — Coupleur 2 piles, relais 42 mm et aperçus à la même échelle
+
+- **Coupleur 2 piles AA** redessiné d'après le plan coté fourni par l'enseignant : 53 × 38 × 13 mm, deux piles côte à côte, ressorts, deux trous de fixation au centre ; ensemble relais + pompe + piles : 116 × 72 mm, toujours sans croisement de fils.
+- **Relais à 42 × 20 mm** vue de dessus (Gotronic 42 x 24 x 20 mm, 24 = hauteur) : carte 1×2 de 40 mm, bornier à vis qui dépasse de 2 mm.
+- **Aperçus des menus à la même échelle dans une famille** (signalé par l'enseignant : le relais n'avait pas la même taille seul et dans l'ensemble relais + pompe, car les grands dessins étaient réduits pour tenir dans le cadre). Chaque famille a maintenant une échelle commune (3 px/mm, ou moins si un élément est très grand, comme dans Actionneurs) et chaque aperçu affiche une règle de 10 mm.
+- Tests navigateur conformes, aucune erreur JavaScript.
+
+## 11 décembre 2026 — Piles réalistes et mise à jour forcée des dessins
+
+- **Retour de l'enseignant** : les piles ne paraissaient pas réelles, et le nouveau dessin de la pompe ne s'affichait pas chez lui.
+- **Pompe non mise à jour** : le navigateur gardait en mémoire l'ancien fichier `grove-modules.js`. Les pages chargent maintenant les scripts avec un numéro de version (`?v=20261211a`) : à chaque modification des dessins, le numéro change et le navigateur recharge le fichier. Règle à appliquer désormais pour tout fichier JavaScript partagé.
+- **Piles AA dessinées en relief** (50,5 × Ø 14,5 mm) : corps sombre et capot doré dégradés, plot + métallique, ressort côté −, mention « AA 1,5 V » ; montées tête-bêche en série avec une barrette métallique ; bornes du coupleur à gauche : + (pile du bas) vers le COM du relais, − (pile du haut) vers la cosse noire de la pompe ; repères NO / COM au-dessus et au-dessous du bornier. Aucun croisement de fils.
+- Tests navigateur conformes, aucune erreur JavaScript.
+
+## 11 décembre 2026 — Afficheur 4 digits, broches à jour dans les blocs, éditeur stabilisé
+
+- **Afficheur 4 digits Grove 104030003 (TM1637)** (remplace « Afficheur LED 4 chiffres », famille Affichage › Texte et nombres) : 42 × 24 × 14 mm (wiki Seeed ; la fiche Gotronic n'a pas pu être relue) ; se branche sur un connecteur numérique et utilise ses deux fils (CLK = Dn, DIO = Dn+1, comme le joystick sur deux broches) ; dessin avec 4 chiffres à 7 segments (« 12:34 »).
+  - 4 blocs **proposés, à valider par l'enseignant** : « afficher le nombre » (0 à 9999), « afficher deux nombres » séparés par « : » (minutes et secondes, par exemple), « effacer », « luminosité » (faible / moyenne / forte).
+  - Code : bibliothèque Seeed « Grove 4-Digit Display » (`TM1637.h`) ; `TM1637 afficheur_2(2, 3); init(); set(BRIGHT_TYPICAL);` ; fonctions `afficherNombre` et `afficherDeux` ajoutées au programme (n'utilisent que `display`, `point` et `clearDisplay` de la bibliothèque).
+- **Broche affichée dans les blocs mise à jour automatiquement** (signalé : DEL déplacée de D4 à D3, le bloc affichait toujours D4) : la broche est désormais une étiquette du bloc, recalculée à chaque changement du câblage ; le nom du module (DEL → DEL 1) est aussi actualisé.
+- **Éditeur de blocs stabilisé** (signalé : icônes floues, taille des blocs instable) : le zoom à la molette et au pavé tactile est désactivé (la molette fait défiler) ; zoom limité entre 70 % et 120 % ; les icônes floues de Blockly (images) sont remplacées par quatre boutons nets : agrandir, réduire, taille normale, recentrer ; redimensionnement suivi automatiquement. Corbeille retirée : pour supprimer un bloc, le glisser sur la liste des catégories ou appuyer sur Suppr (rappel sous l'éditeur).
+- **Catégorie Variables placée en dernier** dans la boîte à outils.
+- Tests : générateur 27/27 (afficheur, syntaxe C++ vérifiée avec une bibliothèque simulée) ; navigateur : broche du bloc DEL D4 → D3 suivie, Variables en dernier, blocs de l'afficheur proposés, aucun croisement, aucune erreur JavaScript. **Non testé avec le vrai Blockly ni sur carte** : à vérifier en ligne (boutons de zoom, étiquette de broche).
+
+## 11 décembre 2026 — Charte B « VAUBAN modernisé » appliquée à VAUBLOCKS ; cotes de l'afficheur confirmées
+
+- **Choix de l'enseignant : planche B** (parmi 4 planches proposées : A Atelier clair, B VAUBAN modernisé, C Façon Scratch, D Mode sombre).
+- Appliqué à `vaublocks/index.html` :
+  - polices Poppins (titres) et DM Sans (texte et blocs), chargées depuis Google Fonts ;
+  - couleurs des catégories de blocs : Démarrage brun #49352f, Capteurs Grove turquoise #07999b, Actionneurs Grove terracotta #d9774f, Logique violet #6c63b5, Contrôle ocre #c99a2a, Variables framboise #b4537a (thème Blockly : styles de blocs et de catégories, fond de l'espace de travail crème, insertion turquoise) ; les capteurs et les actionneurs Grove ont désormais deux couleurs distinctes ;
+  - page : fond papier, cartes arrondies et ombrées, pastilles turquoise ;
+  - code : fond brun foncé, coloration des mots-clés, nombres, commentaires et avertissements.
+- **Afficheur 4 digits** : cotes confirmées par l'enseignant sur la fiche Gotronic : 42 (longueur) × 24 (largeur) × 14 (hauteur) mm, comme le dessin.
+- Tests : générateur 27/27 ; navigateur conformes, aucune erreur JavaScript. **Rendu du thème Blockly à vérifier en ligne** (non visible avec le Blockly simulé des tests).
+
+## 11 décembre 2026 — Journal VAUBLOCKS séparé du journal du site
+
+- **Demande de l'enseignant** : un journal propre à VAUBLOCKS. Les entrées VAUBLOCKS du 28 novembre au 11 décembre ont été déplacées de `JOURNAL_PROJET.md` vers ce fichier (`vaublocks/JOURNAL_VAUBLOCKS.md`), sans réécriture. Le journal du site garde ses propres entrées (suivi global, Maquette Designer, bilans, accueil) et renvoie ici pour VAUBLOCKS.
+- Bandeau de VAUBLOCKS (même jour) : pastille « Prototype en développement », liens « Aide » et « Espace Technologie » ; la tuile VAUBLOCKS de l'accueil ouvre l'application (détail dans le journal du site).
+- À partir de maintenant : les séances VAUBLOCKS sont notées ici ; le tableau de suivi `suivi-projet.html` reste commun.
