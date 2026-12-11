@@ -397,3 +397,10 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Demande de l'enseignant** : tous les blocs des modules Grove (capteurs et actionneurs) prennent le **bleu des modules du schéma de câblage** (#1565c0) : le lien entre le module branché et ses blocs se voit tout de suite. Catégories « Capteurs Grove » et « Actionneurs Grove » dans le même bleu.
 - Les couleurs appréciées sont reprises pour les autres catégories : **Démarrage en turquoise** (#07999b), **Logique en terracotta** (#d9774f) ; Contrôle (ocre) et Variables (framboise) inchangés.
 - Numéro de version des scripts changé (`?v=20261211d`). Rendu du thème à vérifier en ligne.
+
+## 11 décembre 2026 — Aimantation sur la grille
+
+- **Demande de l'enseignant** : caler les blocs sur la grille pour qu'ils s'alignent.
+- L'aimantation était déjà activée avec un pas de 20 px, trop fin pour que l'alignement se voie. Le pas passe à **40 px**, avec des points de grille plus visibles : en lâchant un groupe de blocs, son coin se cale sur le point le plus proche, et deux groupes s'alignent facilement.
+- Nouveau bouton **« Ranger »** (sous les boutons de zoom) : aligne tous les groupes de blocs en colonne, à gauche, sans chevauchement (fonction Blockly `cleanUp`, également disponible par clic droit « Nettoyer les blocs »).
+- À vérifier en ligne avec le vrai Blockly.
