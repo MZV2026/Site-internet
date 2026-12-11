@@ -97,3 +97,11 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 ## 11 décembre 2026 — Journal VAUBLOCKS séparé
 
 - **Demande de l'enseignant** : un journal propre à VAUBLOCKS. Ses 31 entrées (28 novembre → 11 décembre) sont déplacées sans réécriture dans `vaublocks/JOURNAL_VAUBLOCKS.md` ; ce journal garde le suivi global, Maquette Designer, les bilans et l'accueil, avec un renvoi en tête. Le tableau de suivi reste commun et donne les deux liens.
+
+## 11 décembre 2026 — Logo du portail redessiné d'après l'original
+
+- **Signalé par l'enseignant** (logo original fourni) : demi-cercles déformés et pistes électroniques visibles entre les deux demi-cercles.
+- Symbole redessiné dans le logo SVG du bandeau, sur les 8 pages qui l'utilisent (accueil, Systèmes intelligents et ses 4 sous-pages, Tutoriels, Maquette Designer) :
+  - deux vrais demi-anneaux de même rayon (64), chacun centré sur sa propre moitié, séparés par un espace de 5 unités, autour d'un trou circulaire (rayon 22, proportions de l'original) ; suppression du disque clair qui était posé par-dessus et déformait le trou ;
+  - les six pistes turquoise s'arrêtent au bord extérieur de chaque demi-cercle : plus rien dans l'espace central ni dans le trou ;
+  - couleurs, texte et séparateur inchangés.
