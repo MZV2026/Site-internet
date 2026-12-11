@@ -391,3 +391,9 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Demande de l'enseignant** : un journal propre à VAUBLOCKS. Les entrées VAUBLOCKS du 28 novembre au 11 décembre ont été déplacées de `JOURNAL_PROJET.md` vers ce fichier (`vaublocks/JOURNAL_VAUBLOCKS.md`), sans réécriture. Le journal du site garde ses propres entrées (suivi global, Maquette Designer, bilans, accueil) et renvoie ici pour VAUBLOCKS.
 - Bandeau de VAUBLOCKS (même jour) : pastille « Prototype en développement », liens « Aide » et « Espace Technologie » ; la tuile VAUBLOCKS de l'accueil ouvre l'application (détail dans le journal du site).
 - À partir de maintenant : les séances VAUBLOCKS sont notées ici ; le tableau de suivi `suivi-projet.html` reste commun.
+
+## 11 décembre 2026 — Blocs Grove au bleu des modules
+
+- **Demande de l'enseignant** : tous les blocs des modules Grove (capteurs et actionneurs) prennent le **bleu des modules du schéma de câblage** (#1565c0) : le lien entre le module branché et ses blocs se voit tout de suite. Catégories « Capteurs Grove » et « Actionneurs Grove » dans le même bleu.
+- Les couleurs appréciées sont reprises pour les autres catégories : **Démarrage en turquoise** (#07999b), **Logique en terracotta** (#d9774f) ; Contrôle (ocre) et Variables (framboise) inchangés.
+- Numéro de version des scripts changé (`?v=20261211d`). Rendu du thème à vérifier en ligne.
