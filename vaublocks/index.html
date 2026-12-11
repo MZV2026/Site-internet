@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261211e"></script>
+<script src="grove-modules.js?v=20261211f"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#faf8f5;--card:#fff;--line:#eee6dd;--teal:#07999b;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -30,9 +30,9 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:6px 18px;disp
 main{max-width:1500px;margin:auto;padding:16px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 button{border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:#f1ebe4;color:var(--ink)}button.primary{background:var(--teal);color:white}
 .status{color:var(--muted);font-size:13px;margin-left:auto}
-.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,.8fr);gap:12px}.panel{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 6px 16px rgba(70,48,39,.06)}
+.layout{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,.75fr);gap:12px}.panel{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 6px 16px rgba(70,48,39,.06)}
 .panel h2{font-size:15px;font-weight:600;margin:0;padding:12px 14px;background:#fffdfa;border-bottom:1px solid var(--line);color:var(--ink)}
-#blocklyDiv{height:640px;width:100%}.ws-wrap{position:relative}#wsTools{position:absolute;right:14px;bottom:18px;z-index:5;display:flex;flex-direction:column;gap:6px}#wsTools button{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid #d9d2ca;background:#fff;color:#49352f;box-shadow:0 2px 6px rgba(40,30,20,.12);cursor:pointer}#wsTools button:hover{background:#e3f1fb;color:#0e5d80}#wsTools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.ws-hint{font-size:12px;color:#8a7b72;margin:6px 2px 0}.side{display:flex;flex-direction:column;gap:12px}
+#blocklyDiv{height:640px;width:100%}.ws-wrap{position:relative}#wsTools{position:absolute;right:14px;bottom:18px;z-index:5;display:flex;flex-direction:column;gap:6px}#wsTools button{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid #d9d2ca;background:#fff;color:#49352f;box-shadow:0 2px 6px rgba(40,30,20,.12);cursor:pointer}#wsTools button:hover{background:#e3f1fb;color:#0e5d80}#wsTools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.ws-hint{font-size:12px;color:#8a7b72;margin:6px 2px 0}.panel.ws-full{position:fixed;inset:0;z-index:900;border-radius:0;margin:0;display:flex;flex-direction:column}.panel.ws-full .ws-wrap{flex:1;min-height:0}.panel.ws-full #blocklyDiv{height:100%}.panel.ws-full .ws-hint{margin:4px 12px 6px}body.ws-lock{overflow:hidden}#wsTools .ico-min{display:none}.ws-full #wsTools .ico-max{display:none}.ws-full #wsTools .ico-min{display:block}.side{display:flex;flex-direction:column;gap:12px}
 .config{padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,260px));column-gap:16px;row-gap:12px;align-items:end}
 .port-field{min-width:0;display:flex;flex-direction:column;align-self:stretch}
 .port-field label{min-height:3em;display:flex;align-items:flex-end;margin-bottom:6px}
@@ -42,7 +42,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 .wiring-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;padding:14px 14px 0}#wiring{flex:0 1 724px;min-width:0}#montage{padding:12px 14px 0}.montage-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px}.montage-bar label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);margin:0}.montage-bar select{width:auto;min-width:260px}.catalogue{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-top:10px}.cat-fam{position:relative;display:flex;flex-direction:column;gap:3px;margin:0;flex:1 1 140px;max-width:240px;min-width:0}.cat-fam>span{font-size:12px;color:var(--muted)}.cat-fam>span::first-letter{text-transform:uppercase}.cat-btn{width:100%;padding:7px 26px 7px 8px;font-size:13px;text-align:left;background:#e3f1fb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230e5d80' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center/10px;color:#0e5d80;border:1px solid #b9dbef;border-radius:8px;font-weight:600}.cat-btn[aria-expanded="true"]{border-color:#07999b}
 .cat-pop{position:absolute;top:100%;left:0;z-index:20;margin-top:4px;display:flex;flex-wrap:wrap;gap:10px;background:#fff;border:1px solid #d9d2ca;border-radius:10px;box-shadow:0 8px 24px rgba(40,30,20,.18);padding:8px;width:max-content;max-width:min(470px,calc(100vw - 28px))}.cat-list{list-style:none;margin:0;padding:0;min-width:190px;max-height:320px;overflow:auto}.cat-sub{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#a08f84;padding:8px 8px 2px}.cat-sub:first-child{padding-top:2px}.cat-item{display:block;width:100%;text-align:left;padding:6px 8px;font-size:13px;background:none;color:var(--ink);border:0;border-radius:6px;font-weight:500}.cat-item small{color:#9a928b;font-weight:400}.cat-item[aria-disabled]{color:#9a928b;cursor:default}.cat-item.on,.cat-item:focus-visible{background:#e3f1fb;outline:none}.cat-prev{flex:1 1 150px;min-width:150px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#faf8f5;border-radius:8px;padding:8px;font-size:13px;text-align:center}.cat-prev svg{max-width:100%;height:auto}.prev-none{color:#9a928b}@media (max-width:640px){.catalogue{position:relative}.cat-fam{position:static}.cat-pop{left:0;right:0;width:auto;max-width:none}.cat-list{flex:1 1 100%;max-height:240px}}
 .cat-count{font-size:12px;color:var(--muted);padding-bottom:8px}#portTable{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.inst-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.inst-row span{min-width:150px}.inst-row button{padding:6px 10px;font-size:12px}.wiring-side{flex:1 1 240px;font-size:13px}#wiringMsg{min-height:2.6em;margin:0 0 8px;color:var(--ink)}#unplug{display:flex;flex-direction:column;gap:6px;align-items:stretch}#wiring [tabindex]:focus{outline:none}#wiring [tabindex]:focus-visible rect{stroke:#07999b;stroke-width:.8}
-#code{margin:0;padding:16px;min-height:270px;max-height:420px;overflow:auto;background:var(--code-bg);color:var(--code-ink);font:12.5px/1.6 'JetBrains Mono',Consolas,'DejaVu Sans Mono',monospace;white-space:pre}#code .k{color:#7fd6d3;font-weight:600}#code .c{color:#9c8a7e}#code .w{color:#ffb4a2}#code .n{color:#e9c46a}
+#code{margin:0;padding:12px;min-height:240px;max-height:380px;overflow:auto;background:var(--code-bg);color:var(--code-ink);font:11px/1.5 'JetBrains Mono',Consolas,'DejaVu Sans Mono',monospace;white-space:pre}#code .k{color:#7fd6d3;font-weight:600}#code .c{color:#9c8a7e}#code .w{color:#ffb4a2}#code .n{color:#e9c46a}
 /* boîte à outils Blockly : rangées arrondies, police de la charte */
 .blocklyToolbox,.blocklyToolboxDiv{background:#fff!important;padding-top:6px}.blocklyTreeRow{border-radius:10px;margin:2px 6px!important;height:auto!important;padding:5px 6px!important}.blocklyTreeLabel{font:600 14px 'DM Sans',sans-serif!important}
 .code-actions{padding:10px;display:flex;gap:8px;border-top:1px solid var(--line)}
@@ -68,7 +68,8 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 <div class="config" id="portTable"></div><p class="note">L'élève branche chaque module sur le schéma, ou choisit le port dans les listes : les deux restent synchronisés. Les blocs bleus Grove proposés dépendent des modules du montage. VAUBLOCKS réutilise ensuite automatiquement ces ports dans les blocs et le code. Le contrôle des conflits sera renforcé avec le configurateur matériel.</p>
 </section>
 <div class="layout">
-<section class="panel"><h2><b class="num" aria-hidden="true">2</b>Programmation — glisse les blocs dans l'espace de travail</h2><div class="ws-wrap"><div id="blocklyDiv"></div><div id="wsTools" role="toolbar" aria-label="Affichage de l'espace de travail">
+<section class="panel" id="wsPanel"><h2><b class="num" aria-hidden="true">2</b>Programmation — glisse les blocs dans l'espace de travail</h2><div class="ws-wrap"><div id="blocklyDiv"></div><div id="wsTools" role="toolbar" aria-label="Affichage de l'espace de travail">
+<button type="button" data-ws="full" id="wsFull" title="Plein écran" aria-label="Plein écran" aria-pressed="false"><svg class="ico-max" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="ico-min" viewBox="0 0 24 24"><path d="M14 4v6h6M20 4l-6 6M10 20v-6H4M4 20l6-6"/></svg></button>
 <button type="button" data-ws="in" title="Agrandir les blocs" aria-label="Agrandir"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
 <button type="button" data-ws="out" title="Réduire les blocs" aria-label="Réduire"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button>
 <button type="button" data-ws="reset" title="Taille normale" aria-label="Taille normale"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><text x="12" y="15.2" font-size="7.5" text-anchor="middle" stroke="none" fill="currentColor" font-family="Arial" font-weight="700">1:1</text></svg></button>
@@ -162,6 +163,7 @@ relay:[['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s�
 servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à un angle compris entre 0 et 180°.',{input:'ANGLE',label:'à',suffix:'°',shadow:90}]],
 cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],['vb_cservo_stop','↻ arrêter','stmt','Arrête la rotation du servomoteur.']],
 disp4:[['vb_disp_num','🔢 afficher sur','stmt','Affiche un nombre entier de 0 à 9999 (les nombres à virgule sont tronqués).',{input:'NUM',label:'le nombre',suffix:'',shadow:1234}],
+['vb_disp_pos','🔢 afficher sur','stmt','Affiche un nombre seulement sur les chiffres choisis, sans toucher aux autres. À gauche ou à droite : de 0 à 99 (pratique pour un tableau de score, une équipe de chaque côté) ; un seul chiffre : de 0 à 9. Les chiffres sont numérotés de 1 à 4 de gauche à droite.',{pos:[['à gauche (chiffres 1-2)','L'],['à droite (chiffres 3-4)','R'],['sur le chiffre 1','1'],['sur le chiffre 2','2'],['sur le chiffre 3','3'],['sur le chiffre 4','4']],input:'NUM',label:'le nombre',suffix:'',shadow:0}],
 ['vb_disp_two','🔢 afficher sur','stmt','Affiche deux nombres de 0 à 99 séparés par deux points, par exemple des minutes et des secondes (12:34).',{input:'L',label:'',suffix:'',shadow:12,input2:'R',label2:':',shadow2:34}],
 ['vb_disp_clear','🔢 effacer','stmt','Éteint tous les chiffres de l\'afficheur.',{}],
 ['vb_disp_bright','🔢 luminosité de','stmt','Règle la luminosité des chiffres (prise en compte au prochain affichage).',{level:[['faible','0'],['moyenne','2'],['forte','7']]}]],
@@ -175,6 +177,7 @@ Blockly.Blocks[bt]={init(){
 const before=out==='Boolean';
 if(x){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
 if(x.level)d.appendField(new Blockly.FieldDropdown(x.level),'LEVEL');
+if(x.pos)d.appendField(new Blockly.FieldDropdown(x.pos),'POS');
 if(x.motor)d.appendField(new Blockly.FieldDropdown([['le moteur A','A'],['le moteur B','B'],['les deux moteurs','AB']]),'MOTOR');
 if(x.dir)d.appendField(new Blockly.FieldDropdown(Array.isArray(x.dir)?x.dir:[['dans le sens horaire','CW'],['dans le sens anti-horaire','CCW']]),'DIR');
 if(x.input){this.appendValueInput(x.input).setCheck('Number').appendField(x.label);if(x.input2)this.appendValueInput(x.input2).setCheck('Number').appendField(x.label2);if(x.suffix)this.appendDummyInput().appendField(x.suffix);this.setInputsInline(true);}
@@ -191,7 +194,11 @@ const ZOOM0=.9;
 const ws=Blockly.inject('blocklyDiv',{toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:40,length:4,colour:'#e3d8cc',snap:true},zoom:{controls:false,wheel:false,startScale:ZOOM0,maxScale:1.2,minScale:.7,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
 const wsZoom=d=>{if(ws.zoomCenter)ws.zoomCenter(d);};
 document.getElementById('wsTools').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(!b)return;const a=b.dataset.ws;
-if(a==='in')wsZoom(1);if(a==='out')wsZoom(-1);if(a==='reset'){ws.setScale(ZOOM0);ws.scrollCenter();}if(a==='center')ws.scrollCenter();if(a==='tidy'){ws.cleanUp();ws.scrollCenter();}});
+if(a==='in')wsZoom(1);if(a==='out')wsZoom(-1);if(a==='reset'){ws.setScale(ZOOM0);ws.scrollCenter();}if(a==='center')ws.scrollCenter();if(a==='tidy'){ws.cleanUp();ws.scrollCenter();}if(a==='full')wsFull();});
+// plein écran : l'espace de programmation recouvre la page (Échap ou le bouton pour revenir)
+function wsFull(on){const p=$('wsPanel');on=on===undefined?!p.classList.contains('ws-full'):on;p.classList.toggle('ws-full',on);document.body.classList.toggle('ws-lock',on);const b=$('wsFull');b.title=b.ariaLabel=on?'Quitter le plein écran':'Plein écran';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',on);if(Blockly.svgResize)Blockly.svgResize(ws);ws.scrollCenter();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('wsPanel').classList.contains('ws-full')&&!document.querySelector('.blocklyDropDownDiv[style*="display: block"],.blocklyWidgetDiv[style*="display: block"]'))wsFull(false);});
+window.VB_WSFULL=wsFull;
 if(window.ResizeObserver)new ResizeObserver(()=>{if(Blockly.svgResize)Blockly.svgResize(ws);}).observe($('blocklyDiv'));
 const stmt=(b,n)=>b&&b.getInputTargetBlock(n);
 // met à jour, dans chaque bloc bleu, le nom du module et la broche affichée dès que le câblage change
@@ -241,8 +248,9 @@ const c=valCode(b);return (b.type==='logic_compare'||/^\((digitalRead|analogRead
 function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}return s;}
 function codeBlock(b,ind){
 if(['vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
-if(['vb_disp_num','vb_disp_two','vb_disp_clear','vb_disp_bright'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// afficheur non branché\n';const a='afficheur_'+digitalPin(i.port);
+if(['vb_disp_num','vb_disp_pos','vb_disp_two','vb_disp_clear','vb_disp_bright'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// afficheur non branché\n';const a='afficheur_'+digitalPin(i.port);
 if(b.type==='vb_disp_num'){needs.dispNum=true;return ind+'afficherNombre('+a+', '+valCode(stmt(b,'NUM'))+');\n';}
+if(b.type==='vb_disp_pos'){needs.dispPos=true;const v=b.getFieldValue('POS')||'L',d=v==='L'?[0,2]:v==='R'?[2,2]:[+v-1,1];return ind+'afficherPosition('+a+', '+d[0]+', '+d[1]+', '+valCode(stmt(b,'NUM'))+');  // '+(d[1]===2?'chiffres '+(d[0]+1)+'-'+(d[0]+2):'chiffre '+(d[0]+1))+'\n';}
 if(b.type==='vb_disp_two'){needs.dispTwo=true;return ind+'afficherDeux('+a+', '+valCode(stmt(b,'L'))+', '+valCode(stmt(b,'R'))+');\n';}
 if(b.type==='vb_disp_clear')return ind+a+'.clearDisplay();\n';
 return ind+a+'.set('+(b.getFieldValue('LEVEL')||'2')+');  // luminosité 0 (faible) à 7 (forte)\n';}
@@ -292,6 +300,7 @@ if(ultras.length){head+='#include "Ultrasonic.h"  // bibliothèque Grove Ultraso
 const disps=plugged.filter(i=>i.type==='disp4'&&needs[i.uid]);
 if(disps.length){head+='#include "TM1637.h"  // bibliothèque Seeed « Grove 4-Digit Display » à installer\n';disps.forEach(i=>{const n=digitalPin(i.port);glob+='TM1637 afficheur_'+n+'('+n+', '+(+n+1)+');  // '+i.label+' : CLK = D'+n+', DIO = D'+(+n+1)+'\n';init+='  afficheur_'+n+'.init();\n  afficheur_'+n+'.set(BRIGHT_TYPICAL);\n';});
 if(needs.dispNum)glob+='\n// affiche un nombre entier de 0 à 9999, sans zéros inutiles à gauche\nvoid afficherNombre(TM1637 &a, long n) {\n  n = constrain(n, 0, 9999);\n  a.point(false);\n  for (int i = 3; i >= 0; i--) {\n    if (n == 0 && i < 3) a.display(i, 0x7f);  // position éteinte\n    else a.display(i, n % 10);\n    n = n / 10;\n  }\n}\n';
+if(needs.dispPos)glob+='\n// affiche un nombre sur nb chiffres à partir de la position debut (0 = chiffre de gauche), sans toucher aux autres\nvoid afficherPosition(TM1637 &a, int debut, int nb, long n) {\n  n = constrain(n, 0, nb == 2 ? 99 : 9);\n  for (int i = debut + nb - 1; i >= debut; i--) {\n    if (n == 0 && i < debut + nb - 1) a.display(i, 0x7f);  // zéro inutile éteint\n    else a.display(i, n % 10);\n    n = n / 10;\n  }\n}\n';
 if(needs.dispTwo)glob+='\n// affiche deux nombres de 0 à 99 séparés par deux points (exemple : 12:34)\nvoid afficherDeux(TM1637 &a, long g, long d) {\n  g = constrain(g, 0, 99);\n  d = constrain(d, 0, 99);\n  a.point(true);\n  a.display(0, g / 10);\n  a.display(1, g % 10);\n  a.display(2, d / 10);\n  a.display(3, d % 10);\n}\n';}
 const drivers=plugged.filter(i=>i.type==='mdrv'&&needs[i.uid]);
 if(drivers.length){head+='#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"  // bibliothèque Seeed Grove Motor Driver TB6612FNG à installer\n';glob+='MotorDriver moteurs;  // '+drivers[0].label+' (adresse I2C 0x14) ; moteurs alimentés par le bornier Power In (2,5 à 12 V)\n';init+='  Wire.begin();\n  moteurs.init();\n';}
@@ -353,7 +362,7 @@ function portsFor(kind){return Object.keys(CONN).filter(id=>CONN[id].kind===kind
 // recherche par échanges successifs de la disposition sans croisement la plus courte
 const SIDE_DIR={L:[-1,0],R:[1,0],T:[0,-1],B:[0,1]};
 // rotation : un module placé au-dessus (T) ou en dessous (B) du shield pivote pour présenter son connecteur au shield
-function rotOf(i,side){const t=TYPES[i.type];if(side==='T')return t.bottom?0:-90;if(side==='B')return t.bottom?180:90;return 0;}
+function rotOf(i,side){const t=TYPES[i.type];if(t.flat)return 0;if(side==='T')return t.bottom?0:-90;if(side==='B')return t.bottom?180:90;return 0;}
 function boxOf(i,side){const t=TYPES[i.type],r=rotOf(i,side);return Math.abs(r)===90?{w:t.h,h:t.w}:{w:t.w,h:t.h};}
 function placeGeom(i,side,x,y){const t=TYPES[i.type],r=rotOf(i,side),bx=boxOf(i,side),H=(cx,cy)=>({cx,cy,w:10.4,h:5.4}),V=(cx,cy)=>({cx,cy,w:5.4,h:10.4});
 const g={x,y,side,rot:r,bw:bx.w,bh:bx.h,flip:false,labelAbove:side==='T'||(r===0&&!!t.bottom)};
@@ -374,8 +383,8 @@ const geo={};let y=SH.y-2;
 cfg.L.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'L',SH.x-14-t.w,y);y+=t.h+(t.bottom?14:11);});
 y=SH.y-2;cfg.R.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'R',SH.x+SH.w+14,y);y+=t.h+(t.bottom?14:11);});
 // au-dessus / en dessous : chaque module occupe la largeur de son nom si celui-ci est plus large que lui
-let x=SH.x;cfg.T.forEach(i=>{const b=boxOf(i,'T'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'T',x+(sl-b.w)/2,SH.y-14-b.h);x+=sl+6;});
-x=SH.x;cfg.B.forEach(i=>{const b=boxOf(i,'B'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'B',x+(sl-b.w)/2,SH.y+SH.h+14);x+=sl+6;});
+let x=SH.x;cfg.T.forEach(i=>{if(TYPES[i.type].flat)x+=12;const b=boxOf(i,'T'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'T',x+(sl-b.w)/2,SH.y-14-b.h);x+=sl+6;});
+x=SH.x;cfg.B.forEach(i=>{if(TYPES[i.type].flat)x+=12;const b=boxOf(i,'B'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'B',x+(sl-b.w)/2,SH.y+SH.h+14);x+=sl+6;});
 const all=[].concat(cfg.L,cfg.R,cfg.T,cfg.B),pts=all.map(i=>cablePoints(cableCtrl(i,geo[i.uid])));let cross=0,len=0;
 for(let a=0;a<pts.length;a++){for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;for(let s=0;s<pts[a].length-1;s++)len+=Math.hypot(pts[a][s+1][0]-pts[a][s][0],pts[a][s+1][1]-pts[a][s][1]);}
 // préférence de l'enseignant : le télémètre à ultrasons se place au-dessus du shield

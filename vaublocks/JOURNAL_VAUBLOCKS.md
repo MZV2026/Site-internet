@@ -404,3 +404,13 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - L'aimantation était déjà activée avec un pas de 20 px, trop fin pour que l'alignement se voie. Le pas passe à **40 px**, avec des points de grille plus visibles : en lâchant un groupe de blocs, son coin se cale sur le point le plus proche, et deux groupes s'alignent facilement.
 - Nouveau bouton **« Ranger »** (sous les boutons de zoom) : aligne tous les groupes de blocs en colonne, à gauche, sans chevauchement (fonction Blockly `cleanUp`, également disponible par clic droit « Nettoyer les blocs »).
 - À vérifier en ligne avec le vrai Blockly.
+
+## 11 décembre 2026 — Afficheur horizontal, choix des chiffres, plein écran
+
+- **Les 4 blocs de l'afficheur sont validés par l'enseignant.**
+- **Afficheur à l'horizontale** (demande de l'enseignant, pour la lecture) : dans le schéma de câblage, l'afficheur n'est plus tourné d'un quart de tour au-dessus du shield ; il reste à plat, chiffres lisibles, et le câble arrive par la gauche, là où se trouve son connecteur sur le dessin (propriété `flat` dans `grove-modules.js`). Vérifié : 0 croisement avec DEL et buzzer, et toujours 0 sur les 15 montages à 11 modules.
+- **Choix des chiffres** (exemple de l'enseignant : tableau de score, deux chiffres par équipe) : nouveau bloc « 🔢 afficher sur [afficheur] [à gauche (chiffres 1-2) / à droite (chiffres 3-4) / sur le chiffre 1…4] le nombre [ ] ». Il n'efface pas les autres chiffres. 0 à 99 sur deux chiffres, 0 à 9 sur un seul ; le zéro inutile est éteint (3 s'affiche « ␣3 »). Code : fonction `afficherPosition(afficheur, début, nb, n)`. Le bloc « deux nombres » (12:34) reste disponible pour afficher les deux scores d'un coup avec les deux points.
+- **Console C++** : colonne plus étroite (la zone des blocs passe d'environ 67 % à 75 % de la largeur), police du code 12,5 → 11 px.
+- **Plein écran** : nouveau bouton en haut des outils de l'espace de travail ; la zone des blocs recouvre toute la page, retour par le même bouton ou la touche Échap. Fait en CSS (et non avec l'API plein écran du navigateur) pour que les menus déroulants des blocs restent visibles.
+- Version des scripts : `?v=20261211f`.
+- Tests : générateur 27/27 (cas 27 complété), code de l'afficheur compilé sans erreur (g++ avec bibliothèques simulées) ; navigateur : afficheur plus large que haut, plein écran 1017 px de haut pour une fenêtre de 1100, retour par Échap, aucune erreur JavaScript. **À vérifier en ligne avec le vrai Blockly** ; non testé sur carte.

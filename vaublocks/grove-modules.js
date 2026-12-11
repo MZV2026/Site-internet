@@ -16,7 +16,7 @@ relay:{name:'Relais',ref:'103020005',kind:'D',w:42,h:20,dir:'out',cat:'Actionneu
 servo:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 // afficheur 4 digits (TM1637) : 42 × 24 × 14 mm (wiki Seeed), CLK = Dn (fil jaune), DIO = Dn+1 (fil blanc)
-disp4:{name:'Afficheur 4 digits',ref:'104030003',kind:'D',w:42,h:24,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true},
+disp4:{name:'Afficheur 4 digits',ref:'104030003',kind:'D',w:42,h:24,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true,flat:true},  // flat : toujours affiché à l'horizontale (lisible), câble par la gauche
 // commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
 mdrv:{name:'Contrôleur de 2 moteurs (I²C)',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
 // relais qui commande une pompe PM3V alimentée par 2 piles AA (3 V) : le dessin montre tout le circuit de puissance

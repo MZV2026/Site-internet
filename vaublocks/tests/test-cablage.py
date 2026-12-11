@@ -7,7 +7,7 @@ STUB = """
 window.Blockly={Msg:{},Blocks:{},setLocale(){},Themes:{Zelos:{}},Theme:{defineTheme:()=>({})},
 FieldDropdown:class{constructor(o){this.o=o}},FieldLabel:class{constructor(t){this.t=t}},Events:{isEnabled:()=>true,disable(){},enable(){}},svgResize(){},
 defineBlocksWithJsonArray(){},
-inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},updateToolbox(t){window.__toolbox=t;}};}};
+inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},updateToolbox(t){window.__toolbox=t;},scrollCenter(){}};}};
 """
 def add(pg, t):
     # ajoute un module : ouvrir le menu de sa famille puis cliquer sur son nom
@@ -160,7 +160,19 @@ with sync_playwright() as p:
     res["catégorie Variables en dernier"] = [c["name"] for c in pg.evaluate("window.__toolbox").get("contents")][-1]
     pg.goto(page_path.as_uri()); add(pg, "disp4")
     tb = json.dumps(pg.evaluate("window.__toolbox"))
-    res["afficheur 4 digits : blocs"] = [x for x in ["vb_disp_num", "vb_disp_two", "vb_disp_clear", "vb_disp_bright"] if x in tb]
+    res["afficheur 4 digits : blocs"] = [x for x in ["vb_disp_num", "vb_disp_pos", "vb_disp_two", "vb_disp_clear", "vb_disp_bright"] if x in tb]
+    add(pg, "led"); add(pg, "buzzer")
+    for k, port in enumerate(["D2", "D4", "D5"]):
+        pg.click('[data-mod="%s"]' % pg.evaluate("()=>VB_TEST.insts()[%d].uid" % k)); pg.click('[data-conn="%s"]' % port)
+    res["afficheur horizontal (largeur > hauteur)"] = pg.evaluate("()=>{const r=document.querySelector('[data-mod=\"'+VB_TEST.insts().find(i=>i.type==='disp4').uid+'\"] rect[fill=\"#1565c0\"]').getBoundingClientRect();return Math.round(r.width)+' x '+Math.round(r.height)+' -> '+(r.width>r.height);}")
+    res["croisements (afficheur + DEL + buzzer)"] = pg.get_attribute("#wiring svg", "data-crossings")
+    pg.locator("#wiring svg").screenshot(path="afficheur-horizontal.png")
+    vh = pg.evaluate("innerHeight"); pg.click('[data-ws="full"]')
+    res["plein écran : hauteur zone blocs / fenêtre"] = pg.evaluate("()=>Math.round(document.getElementById('blocklyDiv').getBoundingClientRect().height)+' / '+innerHeight")
+    pg.screenshot(path="plein-ecran.png")
+    pg.keyboard.press("Escape")
+    res["plein écran : retour par Échap"] = pg.evaluate("()=>!document.getElementById('wsPanel').classList.contains('ws-full')&&!document.body.classList.contains('ws-lock')")
+    pg.screenshot(path="mode-normal.png", full_page=True)
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
     b.close()
