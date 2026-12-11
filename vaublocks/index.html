@@ -3,18 +3,23 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VAUBLOCKS · Prototype d'intégration Grove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261211b"></script>
+<script src="grove-modules.js?v=20261211c"></script>
 <style>
-:root{--ink:#302d2b;--muted:#77716c;--paper:#f7f5f1;--card:#fff;--line:#e7e1da;--teal:#078f91;--green:#287a58}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+:root{--ink:#3b2a24;--muted:#8a7b72;--paper:#faf8f5;--card:#fff;--line:#eee6dd;--teal:#07999b;--green:#287a58;
+/* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
+--c-dem:#49352f;--c-capt:#07999b;--c-act:#d9774f;--c-log:#6c63b5;--c-ctl:#c99a2a;--c-var:#b4537a;--code-bg:#2b211d;--code-ink:#f1e7dc}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 'DM Sans',Arial,sans-serif}
+h1,h2,h3,.step,.panel h2{font-family:Poppins,'DM Sans',sans-serif}button,select,input{font-family:inherit}
 header{background:#fff;border-bottom:1px solid var(--line);padding:6px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:0}
 .brand img{display:block;width:min(350px,100%);height:auto;max-height:112px;object-fit:contain}.header-brand{display:flex;align-items:center;gap:14px;min-width:0}.sub{font-size:12px;color:var(--muted)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
-.step{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:9px;font-weight:700}
-.step b,.panel h2 .num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1686b5;color:#fff;flex:none;font-weight:700}
+.step{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:14px;font-weight:600;box-shadow:0 4px 12px rgba(70,48,39,.06)}
+.step b,.panel h2 .num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;flex:none;font-weight:700}
 .panel h2{display:flex;align-items:center;gap:10px}
 .step small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
 .modebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:9px}
@@ -22,10 +27,10 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:6px 18px;disp
 .config-wide{margin-bottom:12px}.config-wide .config{grid-template-columns:repeat(2,minmax(0,260px));align-items:end}
 @media(max-width:720px){header{padding:6px 12px}.header-brand{display:flex;align-items:center;gap:10px}.brand img{width:min(250px,100%);max-height:78px}.header-brand .sub{margin-top:8px}.steps{grid-template-columns:1fr}.modebar .hint{width:100%;margin-left:0}}
 main{max-width:1500px;margin:auto;padding:16px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-button{border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:pointer;background:#e9e5df;color:var(--ink)}button.primary{background:var(--teal);color:white}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:#f1ebe4;color:var(--ink)}button.primary{background:var(--teal);color:white}
 .status{color:var(--muted);font-size:13px;margin-left:auto}
-.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,.8fr);gap:12px}.panel{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
-.panel h2{font-size:15px;margin:0;padding:12px 14px;background:#faf9f7;border-bottom:1px solid var(--line)}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,.8fr);gap:12px}.panel{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 6px 16px rgba(70,48,39,.06)}
+.panel h2{font-size:15px;font-weight:600;margin:0;padding:12px 14px;background:#fffdfa;border-bottom:1px solid var(--line);color:var(--ink)}
 #blocklyDiv{height:640px;width:100%}.ws-wrap{position:relative}#wsTools{position:absolute;right:14px;bottom:18px;z-index:5;display:flex;flex-direction:column;gap:6px}#wsTools button{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid #d9d2ca;background:#fff;color:#49352f;box-shadow:0 2px 6px rgba(40,30,20,.12);cursor:pointer}#wsTools button:hover{background:#e3f1fb;color:#0e5d80}#wsTools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.ws-hint{font-size:12px;color:#8a7b72;margin:6px 2px 0}.side{display:flex;flex-direction:column;gap:12px}
 .config{padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,260px));column-gap:16px;row-gap:12px;align-items:end}
 .port-field{min-width:0;display:flex;flex-direction:column;align-self:stretch}
@@ -36,7 +41,9 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 .wiring-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;padding:14px 14px 0}#wiring{flex:0 1 724px;min-width:0}#montage{padding:12px 14px 0}.montage-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px}.montage-bar label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);margin:0}.montage-bar select{width:auto;min-width:260px}.catalogue{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-top:10px}.cat-fam{position:relative;display:flex;flex-direction:column;gap:3px;margin:0;flex:1 1 140px;max-width:240px;min-width:0}.cat-fam>span{font-size:12px;color:var(--muted)}.cat-fam>span::first-letter{text-transform:uppercase}.cat-btn{width:100%;padding:7px 26px 7px 8px;font-size:13px;text-align:left;background:#e3f1fb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230e5d80' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center/10px;color:#0e5d80;border:1px solid #b9dbef;border-radius:8px;font-weight:600}.cat-btn[aria-expanded="true"]{border-color:#07999b}
 .cat-pop{position:absolute;top:100%;left:0;z-index:20;margin-top:4px;display:flex;flex-wrap:wrap;gap:10px;background:#fff;border:1px solid #d9d2ca;border-radius:10px;box-shadow:0 8px 24px rgba(40,30,20,.18);padding:8px;width:max-content;max-width:min(470px,calc(100vw - 28px))}.cat-list{list-style:none;margin:0;padding:0;min-width:190px;max-height:320px;overflow:auto}.cat-sub{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#a08f84;padding:8px 8px 2px}.cat-sub:first-child{padding-top:2px}.cat-item{display:block;width:100%;text-align:left;padding:6px 8px;font-size:13px;background:none;color:var(--ink);border:0;border-radius:6px;font-weight:500}.cat-item small{color:#9a928b;font-weight:400}.cat-item[aria-disabled]{color:#9a928b;cursor:default}.cat-item.on,.cat-item:focus-visible{background:#e3f1fb;outline:none}.cat-prev{flex:1 1 150px;min-width:150px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#faf8f5;border-radius:8px;padding:8px;font-size:13px;text-align:center}.cat-prev svg{max-width:100%;height:auto}.prev-none{color:#9a928b}@media (max-width:640px){.catalogue{position:relative}.cat-fam{position:static}.cat-pop{left:0;right:0;width:auto;max-width:none}.cat-list{flex:1 1 100%;max-height:240px}}
 .cat-count{font-size:12px;color:var(--muted);padding-bottom:8px}#portTable{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.inst-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.inst-row span{min-width:150px}.inst-row button{padding:6px 10px;font-size:12px}.wiring-side{flex:1 1 240px;font-size:13px}#wiringMsg{min-height:2.6em;margin:0 0 8px;color:var(--ink)}#unplug{display:flex;flex-direction:column;gap:6px;align-items:stretch}#wiring [tabindex]:focus{outline:none}#wiring [tabindex]:focus-visible rect{stroke:#07999b;stroke-width:.8}
-#code{margin:0;padding:14px;min-height:270px;max-height:420px;overflow:auto;background:#202a32;color:#e6f0f3;font:12px/1.55 Consolas,monospace;white-space:pre}
+#code{margin:0;padding:16px;min-height:270px;max-height:420px;overflow:auto;background:var(--code-bg);color:var(--code-ink);font:12.5px/1.6 'JetBrains Mono',Consolas,'DejaVu Sans Mono',monospace;white-space:pre}#code .k{color:#7fd6d3;font-weight:600}#code .c{color:#9c8a7e}#code .w{color:#ffb4a2}#code .n{color:#e9c46a}
+/* boîte à outils Blockly : rangées arrondies, police de la charte */
+.blocklyToolbox,.blocklyToolboxDiv{background:#fff!important;padding-top:6px}.blocklyTreeRow{border-radius:10px;margin:2px 6px!important;height:auto!important;padding:5px 6px!important}.blocklyTreeLabel{font:600 14px 'DM Sans',sans-serif!important}
 .code-actions{padding:10px;display:flex;gap:8px;border-top:1px solid var(--line)}
 .info{padding:14px;font-size:13px;color:var(--muted)}
 @media(max-width:900px){.layout{grid-template-columns:1fr}#blocklyDiv{height:540px}.status{margin-left:0}}
@@ -70,9 +77,9 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 </div></div>
 </main>
 <xml id="toolbox" style="display:none">
-<category name="Démarrage" categorystyle="logic_category"><block type="vb_setup"></block><block type="vb_loop"></block></category>
-<category name="Capteurs Grove" categorystyle="grove_category"><block type="vb_light_read"></block></category>
-<category name="DEL Grove" categorystyle="grove_category"><block type="vb_led_on"></block><block type="vb_led_off"></block></category>
+<category name="Démarrage" categorystyle="start_category"><block type="vb_setup"></block><block type="vb_loop"></block></category>
+<category name="Capteurs Grove" categorystyle="capteur_category"><block type="vb_light_read"></block></category>
+<category name="Actionneurs Grove" categorystyle="actionneur_category"><block type="vb_led_on"></block><block type="vb_led_off"></block></category>
 <category name="Logique" categorystyle="logic_category"><block type="controls_if"></block><block type="logic_compare"></block><block type="logic_boolean"></block><block type="math_number"></block></category>
 <category name="Contrôle" categorystyle="loop_category"><block type="vb_delay"></block></category>
 <category name="Variables" categorystyle="variable_category" custom="VARIABLE"></category>
@@ -82,11 +89,17 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 'use strict';const $=id=>document.getElementById(id);
 if(!window.Blockly){$('status').textContent='Blockly ne se charge pas : vérifie la connexion Internet.';return;}
 Blockly.setLocale(Blockly.Msg);
-const vaublocksTheme=Blockly.Theme.defineTheme('vaublocksTheme',{base:Blockly.Themes.Zelos,categoryStyles:{grove_category:{colour:'#1686b5'}},blockStyles:{grove_blocks:{colourPrimary:'#1686b5',colourSecondary:'#14769f',colourTertiary:'#0e5d80'}}});
+// thème Blockly de la charte B « VAUBAN modernisé » (couleurs du site adoucies, police DM Sans)
+const VB_COL={start:['#49352f','#6b5148','#2f211c'],capteur:['#07999b','#2fb3b1','#067777'],actionneur:['#d9774f','#e8987a','#b05a36'],logic:['#6c63b5','#8c84cc','#4f4796'],math:['#6c63b5','#8c84cc','#4f4796'],loop:['#c99a2a','#ddb859','#9f7816'],variable:['#b4537a','#cb7a98','#8f3c5d']};
+const vbBlockStyles={},vbCatStyles={};Object.keys(VB_COL).forEach(k=>{const [p,s2,t]=VB_COL[k];vbBlockStyles[k+'_blocks']={colourPrimary:p,colourSecondary:s2,colourTertiary:t};vbCatStyles[k+'_category']={colour:p};});
+vbBlockStyles.grove_blocks=vbBlockStyles.capteur_blocks;vbCatStyles.grove_category=vbCatStyles.capteur_category;
+const vaublocksTheme=Blockly.Theme.defineTheme('vaublocksTheme',{base:Blockly.Themes.Zelos,blockStyles:vbBlockStyles,categoryStyles:vbCatStyles,
+componentStyles:{workspaceBackgroundColour:'#fffdfa',toolboxBackgroundColour:'#ffffff',toolboxForegroundColour:'#3b2a24',flyoutBackgroundColour:'#f6f1eb',flyoutForegroundColour:'#3b2a24',flyoutOpacity:1,scrollbarColour:'#d9cfc5',insertionMarkerColour:'#07999b',insertionMarkerOpacity:.35,cursorColour:'#07999b'},
+fontStyle:{family:"'DM Sans', Arial, sans-serif",weight:'600',size:12}});
 Blockly.defineBlocksWithJsonArray([
-{type:'vb_setup',message0:'Au démarrage de la carte',message1:'faire %1',args1:[{type:'input_statement',name:'DO'}],colour:145,tooltip:'Instructions exécutées une seule fois au démarrage.',hat:'cap'},
-{type:'vb_loop',message0:'Répéter indéfiniment %1',args0:[{type:'input_statement',name:'DO'}],colour:145,tooltip:'Instructions répétées en continu.',hat:'cap'},
-{type:'vb_delay',message0:'attendre %1 ms',args0:[{type:'field_number',name:'MS',value:100,min:0,max:60000,precision:10}],previousStatement:null,nextStatement:null,colour:45}
+{type:'vb_setup',message0:'Au démarrage de la carte',message1:'faire %1',args1:[{type:'input_statement',name:'DO'}],style:'start_blocks',tooltip:'Instructions exécutées une seule fois au démarrage.',hat:'cap'},
+{type:'vb_loop',message0:'Répéter indéfiniment %1',args0:[{type:'input_statement',name:'DO'}],style:'start_blocks',tooltip:'Instructions répétées en continu.',hat:'cap'},
+{type:'vb_delay',message0:'attendre %1 ms',args0:[{type:'field_number',name:'MS',value:100,min:0,max:60000,precision:10}],previousStatement:null,nextStatement:null,style:'loop_blocks'}
 ]);
 // --- modules Grove : catalogue, blocs et instances ---
 // Formats et références : fiches fabricant / distributeurs (voir JOURNAL_PROJET.md). Dimensions en mm.
@@ -160,16 +173,16 @@ if(x.level)d.appendField(new Blockly.FieldDropdown(x.level),'LEVEL');
 if(x.motor)d.appendField(new Blockly.FieldDropdown([['le moteur A','A'],['le moteur B','B'],['les deux moteurs','AB']]),'MOTOR');
 if(x.dir)d.appendField(new Blockly.FieldDropdown(Array.isArray(x.dir)?x.dir:[['dans le sens horaire','CW'],['dans le sens anti-horaire','CCW']]),'DIR');
 if(x.input){this.appendValueInput(x.input).setCheck('Number').appendField(x.label);if(x.input2)this.appendValueInput(x.input2).setCheck('Number').appendField(x.label2);if(x.suffix)this.appendDummyInput().appendField(x.suffix);this.setInputsInline(true);}
-this.setPreviousStatement(true);this.setNextStatement(true);this.setStyle('grove_blocks');this.setTooltip(tip);return;}
+this.setPreviousStatement(true);this.setNextStatement(true);this.setStyle(TYPES[type].cat==='Capteurs Grove'?'capteur_blocks':'actionneur_blocks');this.setTooltip(tip);return;}
 if(before)this.appendDummyInput().appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT').appendField(text);
 else this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
 if(out==='stmt'){this.setPreviousStatement(true);this.setNextStatement(true);}else this.setOutput(true,out);
-this.setStyle('grove_blocks');this.setTooltip(tip);}};
+this.setStyle(TYPES[type].cat==='Capteurs Grove'?'capteur_blocks':'actionneur_blocks');this.setTooltip(tip);}};
 }));
 // --- fin modules Grove ---
 // zoom stable : pas de zoom à la molette ni au pavé tactile (la molette fait défiler) ; commandes du zoom en boutons nets (voir #wsTools)
 const ZOOM0=.9;
-const ws=Blockly.inject('blocklyDiv',{toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:20,length:3,colour:'#e6e0d9',snap:true},zoom:{controls:false,wheel:false,startScale:ZOOM0,maxScale:1.2,minScale:.7,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
+const ws=Blockly.inject('blocklyDiv',{toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:20,length:2,colour:'#ece3d9',snap:true},zoom:{controls:false,wheel:false,startScale:ZOOM0,maxScale:1.2,minScale:.7,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
 const wsZoom=d=>{if(ws.zoomCenter)ws.zoomCenter(d);};
 document.getElementById('wsTools').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(!b)return;const a=b.dataset.ws;
 if(a==='in')wsZoom(1);if(a==='out')wsZoom(-1);if(a==='reset'){ws.setScale(ZOOM0);ws.scrollCenter();}if(a==='center')ws.scrollCenter();});
@@ -252,6 +265,11 @@ return s+'\n';
 }
 warn('Le bloc « '+b.type+' » n\'est pas encore traduit en code.');return ind+'// bloc non traduit : '+b.type+'\n';
 }
+// coloration simple du code C++ (mots-clés, commentaires, avertissements, nombres)
+function colorCode(t){const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+return t.split('\n').map(l=>{const i=l.indexOf('//');const code=i>=0?l.slice(0,i):l,com=i>=0?l.slice(i):'';
+const c=esc(code).replace(/\b(void|if|else|for|while|return|int|long|float|bool|true|false|const)\b|(#include)|\b(\d+(?:\.\d+)?)\b/g,(m,k,inc,n)=>k||inc?'<span class="k">'+m+'</span>':'<span class="n">'+m+'</span>');
+return c+(com?'<span class="'+(/ATTENTION/.test(com)?'w':'c')+'">'+esc(com)+'</span>':'');}).join('\n');}
 function generate(show=true){
 syncLabels();warnings=[];needs={};varInfo={};
 const tops=ws.getTopBlocks(true),setups=tops.filter(b=>b.type==='vb_setup'),loops=tops.filter(b=>b.type==='vb_loop');
@@ -280,7 +298,7 @@ plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra'&&!TYPES[i.type
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
 const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':TYPES[i.type].kind==='I'?' (bus I2C : SDA = A4, SCL = A5)':'')).join(', ')+'\n':'';
 const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// Arduino Uno R3 + Grove Base Shield V2.1\n'+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
-$('code').textContent=code;
+$('code').innerHTML=colorCode(code);
 if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
 else if(show)$('status').textContent='Code généré · '+ws.getAllBlocks(false).length+' blocs';
 return code;
@@ -483,8 +501,8 @@ $('montage').innerHTML=h;
 }
 function refreshToolbox(){
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
-['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:'grove_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
-ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'logic_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:[{kind:'block',type:'vb_delay'}]},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
+['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
+ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:[{kind:'block',type:'vb_delay'}]},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
 }
 function refreshAll(){relabel();if(montageMode==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();generate(false);}
 $('wiring').addEventListener('click',wiringClick);

@@ -441,3 +441,14 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Éditeur de blocs stabilisé** (signalé : icônes floues, taille des blocs instable) : le zoom à la molette et au pavé tactile est désactivé (la molette fait défiler) ; zoom limité entre 70 % et 120 % ; les icônes floues de Blockly (images) sont remplacées par quatre boutons nets : agrandir, réduire, taille normale, recentrer ; redimensionnement suivi automatiquement. Corbeille retirée : pour supprimer un bloc, le glisser sur la liste des catégories ou appuyer sur Suppr (rappel sous l'éditeur).
 - **Catégorie Variables placée en dernier** dans la boîte à outils.
 - Tests : générateur 27/27 (afficheur, syntaxe C++ vérifiée avec une bibliothèque simulée) ; navigateur : broche du bloc DEL D4 → D3 suivie, Variables en dernier, blocs de l'afficheur proposés, aucun croisement, aucune erreur JavaScript. **Non testé avec le vrai Blockly ni sur carte** : à vérifier en ligne (boutons de zoom, étiquette de broche).
+
+## 11 décembre 2026 — Charte B « VAUBAN modernisé » appliquée à VAUBLOCKS ; cotes de l'afficheur confirmées
+
+- **Choix de l'enseignant : planche B** (parmi 4 planches proposées : A Atelier clair, B VAUBAN modernisé, C Façon Scratch, D Mode sombre).
+- Appliqué à `vaublocks/index.html` :
+  - polices Poppins (titres) et DM Sans (texte et blocs), chargées depuis Google Fonts ;
+  - couleurs des catégories de blocs : Démarrage brun #49352f, Capteurs Grove turquoise #07999b, Actionneurs Grove terracotta #d9774f, Logique violet #6c63b5, Contrôle ocre #c99a2a, Variables framboise #b4537a (thème Blockly : styles de blocs et de catégories, fond de l'espace de travail crème, insertion turquoise) ; les capteurs et les actionneurs Grove ont désormais deux couleurs distinctes ;
+  - page : fond papier, cartes arrondies et ombrées, pastilles turquoise ;
+  - code : fond brun foncé, coloration des mots-clés, nombres, commentaires et avertissements.
+- **Afficheur 4 digits** : cotes confirmées par l'enseignant sur la fiche Gotronic : 42 (longueur) × 24 (largeur) × 14 (hauteur) mm, comme le dessin.
+- Tests : générateur 27/27 ; navigateur conformes, aucune erreur JavaScript. **Rendu du thème Blockly à vérifier en ligne** (non visible avec le Blockly simulé des tests).

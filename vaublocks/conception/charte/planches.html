@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9e6e2;font-family:Inter,sans-serif}
+.board{width:1200px;height:760px;margin:0 0 20px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.top{display:flex;align-items:center;gap:18px;padding:14px 22px}
+.logo{font-weight:800;font-size:22px;letter-spacing:.02em}
+.steps{display:flex;gap:8px;margin-left:12px}
+.steps span{font-size:13px;padding:6px 12px;border-radius:999px}
+.title{margin-left:auto;font-size:13px;opacity:.75}
+.main{display:grid;grid-template-columns:190px 1fr 330px;gap:14px;padding:0 22px 14px;min-height:0}
+.tb{border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;gap:4px}
+.cat{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600}
+.cat i{width:14px;height:14px;border-radius:50%;flex:none}
+.wsp{border-radius:16px;position:relative;overflow:hidden;padding:26px 28px}
+.code{border-radius:16px;padding:16px 18px;font-size:12.5px;line-height:1.55;white-space:pre;overflow:hidden}
+.code b{font-weight:600}
+.blk{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:22px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.hat{border-radius:22px 22px 14px 14px;padding-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-weight:600;font-size:14px}
+.num{background:#fff;color:#333;border-radius:999px;padding:3px 10px;font-weight:600}
+.cblk{display:inline-block;border-radius:22px;padding:0 0 12px 0;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.cblk>.head{padding:10px 14px;font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center}
+.cblk>.inner{margin-left:22px;padding:6px 10px 6px 0;border-radius:0 0 0 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.stack{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.foot{display:flex;align-items:center;gap:26px;padding:12px 22px 16px}
+.sw{display:flex;gap:8px;align-items:center}
+.sw div{width:46px;height:46px;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;font-size:9px;padding-bottom:3px;color:#fff;font-weight:600}
+.spec{font-size:13px;line-height:1.35}
+.spec strong{font-size:22px;display:block}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.tools{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+.tools span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;font-weight:700}
+</style></head><body><div id="out"></div>
+<script>
+const B=[
+{id:'A',nom:'A · Atelier clair',font:'Inter',codeFont:'DejaVu Sans Mono',desc:'Inter, blanc et gris bleuté, couleurs franches mais douces ; code sur fond ardoise.',
+ bg:'#f4f6f9',top:'#ffffff',ink:'#0f172a',muted:'#64748b',panel:'#ffffff',ws:'#ffffff',grid:'#e8edf3',stepOn:'#4f46e5',stepOff:'#eef2ff',stepOffInk:'#4f46e5',
+ code:'#0f172a',codeInk:'#e2e8f0',kw:'#93c5fd',cm:'#64748b',
+ c:{dem:'#4f46e5',capt:'#0ea5a4',act:'#f97316',log:'#8b5cf6',ctl:'#eab308',var:'#ec4899'}},
+{id:'B',nom:'B · VAUBAN modernisé',font:'Poppins',codeFont:'DejaVu Sans Mono',desc:'Poppins (titres) et DM Sans, couleurs du site (brun, turquoise, sable) adoucies.',
+ bg:'#faf8f5',top:'#ffffff',ink:'#3b2a24',muted:'#8a7b72',panel:'#ffffff',ws:'#fffdfa',grid:'#efe7de',stepOn:'#07999b',stepOff:'#e6f4f3',stepOffInk:'#07807f',
+ code:'#2b211d',codeInk:'#f1e7dc',kw:'#7fd6d3',cm:'#9c8a7e',body:'DM Sans',
+ c:{dem:'#49352f',capt:'#07999b',act:'#d9774f',log:'#6c63b5',ctl:'#c99a2a',var:'#b4537a'}},
+{id:'C',nom:'C · Façon Scratch',font:'Fira Sans',codeFont:'DejaVu Sans Mono',desc:'Fira Sans et les couleurs que les élèves connaissent déjà dans Scratch (repères immédiats).',
+ bg:'#f2f5fa',top:'#ffffff',ink:'#24324a',muted:'#6b7a90',panel:'#ffffff',ws:'#f9fbfe',grid:'#e4eaf3',stepOn:'#4c97ff',stepOff:'#e9f2ff',stepOffInk:'#3373cc',
+ code:'#1e2a3d',codeInk:'#e6edf7',kw:'#ffbf00',cm:'#7a8aa3',
+ c:{dem:'#ffab19',capt:'#5cb1d6',act:'#4c97ff',log:'#59c059',ctl:'#ffbf00',var:'#ff8c1a'}},
+{id:'D',nom:'D · Mode sombre',font:'Inter',codeFont:'DejaVu Sans Mono',desc:'Inter sur fond sombre, couleurs vives et lumineuses : moderne, repose les yeux, à tester au vidéoprojecteur.',
+ bg:'#0b1220',top:'#0f172a',ink:'#e5e7eb',muted:'#94a3b8',panel:'#111a2e',ws:'#0f172a',grid:'#1c2740',stepOn:'#22d3ee',stepOff:'#16213a',stepOffInk:'#67e8f9',
+ code:'#060b16',codeInk:'#e5e7eb',kw:'#22d3ee',cm:'#64748b',
+ c:{dem:'#6366f1',capt:'#06b6d4',act:'#f97316',log:'#a855f7',ctl:'#eab308',var:'#f43f5e'}}];
+const light=(h,a)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return 'rgba('+r+','+g+','+b+','+a+')';};
+function board(t){const C=t.c,body=t.body||t.font;
+const cats=[['Démarrage',C.dem],['Capteurs Grove',C.capt],['Actionneurs Grove',C.act],['Logique',C.log],['Contrôle',C.ctl],['Variables',C.var]];
+return '<div class="board" style="background:'+t.bg+';color:'+t.ink+';font-family:\''+body+'\'">'+
+'<div class="top" style="background:'+t.top+'"><span class="logo" style="font-family:\''+t.font+'\';color:'+t.ink+'">VAU<span style="color:'+C.capt+'">BLOCKS</span></span>'+
+'<span class="steps"><span style="background:'+t.stepOn+';color:#fff">① Câblage</span><span style="background:'+t.stepOff+';color:'+t.stepOffInk+'">② Programme</span><span style="background:'+t.stepOff+';color:'+t.stepOffInk+'">③ Code</span></span>'+
+'<span class="title" style="font-family:\''+t.font+'\';font-weight:700;font-size:16px;opacity:1">'+t.nom+'</span></div>'+
+'<div class="main"><div class="tb" style="background:'+t.panel+'">'+cats.map(([n,c],k)=>'<div class="cat" style="'+(k===1?'background:'+light(c,.14)+';':'')+'"><i style="background:'+c+'"></i>'+n+'</div>').join('')+'</div>'+
+'<div class="wsp" style="background:'+t.ws+';background-image:radial-gradient('+t.grid+' 1.2px,transparent 1.2px);background-size:20px 20px">'+
+'<div class="stack"><div class="blk hat" style="background:'+C.dem+';font-family:\''+body+'\'">Au démarrage de la carte</div>'+
+'<div class="blk" style="background:'+C.act+'">éteindre <span class="pill" style="background:'+light('#ffffff',.22)+';color:#fff">DEL ▾</span><span style="opacity:.85">(D4)</span></div></div>'+
+'<div style="height:22px"></div>'+
+'<div class="cblk" style="background:'+C.dem+'"><div class="head">Répéter indéfiniment</div><div class="inner" style="background:'+t.ws+'">'+
+'<div class="cblk" style="background:'+C.log+'"><div class="head">si <span class="pill" style="background:'+light('#000000',.16)+';color:#fff"><span class="pill" style="background:'+C.capt+';color:#fff">luminosité de Capteur ▾ (A0)</span> &lt; <span class="num">500</span></span> alors</div>'+
+'<div class="inner" style="background:'+t.ws+'"><div class="blk" style="background:'+C.act+'">allumer <span class="pill" style="background:'+light('#ffffff',.22)+';color:#fff">DEL ▾</span><span style="opacity:.85">(D4)</span></div></div>'+
+'<div class="head" style="padding-top:6px">sinon</div><div class="inner" style="background:'+t.ws+'"><div class="blk" style="background:'+C.act+'">éteindre <span class="pill" style="background:'+light('#ffffff',.22)+';color:#fff">DEL ▾</span><span style="opacity:.85">(D4)</span></div></div></div>'+
+'<div class="blk" style="background:'+C.ctl+';color:'+(t.id==='C'?'#fff':'#fff')+'">attendre <span class="num">500</span> ms</div>'+
+'<div class="blk" style="background:'+C.var+'">ajouter <span class="num">1</span> à <span class="pill" style="background:'+light('#ffffff',.22)+';color:#fff">compteur ▾</span></div>'+
+'</div></div>'+
+'<div class="tools">'+['＋','−','1:1','◎'].map(x=>'<span style="background:'+t.panel+';color:'+t.ink+';border:1px solid '+t.grid+';font-size:'+(x==='1:1'?'11px':'16px')+'">'+x+'</span>').join('')+'</div></div>'+
+'<div class="code" style="background:'+t.code+';color:'+t.codeInk+';font-family:\''+t.codeFont+'\'"><span style="color:'+t.cm+'">// Programme généré par VAUBLOCKS\n// Câblage : Capteur sur A0, DEL sur D4</span>\n\n<b style="color:'+t.kw+'">void</b> setup() {\n  pinMode(4, OUTPUT);\n  digitalWrite(4, LOW);\n}\n\n<b style="color:'+t.kw+'">void</b> loop() {\n  <b style="color:'+t.kw+'">if</b> (analogRead(A0) &lt; 500) {\n    digitalWrite(4, HIGH);\n  } <b style="color:'+t.kw+'">else</b> {\n    digitalWrite(4, LOW);\n  }\n  delay(500);\n  compteur += 1;\n}</div></div>'+
+'<div class="foot"><div class="sw">'+[['Démarrage',C.dem],['Capteurs',C.capt],['Actionneurs',C.act],['Logique',C.log],['Contrôle',C.ctl],['Variables',C.var]].map(([n,c])=>'<div style="background:'+c+'">'+n+'</div>').join('')+'</div>'+
+'<div class="spec"><strong style="font-family:\''+t.font+'\'">'+t.font+(t.body&&t.body!==t.font?' + '+t.body:'')+'</strong><span style="color:'+t.muted+'">'+t.desc+'</span></div></div></div>';}
+document.getElementById('out').innerHTML=B.map(board).join('');
+</script></body></html>
