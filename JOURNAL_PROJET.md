@@ -452,3 +452,9 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
   - code : fond brun foncé, coloration des mots-clés, nombres, commentaires et avertissements.
 - **Afficheur 4 digits** : cotes confirmées par l'enseignant sur la fiche Gotronic : 42 (longueur) × 24 (largeur) × 14 (hauteur) mm, comme le dessin.
 - Tests : générateur 27/27 ; navigateur conformes, aucune erreur JavaScript. **Rendu du thème Blockly à vérifier en ligne** (non visible avec le Blockly simulé des tests).
+
+## 11 décembre 2026 — Bandeau de VAUBLOCKS, tuile VAUBLOCKS activée, fiche des liens
+
+- **Bandeau de VAUBLOCKS** (signalé : vide à droite) : remplacé par une petite barre de navigation, sans surcharge : pastille « Prototype en développement », lien « Aide » (vers le panneau « À savoir ») et lien « Espace Technologie » (retour à l'accueil du site). Sur téléphone, les liens passent sous le logo.
+- **Accueil du site : tuile VAUBLOCKS activée** (demande de l'enseignant) : elle ouvre `vaublocks/`, avec la mention « Prototype ».
+- **Fiche PDF « Liens directs des projets en cours »** (hors dépôt, remise à l'enseignant ; liste aussi enregistrée dans les documents du Project Claude) : site VAUBAN (accueil, suivi, journal, dépôt), VAUBLOCKS et ses ressources, Maquette Designer, Mission Labyrinthe (site élèves, portail enseignant, générateur, quiz, journal, dépôt), pages d'activités 4e et 5e EIST.

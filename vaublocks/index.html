@@ -16,6 +16,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 'DM Sans',Arial,sans-serif}
 h1,h2,h3,.step,.panel h2{font-family:Poppins,'DM Sans',sans-serif}button,select,input{font-family:inherit}
 header{background:#fff;border-bottom:1px solid var(--line);padding:6px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:0}
+.head-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.head-nav a{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}.head-nav a:hover{border-color:var(--teal);color:#067777;background:#f1faf9}.head-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.head-nav .proto{font-size:12px;color:#8a6d1f;background:#fbf1d9;border-radius:999px;padding:5px 11px;margin-right:4px}
 .brand img{display:block;width:min(350px,100%);height:auto;max-height:112px;object-fit:contain}.header-brand{display:flex;align-items:center;gap:14px;min-width:0}.sub{font-size:12px;color:var(--muted)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
 .step{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:14px;font-weight:600;box-shadow:0 4px 12px rgba(70,48,39,.06)}
@@ -50,7 +51,9 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 </style>
 </head>
 <body>
-<header><div class="header-brand"><div class="brand"><img src="vaublocks-logo.png" alt="VauBlocks — Imagine. Programme. Construis. La programmation au service de la technologie."></div><div class="sub">Arduino Uno R3<br>Grove Base Shield V2.1</div></div><div class="sub">Prototype pédagogique — version de développement</div></header>
+<header><div class="header-brand"><div class="brand"><img src="vaublocks-logo.png" alt="VauBlocks — Imagine. Programme. Construis. La programmation au service de la technologie."></div><div class="sub">Arduino Uno R3<br>Grove Base Shield V2.1</div></div><nav class="head-nav" aria-label="Liens VAUBLOCKS"><span class="proto">Prototype en développement</span>
+<a href="#aide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>Aide</a>
+<a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Espace Technologie</a></nav></header>
 <main>
 <div class="steps">
 <div class="step"><b>1</b><span>Affectation des E/S<small>Je configure les composants et leurs ports.</small></span></div>
@@ -73,7 +76,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 </div></div><p class="ws-hint">Pour supprimer un bloc : glisse-le sur la liste des catégories, ou sélectionne-le et appuie sur Suppr.</p></section>
 <div class="side">
 <section class="panel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div></section>
-<section class="panel"><h2>À savoir pour ce prototype</h2><div class="info">Les capteurs de luminosité et le potentiomètre fournissent une mesure analogique brute (0 à 1023), pas une valeur en lux ou en degrés. La température est calculée en °C avec la formule du fabricant. Le télémètre à ultrasons nécessite la bibliothèque « Grove Ultrasonic Ranger » dans l'IDE Arduino. Le seuil du programme est réglable par l'élève. La génération du code est locale. Les modes LIVE (exécution directe avec communication USB) et UPLOAD (compilation et téléversement) sont prévus mais ne sont pas encore activés. Le mode direct nécessitera un firmware de communication préinstallé sur la carte.</div></section>
+<section class="panel" id="aide"><h2>À savoir pour ce prototype</h2><div class="info">Les capteurs de luminosité et le potentiomètre fournissent une mesure analogique brute (0 à 1023), pas une valeur en lux ou en degrés. La température est calculée en °C avec la formule du fabricant. Le télémètre à ultrasons nécessite la bibliothèque « Grove Ultrasonic Ranger » dans l'IDE Arduino. Le seuil du programme est réglable par l'élève. La génération du code est locale. Les modes LIVE (exécution directe avec communication USB) et UPLOAD (compilation et téléversement) sont prévus mais ne sont pas encore activés. Le mode direct nécessitera un firmware de communication préinstallé sur la carte.</div></section>
 </div></div>
 </main>
 <xml id="toolbox" style="display:none">
