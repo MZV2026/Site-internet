@@ -1,6 +1,6 @@
-# Mes activités — organisation des fichiers
+# Mes séquences en cours — organisation des fichiers
 
-La page **Mes activités** (`activites/index.html`) présente les séquences par niveau (5e, 4e, 3e).
+La page **Mes séquences en cours** (`activites/index.html`) présente les séquences par niveau (5e, 4e, 3e).
 Chaque séquence a sa propre page (`activites/sequence.html?s=<id>`) avec son identité graphique.
 
 ## Arborescence

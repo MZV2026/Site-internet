@@ -1,5 +1,5 @@
 /* =====================================================================
-   MES ACTIVITÉS — liste des séquences (5e, 4e, 3e)
+   MES SÉQUENCES EN COURS — liste des séquences (5e, 4e, 3e)
    ---------------------------------------------------------------------
    Pour ajouter une séquence : copier un bloc { ... } ci-dessous, changer
    son "id" (lettres, chiffres, tirets) et ses textes, puis déposer les

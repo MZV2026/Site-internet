@@ -135,3 +135,8 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
   - 4e « L'évolution des objets techniques » (brun musée, vitrines, temple) → `4e/musee-objets-techniques.html`.
 - Les pages existantes restent à leur adresse actuelle (aucun lien cassé).
 - Vérifié en capture (Chrome, 1366 px et 390 px) : niveaux, cartes, pages de séquence, aucune erreur JavaScript. Liens externes non ouverts.
+
+## 12 décembre 2026 — Rubrique renommée « Mes séquences en cours »
+
+- Titre choisi par l'enseignant (mélange de « Mes séquences » et de « en cours »), à la place de « Mes activités ».
+- Modifié : tuile de l'accueil (« MES SÉQUENCES EN COURS », sous-titre « Fiches d'activité et ressources de ton niveau »), titre et onglet de la page, fils d'Ariane des pages de séquence, LISEZMOI. L'adresse reste `activites/` (aucun lien cassé).

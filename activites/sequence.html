@@ -86,12 +86,12 @@ menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')
 (function(){
   const {esc,icone,motif,ressource}=VBA, S=window.SEQUENCES||[];
   const id=new URLSearchParams(location.search).get('s'), s=S.find(x=>x.id===id), M=document.getElementById('seqMain');
-  if(!s){M.innerHTML='<section class="missing"><p class="crumb"><a href="../">Accueil</a> / <a href="./">Mes activités</a></p><h1>Séquence introuvable</h1><p><a class="back" href="./">← Retour à Mes activités</a></p></section>';return;}
+  if(!s){M.innerHTML='<section class="missing"><p class="crumb"><a href="../">Accueil</a> / <a href="./">Mes séquences en cours</a></p><h1>Séquence introuvable</h1><p><a class="back" href="./">← Retour à Mes séquences en cours</a></p></section>';return;}
   document.title=s.titre+' · '+s.niveau+' · VAUBAN Espace Technologie';
   document.documentElement.style.setProperty('--c',s.couleur);
   const st='--c:'+s.couleur+';--c2:'+s.couleur2+';--fond:'+s.fond;
   M.setAttribute('style',st);
-  M.innerHTML='<p class="crumb"><a href="../">Accueil</a> / <a href="./#'+esc(s.niveau)+'">Mes activités</a> / '+esc(s.niveau)+'</p>'+
+  M.innerHTML='<p class="crumb"><a href="../">Accueil</a> / <a href="./#'+esc(s.niveau)+'">Mes séquences en cours</a> / '+esc(s.niveau)+'</p>'+
    '<section class="hero-seq" style="background-image:'+motif(s.motif,s.couleur,s.couleur2)+'"><div>'+
    '<div class="kick"><span class="acc">'+esc(s.niveau)+'</span>'+(s.numero?'<span>'+esc(s.numero)+'</span>':'')+(s.discipline?'<span>'+esc(s.discipline)+'</span>':'')+'</div>'+
    '<h1>'+esc(s.titre)+'</h1><div class="pbx"><small>Problématique</small><p>'+esc(s.problematique)+'</p></div>'+

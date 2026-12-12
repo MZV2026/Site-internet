@@ -1,4 +1,4 @@
-/* Mes activités — dessins (icônes, motifs) et outils communs aux deux pages */
+/* Mes séquences en cours — dessins (icônes, motifs) et outils communs aux deux pages */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
