@@ -492,3 +492,12 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Panneau des lutins** : ligne « Sons de … » (▶ écouter, ✕ retirer, ＋ Son). Vauby démarre avec Pop et Fanfare ; les autres lutins avec Pop.
 - **Nouvelle catégorie de blocs « Son »** (rose #c2549f) : jouer le son, jouer le son jusqu’au bout, arrêter tous les sons, jouer la note (do à mi aigu) pendant … secondes avec piano / flûte / orgue / synthé, mettre / ajouter au volume, volume. Le bouton Stop coupe aussi les sons.
 - Tests : `tests/test-sons.py` (bibliothèque, ajout, « jusqu’au bout » attend la fin du son) ; tests Scène conformes ; les 18 sons produisent bien un signal. Script `?v=20261212h`.
+
+## 12 décembre 2026 — Sons plus réalistes, instruments, panneau en onglets
+
+- **Retour de l’enseignant** : sons trop « métalliques » ; demande de sons d’instruments ; panneau à renommer et à mieux séparer (lutins, décors, sons).
+- **Nouvelle synthèse** (toujours calculée dans le navigateur, sans fichier ni droits) : corde pincée (Karplus-Strong) pour guitare et harpe, partiels légèrement inharmoniques et marteau pour le piano, souffle filtré et vibrato pour la flûte, archet et formants pour le violon, filtre qui s’ouvre pour la trompette, bruits filtrés pour les percussions, réverbération légère sur la plupart des sons.
+- **39 sons** en 3 familles : Effets (pop, goutte, bulle, bip, clic, toc toc, pas, applaudissements, tic-tac, klaxon, pièce, saut, woosh, laser, explosion, moteur, alarme, ding, cloche d’église), Instruments (piano, guitare, harpe, violon, flûte, trompette, xylophone, orgue, grosse caisse, caisse claire, charleston, cymbale, clap), Musiques (victoire, défaite, fanfare, roulement de tambour, mélodie joyeuse, berceuse à la harpe). Les anciens projets gardent leurs sons (mêmes identifiants).
+- **Bloc « jouer la note »** : 8 instruments réalistes (piano, guitare, harpe, violon, flûte, trompette, xylophone, orgue) et 13 notes, de do grave à sol aigu.
+- **Panneau « Lutins, arrière-plans et sons »** en 3 onglets colorés avec compteurs : 🧍 Lutins (lutins, réglages, costumes), 🏞️ Arrière-plans, 🔊 Sons (choix du lutin, sons, bibliothèque classée par famille). Étape 1 du bandeau renommée « Lutins, décor et sons ».
+- Sons du projet préparés en arrière-plan à l’ouverture du mode Scène (le plus long, la mélodie, se calcule en 0,2 s). Tests Scène et Sons conformes, aucune valeur invalide dans les 39 sons. Script `?v=20261212i`.

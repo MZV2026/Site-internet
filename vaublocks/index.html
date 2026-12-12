@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
 <script src="grove-modules.js?v=20261212c"></script>
-<script src="vaublocks-scene.js?v=20261212h"></script>
+<script src="vaublocks-scene.js?v=20261212i"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -76,7 +76,7 @@ body.mode-scene .layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px)}
 <label><input type="radio" name="montageMode" value="maquette"> 🧩 Maquettes <small>montage imposé</small></label>
 <label><input type="radio" name="montageMode" value="libre" checked> 🔧 Libre <small>je choisis mes modules</small></label></div>
 <div class="steps only-scene">
-<div class="step"><b>1</b><span>Lutins et décor<small>Je choisis mes lutins et mes arrière-plans.</small></span></div>
+<div class="step"><b>1</b><span>Lutins, décor et sons<small>Je choisis mes lutins, mes arrière-plans et mes sons.</small></span></div>
 <div class="step"><b>2</b><span>Programmation<small>Je construis les scripts avec les blocs.</small></span></div>
 <div class="step"><b>3</b><span>Je teste<small>Je clique sur le drapeau vert et j'observe la scène.</small></span></div>
 </div>
@@ -102,7 +102,7 @@ body.mode-scene .layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px)}
 </div></div><p class="ws-hint">Pour supprimer un bloc : glisse-le sur la liste des catégories, ou sélectionne-le et appuie sur Suppr.</p></section>
 <div class="side">
 <section class="panel only-scene" id="scenePanel"><h2><b class="num" aria-hidden="true">3</b>Scène</h2><div class="stage-bar"><button class="primary" id="scFlag" disabled title="Démarrer les scripts « quand 🚩 est cliqué »">🚩 Drapeau vert</button><button id="scStop" disabled title="Tout arrêter">⏹ Stop</button><span class="sc-xy" id="scXY">480 × 360</span><span class="sc-io"><button id="scOpen" title="Ouvrir un projet de scène (.vaub)">📂 Ouvrir</button><button id="scSave" title="Enregistrer le projet de scène (.vaub)">💾 Enregistrer</button></span></div><div class="stage" id="stage"><p class="stage-empty">Chargement de la scène…</p></div></section>
-<section class="panel only-scene" id="spritesPanel"><h2><b class="num" aria-hidden="true">1</b>Lutins et arrière-plans</h2><div id="spritesBody"></div></section>
+<section class="panel only-scene" id="spritesPanel"><h2><b class="num" aria-hidden="true">1</b>Lutins, arrière-plans et sons</h2><div id="spritesBody"></div></section>
 <section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button class="primary" id="generate">Générer le code</button><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div><div class="modebar"><strong>Mode d'exécution :</strong><button disabled title="Fonctionnalité en cours de développement">LIVE — direct USB (à développer)</button><button disabled title="Fonctionnalité en cours de développement">UPLOAD — téléverser (à développer)</button><span class="hint">Les deux modes sont prévus ; aucun n'est encore opérationnel.</span></div></section>
 <section class="panel" id="aide"><h2>💡 À savoir</h2><div class="tips">
 <div class="tip only-scene t-steps"><span class="tip-ico" aria-hidden="true">🎭</span><div><b>Mode Scène</b><p>Comme dans Scratch : chaque lutin a ses propres scripts. Clique sur un lutin (sous la scène) pour voir et modifier les siens.</p><ol class="tip-steps"><li>Commence un script par un bloc <strong>Événements</strong> (par exemple « quand 🚩 est cliqué »).</li><li>Clique sur <kbd>🚩 Drapeau vert</kbd> pour tout lancer, sur <kbd>⏹ Stop</kbd> pour tout arrêter.</li><li>Un clic sur un groupe de blocs le lance tout seul.</li></ol><p class="tip-small">Sur la scène, x va de -240 à 240 et y de -180 à 180 (centre : 0, 0). Pense à <kbd>💾 Enregistrer</kbd> ton projet.</p></div></div>

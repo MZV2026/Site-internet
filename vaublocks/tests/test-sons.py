@@ -12,14 +12,17 @@ with sync_playwright() as p:
     print("catégories :",[c["name"] for c in pg.evaluate("window.__toolbox")["contents"]])
     print("sons de Vauby :",pg.evaluate("VBScene._test.project().sprites[0].sounds.map(s=>s.name)"))
     # ouvrir la bibliothèque et ajouter « Pièce » et « Explosion »
-    pg.click('[data-lib="sound"]');pg.locator('#spritesPanel').screenshot(path='/tmp/t0/lib-sons.png')
-    pg.click('[data-add-snd="piece"]');pg.click('[data-lib="sound"]');pg.click('[data-add-snd="explosion"]')
+    pg.click('[data-tab="sounds"]');pg.click('[data-lib="sound"]');pg.locator('#spritesPanel').screenshot(path='/tmp/t0/lib-sons.png')
+    pg.click('[data-add-snd="piece"]');pg.click('[data-lib="sound"]');pg.click('[data-add-snd="explosion"]');pg.click('[data-lib="sound"]');pg.click('[data-add-snd="piano"]')
+    for k in ["sprites","backdrops","sounds"]:
+        pg.click('[data-tab="%s"]'%k);pg.locator('#spritesPanel').screenshot(path='/tmp/t0/onglet-%s.png'%k)
+    pg.click('[data-lib="sound"]');pg.locator('#spritesPanel').screenshot(path='/tmp/t0/lib-sons.png');pg.click('[data-close]')
     print("après ajout :",pg.evaluate("VBScene._test.project().sprites[0].sounds.map(s=>s.name)"))
-    pg.locator('#spritesPanel').screenshot(path='/tmp/t0/panneau-sons.png')
+    pg.evaluate("()=>{window.__t=performance.now();}")
     # programme : jouer « Pièce » jusqu'au bout puis avancer
     prog=[{"type":"sc_flag","id":"f","next":{"block":{"type":"sc_play_wait","id":"p","fields":{"SOUND":"Pièce"},"next":{"block":{"type":"sc_move","id":"m","inputs":{"STEPS":{"shadow":{"type":"math_number","fields":{"NUM":50}}}}}}}}}]
     pg.evaluate("p=>{window.__live={blocks:{blocks:p}};VBScene._test.dirty();VBScene._test.project().sprites[0].x=0;}",prog)
     pg.click('#scFlag');pg.wait_for_timeout(150);x1=pg.evaluate("Math.round(VBScene._test.project().sprites[0].x)")
-    pg.wait_for_timeout(1000);x2=pg.evaluate("Math.round(VBScene._test.project().sprites[0].x)")
+    pg.wait_for_timeout(2200);x2=pg.evaluate("Math.round(VBScene._test.project().sprites[0].x)")
     print("jouer jusqu'au bout : x pendant le son =",x1,", x après =",x2)
     print("erreurs :",err);b.close()
