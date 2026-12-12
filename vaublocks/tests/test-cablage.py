@@ -1,3 +1,4 @@
+import json
 # Test du câblage graphique dans Chrome sans connexion (Blockly simulé) : python3 vaublocks/tests/test-cablage.py vaublocks/index.html
 import sys, pathlib, random, json
 from playwright.sync_api import sync_playwright
@@ -182,6 +183,25 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape")
     res["plein écran : retour par Échap"] = pg.evaluate("()=>!document.getElementById('wsPanel').classList.contains('ws-full')&&!document.body.classList.contains('ws-lock')")
     pg.screenshot(path="mode-normal.png", full_page=True)
+    # enregistrer / ouvrir un programme (.vaublocks)
+    start(pg); add(pg, "buzzer")
+    pg.evaluate("()=>{VB_TEST.insts()[2].port='D7';VB_TEST.refreshAll();}")
+    pg.evaluate("()=>{window.showSaveFilePicker=undefined}")
+    with pg.expect_download() as dl: pg.click("#projSave")
+    d = dl.value; txt = open(d.path()).read(); data = json.loads(txt)
+    res["enregistrer : nom du fichier"] = d.suggested_filename
+    res["enregistrer : contenu"] = [data["app"], data["mode"], [(m["type"], m["port"]) for m in data["modules"]]]
+    pg.evaluate("()=>{const I=VB_TEST.insts();I.length=0;VB_TEST.refreshAll();}")
+    res["après vidage : modules"] = pg.locator("[data-mod]").count()
+    pg.set_input_files("#projFile", files=[{"name": "essai.vaublocks", "mimeType": "application/json", "buffer": txt.encode()}])
+    pg.wait_for_timeout(300)
+    res["ouvrir : modules et ports retrouvés"] = pg.evaluate("VB_TEST.insts().map(i=>i.uid+':'+i.type+'@'+i.port).join(' ')")
+    res["ouvrir : liste des ports"] = pg.eval_on_selector("#port_m3", "e=>e.value")
+    res["ouvrir : message"] = pg.locator("#wiringMsg").inner_text()
+    pg.set_input_files("#projFile", files=[{"name": "faux.vaublocks", "mimeType": "application/json", "buffer": b'{"x":1}'}])
+    pg.wait_for_timeout(300)
+    res["fichier invalide : montage conservé"] = pg.evaluate("VB_TEST.insts().length")
+    res["boutons cachés en mode Scène"] = pg.evaluate("()=>{const r=document.querySelector('input[name=montageMode][value=scene]');r.click();const h=getComputedStyle(document.querySelector('.file-btns')).display==='none';document.querySelector('input[name=montageMode][value=libre]').click();return h;}")
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
     b.close()

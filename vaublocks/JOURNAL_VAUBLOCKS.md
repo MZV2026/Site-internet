@@ -526,3 +526,13 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Vauby** : bleu roi, parements et baudrier rouges ; visage plus masculin (mâchoire marquée, yeux plus petits, moustache en croc, mouche sous la lèvre, sillons des joues) ; perruque plus fournie sous le tricorne.
 - **Margot** : même tête (chignon, ruban, perles, cils), même costume en bordeaux avec parements et baudrier verts.
 - Tests Scène conformes. Script `?v=20261212m`.
+
+## 12 décembre 2026 — Ouvrir et enregistrer un programme (modes Maquettes et Libre)
+
+- **Demande de l'enseignant** : pouvoir charger un fichier ou l'enregistrer via le navigateur (Windows), en haut à côté du bouton « Nouveau programme ».
+- Deux boutons **« Ouvrir… »** et **« Enregistrer »** à droite de « Nouveau programme », visibles en modes Maquettes et Libre (cachés en mode Scène, qui a déjà ses propres boutons).
+- **Fichier `.vaublocks`** (texte JSON) : application, version du format, date, mode (maquette ou libre), maquette choisie, modules avec leur identifiant et leur port, blocs du programme (sérialisation Blockly).
+- **Enregistrer** : dans Chrome et Edge, fenêtre Windows « Enregistrer sous » (choix du dossier et du nom, nom proposé `mon-programme.vaublocks`, puis le dernier nom utilisé) ; dans les autres navigateurs (Firefox…), le fichier va dans **Téléchargements**.
+- **Ouvrir** : demande de confirmation si un montage ou un programme est en cours, puis fenêtre Windows d'ouverture (`.vaublocks` ou `.json`). Le mode, les modules, les ports et les blocs sont restaurés ; les étiquettes de port des blocs se remettent à jour. Un module inconnu est ignoré et signalé ; un fichier qui n'est pas un programme VAUBLOCKS est refusé sans toucher au montage.
+- Tests (navigateur, Blockly simulé) : enregistrement → fichier `mon-programme.vaublocks` avec luminosité A0, DEL D4, buzzer D7 ; montage vidé puis fichier rouvert → mêmes modules, mêmes ports, listes synchronisées ; fichier invalide refusé ; boutons cachés en mode Scène ; aucune erreur JavaScript. **Aller-retour des blocs à vérifier avec le vrai Blockly** (en ligne).
+- Version : `index.html?v=20261212d`.

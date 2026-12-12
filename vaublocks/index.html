@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261212c"></script>
+<script src="grove-modules.js?v=20261212d"></script>
 <script src="vaublocks-scene.js?v=20261212m"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
@@ -28,7 +28,7 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:6px 18px;disp
 .modebar .hint{font-size:12px;color:var(--muted);margin-left:auto}
 .config-wide{margin-bottom:12px}.config-wide .config{grid-template-columns:repeat(2,minmax(0,260px));align-items:end}
 @media(max-width:720px){header{padding:6px 12px}.header-brand{display:flex;align-items:center;gap:10px}.brand img{width:min(250px,100%);max-height:78px}.header-brand .sub{margin-top:8px}.steps{grid-template-columns:1fr}.modebar .hint{width:100%;margin-left:0}}
-main{max-width:1500px;margin:auto;padding:16px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+main{max-width:1500px;margin:auto;padding:16px}.file-btns{display:inline-flex;gap:8px}.file-btns button{display:inline-flex;align-items:center;gap:7px}.file-btns svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}body.mode-scene .carte-only{display:none}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 button{border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:#f1ebe4;color:var(--ink)}button.primary{background:var(--teal);color:white}
 .status{color:var(--muted);font-size:13px;margin-left:auto}
 .layout{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,.75fr);gap:12px}.panel{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 6px 16px rgba(70,48,39,.06)}
@@ -85,7 +85,7 @@ body.mode-scene .layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px)}
 <div class="step"><b>2</b><span>Programmation<small>Je construis l'algorithme avec les blocs.</small></span></div>
 <div class="step"><b>3</b><span>Test sur la carte<small>Je lance le programme et vérifie le montage.</small></span></div>
 </div>
-<div class="toolbar"><button id="reset">Nouveau programme</button><span class="status" id="status">Initialisation…</span></div>
+<div class="toolbar"><button id="reset">Nouveau programme</button><span class="carte-only file-btns"><button type="button" id="projOpen" title="Ouvrir un programme VAUBLOCKS enregistré (.vaublocks)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H7.5a2 2 0 0 0-1.9 1.4L3 19z"/><path d="M3 19l2.6-7.6A2 2 0 0 1 7.5 10H22l-2.7 7.6A2 2 0 0 1 17.4 19z"/></svg>Ouvrir…</button><button type="button" id="projSave" title="Enregistrer le montage et le programme dans un fichier (.vaublocks)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg>Enregistrer</button><input type="file" id="projFile" accept=".vaublocks,.json,application/json" hidden></span><span class="status" id="status">Initialisation…</span></div>
 <section class="panel config-wide only-carte"><h2><b class="num" aria-hidden="true">1</b>Affectation des entrées / sorties — configuration matérielle</h2>
 <div id="montage"></div>
 <div class="wiring-wrap"><div id="wiring"></div><div class="wiring-side"><p><strong>Câblage :</strong> clique sur un module, puis sur le connecteur du shield où tu le branches.</p><p id="wiringMsg" aria-live="polite"></p><h3 class="ports-title">Affectation des ports</h3><p class="ports-hint">Ou choisis le connecteur dans la liste : le schéma suit.</p><div id="portTable"></div></div></div>
@@ -593,7 +593,29 @@ if(Blockly.svgResize)Blockly.svgResize(ws);}
 document.querySelector('.modesel').addEventListener('change',e=>{if(e.target.name==='montageMode')setMode(e.target.value);});
 // affichage par défaut : la carte et le shield seuls, l'élève ajoute ses modules
 buildMontage();refreshAll();wiringMsg('Commence par ajouter tes modules avec les menus ci-dessus (Capteurs, Actionneurs…).');
-window.VB_TEST={insts:()=>INSTS,refreshAll,addInst,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
+// --- enregistrer / ouvrir un programme (modes Maquettes et Libre) ---
+// fichier .vaublocks (texte JSON) : mode, maquette, modules avec leurs ports, blocs du programme
+let projName='mon-programme.vaublocks';
+function projData(){return {app:'VAUBLOCKS',format:1,date:new Date().toISOString(),mode:montageMode==='maquette'?'maquette':'libre',maquette:maquetteId||'',modules:INSTS.map(i=>({uid:i.uid,type:i.type,port:i.port||null})),blocs:saveWs()};}
+async function projSave(){if(montageMode==='scene')return;const txt=JSON.stringify(projData(),null,1);
+ if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:projName,types:[{description:'Programme VAUBLOCKS',accept:{'application/json':['.vaublocks']}}]});const w=await h.createWritable();await w.write(txt);await w.close();projName=h.name;$('status').textContent='Programme enregistré : '+h.name;return;}catch(e){if(e&&e.name==='AbortError')return;}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=projName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ $('status').textContent='Programme enregistré dans Téléchargements : '+projName;}
+function projLoad(d,name){if(!d||d.app!=='VAUBLOCKS'||!Array.isArray(d.modules))throw new Error('format');
+ const m=d.mode==='maquette'?'maquette':'libre';
+ if(montageMode!==m){setMode(m);const r=document.querySelector('.modesel input[value="'+m+'"]');if(r)r.checked=true;}
+ const ok=d.modules.filter(x=>x&&TYPES[x.type]),lost=d.modules.length-ok.length;
+ INSTS=ok.map(x=>({uid:String(x.uid||''),type:x.type,port:x.port||null}));
+ INSTS.forEach(i=>{if(!/^m\d+$/.test(i.uid))i.uid='';});uidSeq=Math.max(0,...INSTS.map(i=>+(i.uid||'m0').slice(1)));INSTS.forEach(i=>{if(!i.uid)i.uid='m'+(++uidSeq);});
+ maquetteId=m==='maquette'?(d.maquette||''):'';relabel();picked=null;openFam=null;buildMontage();refreshAll();
+ const ev=Blockly.Events.isEnabled&&Blockly.Events.isEnabled();if(Blockly.Events.disable)Blockly.Events.disable();try{loadWs(d.blocs);}finally{if(ev&&Blockly.Events.enable)Blockly.Events.enable();}
+ syncLabels();generate(false);if(name)projName=name.replace(/\.json$/i,'.vaublocks');
+ wiringMsg('Programme « '+(name||'sans nom')+' » ouvert'+(lost?' · '+lost+' module(s) inconnu(s) ignoré(s)':'')+'.');
+ $('status').textContent='Programme ouvert : '+(name||'');}
+$('projSave').addEventListener('click',projSave);
+$('projOpen').addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.getAllBlocks(false).length;if((hasBlocks||INSTS.length)&&!confirm('Ouvrir un programme remplacera le montage et le programme actuels. Continuer ?'))return;$('projFile').value='';$('projFile').click();});
+$('projFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{try{projLoad(JSON.parse(t),f.name);}catch(err){alert('Ce fichier n’est pas un programme VAUBLOCKS valide.');}});});
+window.VB_TEST={insts:()=>INSTS,refreshAll,addInst,projData,projLoad,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
 // --- fin câblage graphique ---
 ws.addChangeListener(e=>{if(montageMode==='scene'){if(window.VBScene)VBScene.onWsEvent(e);}else if(!e.isUiEvent)generate(false);});
 // moteur du mode Scène (scène, lutins, interpréteur) : vaublocks-scene.js
