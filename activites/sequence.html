@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2ebe5">
+  <meta name="description" content="Séquence de technologie : fiches d'activité et ressources.">
+  <title>Séquence · VAUBAN Espace Technologie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v=4">
+  <style>
+    main{padding-top:0}
+    .crumb{font-size:13px;color:#8a7b72;margin:24px 0 16px}.crumb a{color:#005a82;text-decoration:none}
+    .hero-seq{position:relative;border-radius:24px;overflow:hidden;background:var(--c);color:#fff;padding:34px clamp(22px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:center;box-shadow:0 12px 26px rgba(40,25,20,.18)}
+    .hero-seq .ico{width:140px;height:140px;fill:none;stroke:var(--c2);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+    .kick{display:inline-flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.kick span{font:600 12px 'Fira Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.16);padding:5px 11px;border-radius:20px}
+    .kick span.acc{background:var(--c2);color:#2b2024}
+    .hero-seq h1{font:600 clamp(30px,3.6vw,48px)/1.08 Asap,sans-serif;color:#fff;margin:0 0 16px;letter-spacing:-.01em}
+    .pbx{background:rgba(255,255,255,.12);border-left:5px solid var(--c2);border-radius:10px;padding:12px 16px;max-width:820px}
+    .pbx small{display:block;font:600 11px 'Fira Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.85;margin-bottom:3px}
+    .pbx p{margin:0;font:500 clamp(17px,1.6vw,21px)/1.35 Asap,sans-serif}
+    .meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.meta span{font-size:13px;background:rgba(0,0,0,.18);border-radius:20px;padding:5px 11px}
+    .proj{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--c2);color:#2b2024;text-decoration:none;font:600 14px Asap,sans-serif;padding:9px 16px;border-radius:999px}
+    .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin:26px 0 40px;align-items:start}
+    .acts{display:flex;flex-direction:column;gap:16px}
+    .act{background:#fff;border-radius:18px;box-shadow:0 7px 16px rgba(70,48,39,.08);overflow:hidden;border:1px solid #efe7e0}
+    .act-h{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid #f2ebe5}
+    .act-n{width:56px;height:56px;border-radius:16px;background:var(--fond);color:var(--c);display:grid;place-items:center;font:700 24px Asap,sans-serif;border:2px solid var(--c)}
+    .act-h small{font:600 11px 'Fira Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+    .act-h h2{font:600 20px/1.2 Asap,sans-serif;margin:2px 0 3px;color:#4c4143}.act-h p{margin:0;font-size:14px;color:#6a615b;line-height:1.4}
+    .act-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;padding:16px 18px}
+    .act-b h3{font:600 12px 'Fira Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a7b72;margin:0 0 8px}
+    .res-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+    .res a,.res.off{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#f7f2ee;color:#4c4143;text-decoration:none;border:1px solid transparent}
+    .res a:hover{border-color:var(--c);background:var(--fond)}
+    .res svg{width:34px;height:34px;padding:7px;border-radius:10px;background:#fff;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .res b{display:block;font-weight:600;font-size:14px;line-height:1.25}.res small{font-size:12px;color:#8a7b72}.res i{font-style:normal;color:var(--c);font-weight:700}
+    .res.off{opacity:.62}.res.off svg{stroke:#9f8d83}
+    .fiche .res a{background:var(--c);color:#fff}.fiche .res a small,.fiche .res a i{color:#fff;opacity:.9}.fiche .res a svg{stroke:var(--c)}
+    .none{font-size:13px;color:#9f8d83;margin:0}
+    aside .box{background:#fff;border-radius:18px;padding:18px;box-shadow:0 7px 16px rgba(70,48,39,.08);border-top:6px solid var(--c);margin-bottom:16px}
+    aside h2{font:600 17px Asap,sans-serif;margin:0 0 10px;color:#4c4143}aside ul{margin:0;padding-left:18px;color:#5f5853;font-size:14px;line-height:1.5}
+    .back{display:inline-flex;gap:8px;color:#005a82;text-decoration:none;font-weight:600;font-size:14px}
+    .missing{padding:40px 0}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr}.act-b{grid-template-columns:1fr}}
+    @media(max-width:620px){.hero-seq{grid-template-columns:1fr;padding:24px 20px}.hero-seq .ico{width:76px;height:76px;position:absolute;right:14px;top:14px;opacity:.5}}
+  </style>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="../" aria-label="VAUBAN Espace Technologie, accueil">
+    <svg class="brand-logo" viewBox="0 0 760 142" role="img" aria-labelledby="brand-title brand-desc">
+      <title id="brand-title">VAUBAN Espace Technologie</title>
+      <desc id="brand-desc">Deux demi-cercles bicolores séparés par un fin espace, autour d'un trou central, prolongés de part et d'autre par des pistes électroniques turquoise, avec le nom VAUBAN Espace Technologie.</desc>
+      <g class="brand-circuits" fill="none" stroke="#006896" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M36 34 L58 34 L70 46 L66.4 46 M6 68 L62.5 68 M20 104 L56 104 L68 92 L67.2 92 M187.6 46 L198 46 L216 28 L230 28 M191.5 68 L212 68 L228 52 L234 52 M186.8 92 L206 92 L222 108 L230 108"/>
+        <circle cx="36" cy="34" r="4.5" fill="#006896"/><circle cx="6" cy="68" r="4.5" fill="#006896"/><circle cx="20" cy="104" r="4.5" fill="#006896"/><circle cx="230" cy="28" r="4.5" fill="#006896"/><circle cx="234" cy="52" r="4.5" fill="#006896"/><circle cx="230" cy="108" r="4.5" fill="#006896"/>
+      </g>
+      <g class="brand-mark">
+        <path d="M124.5 4A64 64 0 0 0 124.5 132V90A22 22 0 0 1 124.5 46Z" fill="#4c4143"/>
+        <path d="M129.5 4A64 64 0 0 1 129.5 132V90A22 22 0 0 0 129.5 46Z" fill="#9f8d83"/>
+      </g>
+      <path d="M246 15V127" stroke="#b7aaa0" stroke-width="1.5"/>
+      <text x="266" y="72" font-family="Georgia,'Times New Roman',serif" font-size="65" letter-spacing="2.5" fill="#4c4143">VAUBAN</text>
+      <text x="269" y="119" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="600" letter-spacing="1.1" fill="#4c4143">ESPACE TECHNOLOGIE</text>
+    </svg>
+  </a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Accueil</a>
+    <a class="active" href="../#applications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Ressources</a>
+    <a href="../#footer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>À propos</a>
+  </nav>
+  <button class="menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<main id="seqMain"></main>
+<footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
+<script>
+const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
+menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
+</script>
+<script src="sequences.js?v=1"></script>
+<script src="activites.js?v=1"></script>
+<script>
+(function(){
+  const {esc,icone,motif,ressource}=VBA, S=window.SEQUENCES||[];
+  const id=new URLSearchParams(location.search).get('s'), s=S.find(x=>x.id===id), M=document.getElementById('seqMain');
+  if(!s){M.innerHTML='<section class="missing"><p class="crumb"><a href="../">Accueil</a> / <a href="./">Mes activités</a></p><h1>Séquence introuvable</h1><p><a class="back" href="./">← Retour à Mes activités</a></p></section>';return;}
+  document.title=s.titre+' · '+s.niveau+' · VAUBAN Espace Technologie';
+  document.documentElement.style.setProperty('--c',s.couleur);
+  const st='--c:'+s.couleur+';--c2:'+s.couleur2+';--fond:'+s.fond;
+  M.setAttribute('style',st);
+  M.innerHTML='<p class="crumb"><a href="../">Accueil</a> / <a href="./#'+esc(s.niveau)+'">Mes activités</a> / '+esc(s.niveau)+'</p>'+
+   '<section class="hero-seq" style="background-image:'+motif(s.motif,s.couleur,s.couleur2)+'"><div>'+
+   '<div class="kick"><span class="acc">'+esc(s.niveau)+'</span>'+(s.numero?'<span>'+esc(s.numero)+'</span>':'')+(s.discipline?'<span>'+esc(s.discipline)+'</span>':'')+'</div>'+
+   '<h1>'+esc(s.titre)+'</h1><div class="pbx"><small>Problématique</small><p>'+esc(s.problematique)+'</p></div>'+
+   '<div class="meta"><span>'+s.activites.length+' activité'+(s.activites.length>1?'s':'')+'</span>'+(s.duree?'<span>⏱ '+esc(s.duree)+'</span>':'')+(s.modalite?'<span>👥 '+esc(s.modalite)+'</span>':'')+'</div>'+
+   (s.lienProjet?'<a class="proj" href="'+esc(s.lienProjet.href)+'" target="_blank" rel="noopener">'+esc(s.lienProjet.titre)+' ↗</a>':'')+
+   '</div>'+icone(s.icone,'ico')+'</section>'+
+   '<div class="wrap"><div class="acts">'+s.activites.map((a,i)=>'<article class="act" id="activite-'+(i+1)+'"><div class="act-h"><span class="act-n">'+(i+1)+'</span><div><small>Activité '+(i+1)+'</small><h2>'+esc(a.titre)+'</h2>'+(a.resume?'<p>'+esc(a.resume)+'</p>':'')+'</div></div>'+
+     '<div class="act-b"><div class="fiche"><h3>Fiche d\'activité</h3><ul class="res-list">'+(a.fiche?ressource(a.fiche):'<p class="none">—</p>')+'</ul></div>'+
+     '<div><h3>Ressources</h3>'+(a.ressources&&a.ressources.length?'<ul class="res-list">'+a.ressources.map(ressource).join('')+'</ul>':'<p class="none">Pas de ressource supplémentaire.</p>')+'</div></div></article>').join('')+'</div>'+
+   '<aside>'+(s.notions&&s.notions.length?'<div class="box"><h2>Ce que tu vas apprendre</h2><ul>'+s.notions.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>':'')+
+   '<div class="box"><h2>Toutes les activités</h2><ul>'+s.activites.map((a,i)=>'<li><a href="#activite-'+(i+1)+'" style="color:inherit">'+esc(a.titre)+'</a></li>').join('')+'</ul></div>'+
+   '<a class="back" href="./#'+esc(s.niveau)+'">← Toutes les séquences de '+esc(s.niveau)+'</a></aside></div>';
+})();
+</script>
+</body>
+</html>

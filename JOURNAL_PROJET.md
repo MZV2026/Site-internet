@@ -118,3 +118,20 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Logo** : symbole et texte inchangés (d'après l'original de l'enseignant) ; seules les couleurs passent aux valeurs exactes de Vauban (#4c4143, #9f8d83, pistes #006896).
 - **Non modifiés** : pages d'activités 4e et 5e EIST (identité propre), page de suivi, dessins des modules Grove (couleurs réelles du matériel).
 - `styles.css?v=4`, scripts VAUBLOCKS `?v=20261212c`.
+
+## 12 décembre 2026 — Rubrique « Mes activités »
+
+- **Demande de l'enseignant** : préparer la rubrique Mes activités pour déposer toutes ses séquences par niveau (5e, 4e, 3e) ; intégrer en 4e une séquence sur l'ensemble du projet jeu vidéo ; un dossier par activité contenant la fiche d'activité et les ressources ; une identité graphique par séquence.
+- **Pages** :
+  - `activites/index.html` : choix du niveau (5e / 4e / 3e, mémorisé dans l'adresse `#4e`), cartes de séquences (bandeau coloré avec motif et icône propres, problématique, nombre d'activités, durée, modalité) ; 3e : « arrivent bientôt ».
+  - `activites/sequence.html?s=<id>` : page de séquence aux couleurs de la séquence (bandeau, problématique, notions, lien de projet), activités numérotées avec la **fiche d'activité** en évidence et la liste des **ressources** (icône par type : fiche, PDF, page, quiz, logiciel, vidéo, image) ; une ressource sans fichier s'affiche « bientôt disponible ».
+  - Tuile « Mes activités » de l'accueil raccordée (`activites/`).
+- **Données** : `activites/sequences.js` (le seul fichier à modifier pour l'affichage) ; mode d'emploi `activites/LISEZMOI.md`.
+- **Dossiers** : `activites/<niveau>/<séquence>/<activité>/` créés pour chaque activité, avec un `LISEZMOI.md` qui dit quoi y déposer.
+- **Séquences déjà raccordées** (déduites des pages existantes et du journal Mission Labyrinthe, titres et problématiques à valider par l'enseignant) :
+  - 5e EIST « Ariane : comment évolue un objet technique ? » (identité bleu nuit, orbites, fusée) → page `5eEIST/evolution-fusee-ariane-5e.html` ;
+  - 5e EIST « L'eau et ses changements d'état » (bleu, bulles, goutte) → page `5eEIST/activite-ebullition-eau-5e.html` ;
+  - 4e « Mission Labyrinthe : concevoir et programmer un jeu vidéo » (violet arcade, pixels jaunes, manette), 4 activités : 1. Du cahier des charges au synoptique (quiz en ligne ; fiche, cahier des charges et jeu exemple à déposer), 2. Recenser les tâches et planifier, 3. Programmer le jeu dans Scratch (générateur de labyrinthes, Scratch), 4. Tester, corriger et présenter (validation finale sur le site du projet) ; le portail enseignant n'est pas affiché ;
+  - 4e « L'évolution des objets techniques » (brun musée, vitrines, temple) → `4e/musee-objets-techniques.html`.
+- Les pages existantes restent à leur adresse actuelle (aucun lien cassé).
+- Vérifié en capture (Chrome, 1366 px et 390 px) : niveaux, cartes, pages de séquence, aucune erreur JavaScript. Liens externes non ouverts.
