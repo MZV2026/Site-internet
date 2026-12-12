@@ -443,3 +443,14 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Au chargement : 0 module, code vide (`setup` et `loop` sans instruction). Le message de câblage invite à ajouter les modules avec les menus ; la zone « Affectation des ports » affiche un encadré en pointillés « Aucun module pour l'instant… ».
 - Tests : la page est d'abord vérifiée vide (0 module, messages présents), puis chaque scénario part d'un montage de test luminosité A0 + DEL D4 ajouté par le script (`VB_TEST.addInst`). Tous les contrôles conformes, aucune erreur JavaScript ; générateur 27/27.
 - Version des scripts : `?v=20261212b`.
+
+## 12 décembre 2026 — Trois modes de travail : Scène, Maquettes, Libre
+
+- **Décision de l'enseignant** : VAUBLOCKS accueillera aussi un environnement de type Scratch (scène, lutins, arrière-plans), comme deuxième mode de la même page plutôt qu'un outil séparé. La simulation des montages Arduino restera dans les modes carte (schéma de câblage animé), plus tard.
+- **Sélecteur en haut de page** « Je travaille avec : 🎭 Scène · 🧩 Maquettes · 🔧 Libre ». Il remplace le choix « Montage : Maquettes / Libre » du panneau 1, où ne reste que la liste des maquettes (mode Maquettes).
+- **Modes Maquettes et Libre** : écran inchangé. « Générer le code » et le mode d'exécution (LIVE / UPLOAD) passent dans le panneau 3 « Code à téléverser sur la carte » ; « Nouveau programme » reste en haut, dans les deux familles de modes.
+- **Mode Scène (squelette)** : bandeau d'étapes « Lutins et décor · Programmation · Je teste » ; câblage, code et mention Arduino/Grove masqués ; panneau « Scène » (480 × 360, drapeau vert et stop, désactivés) et panneau « Lutins et arrière-plans », à remplir à l'étape suivante ; catégories de blocs Événements, Mouvement, Apparence, Contrôle, Capteurs, Opérateurs, Variables (vides pour l'instant).
+- **Programmes séparés** : la scène et la carte gardent chacune leur programme ; passer de l'une à l'autre puis revenir ne perd rien (sérialisation Blockly). Revenir de la scène vers le même mode carte conserve aussi le montage.
+- **Prévu (question de l'enseignant)** : commander un lutin avec un module Grove (ex. joystick) en reliant la scène à la carte par le mode LIVE (Web Serial + firmware de communication).
+- Tests : câblage — résultats identiques à la version précédente ; générateur 27/27 ; changement de mode et conservation des programmes vérifiés dans Chrome (Blockly simulé), aucune erreur JavaScript. À essayer en ligne avec le vrai Blockly.
+
