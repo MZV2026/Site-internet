@@ -414,3 +414,17 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Plein écran** : nouveau bouton en haut des outils de l'espace de travail ; la zone des blocs recouvre toute la page, retour par le même bouton ou la touche Échap. Fait en CSS (et non avec l'API plein écran du navigateur) pour que les menus déroulants des blocs restent visibles.
 - Version des scripts : `?v=20261211f`.
 - Tests : générateur 27/27 (cas 27 complété), code de l'afficheur compilé sans erreur (g++ avec bibliothèques simulées) ; navigateur : afficheur plus large que haut, plein écran 1017 px de haut pour une fenêtre de 1100, retour par Échap, aucune erreur JavaScript. **À vérifier en ligne avec le vrai Blockly** ; non testé sur carte.
+
+## 12 décembre 2026 — Cadre « À savoir » repensé pour les élèves
+
+- **Demande de l'enseignant** : rendre les informations du cadre « À savoir pour ce prototype » plus visibles et attractives pour des collégiens.
+- Le paragraphe unique devient **6 cartes courtes**, chacune avec une icône, un titre et la couleur de la catégorie de blocs concernée :
+  1. 🚀 Tester mon programme : Générer le code → Copier / Télécharger .ino → téléverser avec Arduino IDE (touches dessinées comme les boutons de la page) ;
+  2. 📏 Des nombres de 0 à 1023 (luminosité, potentiomètre : ni lux ni degrés, à mesurer soi-même) ;
+  3. 🌡️ La température en °C ;
+  4. 🎚️ C'est toi qui règles les seuils ;
+  5. 📚 Bibliothèques à installer : Grove Ultrasonic Ranger, Grove 4-Digit Display, Grove Motor Driver TB6612FNG (mêmes noms que les commentaires du code généré ; le contrôleur de moteurs et l'afficheur n'étaient pas mentionnés avant) ;
+  6. 🚧 Bientôt : modes LIVE et UPLOAD.
+- Les informations techniques (génération locale, firmware du mode LIVE) passent dans une note dépliable « Pour le professeur ».
+- Titre raccourci en « 💡 À savoir » ; le lien « Aide » du bandeau y mène toujours.
+- Vérifié en capture (Chrome, Blockly simulé) : affichage correct dans la colonne de droite, aucune erreur JavaScript.
