@@ -510,3 +510,4 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Nouveaux** : **Léa** (cheveux auburn, pull corail, jean) et **Tom** (cheveux bouclés, sweat jaune).
 - Robo, Drony, Rovi, Gloup et Roux : volumes en dégradé, reflets, contours colorés au lieu de noirs, teintes plus chaudes ; Pixel : palette plus chaude avec ombres en pixels.
 - 15 lutins dans la bibliothèque. Tests Scène conformes. Script `?v=20261212j`.
+- Correction : la bibliothèque (sons, lutins, arrière-plans) s’ouvrait par-dessus le panneau et était coupée en bas ; elle s’affiche maintenant dans le panneau, sous les onglets, qui s’agrandit pour tout montrer (39 sons visibles). Script `?v=20261212k`.
