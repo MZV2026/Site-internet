@@ -428,3 +428,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Les informations techniques (génération locale, firmware du mode LIVE) passent dans une note dépliable « Pour le professeur ».
 - Titre raccourci en « 💡 À savoir » ; le lien « Aide » du bandeau y mène toujours.
 - Vérifié en capture (Chrome, Blockly simulé) : affichage correct dans la colonne de droite, aucune erreur JavaScript.
+
+## 12 décembre 2026 — Affectation des ports à côté du câblage ; hauteurs alignées
+
+- **Demande de l'enseignant** : utiliser la place libre à droite du schéma de câblage pour l'affectation des ports, afin de faire remonter l'écran de programmation ; aligner en hauteur l'écran de programmation et les aides.
+- **Ports** : la grille de listes sous le schéma est supprimée. À droite du schéma, sous la consigne de câblage, un bloc « Affectation des ports » donne **une ligne par module** : nom, type d'entrée/sortie et référence, liste du connecteur, bouton ✕ pour retirer le module (mode libre seulement). Ligne bleue quand le module est branché, beige quand il ne l'est pas. L'ancienne liste « Débrancher / Retirer » faisait doublon et disparaît (débrancher = choisir « non branché »). Le schéma et les listes restent synchronisés.
+- **Hauteurs** : espace de programmation à 680 px de zone de blocs ; la colonne de droite (code + « À savoir ») prend exactement la même hauteur (mesuré : 759 px de chaque côté), les cartes d'aide défilent à l'intérieur de leur cadre. Sur tablette et téléphone (moins de 900 px de large), la mise en page en une colonne est inchangée.
+- Version des scripts : `?v=20261212a`.
+- Tests : générateur 27/27 ; navigateur : tous les contrôles conformes (listes, refus, retrait, croisements), aucune erreur JavaScript ; captures à 1280 et 1366 px de large.
