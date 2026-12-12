@@ -483,3 +483,4 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 ## 12 décembre 2026 — Tricorne de Vauby redessiné
 
 - Le chapeau de Vauby ressemblait à un croissant ; il est redessiné en vrai tricorne vu de face (pointe avant vers le bas, deux cornes sur les côtés, bord doré). Script `?v=20261212f`.
+- Mode Scène aligné sur la nouvelle charte vauban.lu : polices Asap / Fira Sans et turquoise #008e96 dans la scène et le panneau des lutins. Script `?v=20261212g`.
