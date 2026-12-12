@@ -9,6 +9,11 @@ FieldDropdown:class{constructor(o){this.o=o}},FieldLabel:class{constructor(t){th
 defineBlocksWithJsonArray(){},
 inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},updateToolbox(t){window.__toolbox=t;},scrollCenter(){}};}};
 """
+def start(pg):
+    # page neuve (carte + shield seuls), puis le montage de départ des tests : luminosité sur A0, DEL sur D4
+    pg.goto(page_path.as_uri())
+    pg.evaluate("()=>{VB_TEST.addInst('light','A0');VB_TEST.addInst('led','D4');VB_TEST.refreshAll();}")
+
 def add(pg, t):
     # ajoute un module : ouvrir le menu de sa famille puis cliquer sur son nom
     fam = pg.evaluate("t=>{const i=CATALOGUE_FAM(t);return i;}".replace("CATALOGUE_FAM(t)", "VB_TEST.famOf(t)"), t)
@@ -27,6 +32,10 @@ with sync_playwright() as p:
     pg.route("**/*", route)
     pg.goto(page_path.as_uri())
     res = {}
+    res["affichage par défaut : carte et shield seuls (0 module)"] = pg.locator("[data-mod]").count()
+    res["affichage par défaut : message"] = pg.locator("#wiringMsg").inner_text() + " / " + pg.locator("#portTable").inner_text()
+    pg.locator("#wiring").screenshot(path="defaut.png")
+    start(pg)
     code = lambda: pg.locator("#code").inner_text()
     # bloc « allumer DEL » posé, puis DEL déplacée de D4 à D3 : la broche affichée dans le bloc suit
     pg.evaluate("""()=>{const mk=v=>({v,getValue(){return this.v},setValue(x){this.v=x}});const inst=mk('m2'),port=mk('');inst.getText=()=>'DEL';
@@ -96,7 +105,7 @@ with sync_playwright() as p:
     res["abribus : bouton Retirer absent"] = pg.locator("[data-remove]").count() == 0
     res["abribus : catalogue masqué"] = pg.locator(".cat-btn").count() == 0
     # cas signalé par l'enseignant : les deux DEL doivent être regroupées du même côté
-    pg.goto(page_path.as_uri())
+    start(pg)
     for t in ["led", "pir"]: add(pg, t)
     ids = pg.evaluate("VB_TEST.insts().map(i=>i.uid)")
     pg.evaluate("p=>{const I=VB_TEST.insts();I[0].port='A0';I[1].port='D8';I[2].port='D6';I[3].port='D5';VB_TEST.refreshAll();}")
@@ -113,7 +122,7 @@ with sync_playwright() as p:
     pg.click('[data-mod="%s"]' % ids[0]); pg.click('[data-conn="A2"]')
     res["luminosité sur A2 alors que le joystick utilise A2 : refus"] = pg.locator("#wiringMsg").inner_text()
     # actionneurs : buzzer, relais, servomoteur 180° et servomoteur à rotation continue
-    pg.goto(page_path.as_uri())
+    start(pg)
     for t in ["buzzer", "relay", "servo", "cservo"]: add(pg, t)
     pg.evaluate("()=>{const I=VB_TEST.insts();const p=['A0','D4','D2','D8','D5','D7'];I.forEach((i,k)=>i.port=p[k]);VB_TEST.refreshAll();}")
     res["actionneurs : croisements"] = pg.get_attribute("#wiring svg", "data-crossings")
@@ -123,7 +132,7 @@ with sync_playwright() as p:
     res["actionneurs : pinMode buzzer et relais (servos : attach seulement s'ils sont utilisés)"] = [x for x in ["pinMode(2, OUTPUT);  // Buzzer", "pinMode(8, OUTPUT);  // Relais"] if x in pg.locator("#code").inner_text()]
     pg.locator("#wiring svg").screenshot(path="actionneurs.png")
     # au-delà de 6 : pas de limite fixe, seulement le nombre de connecteurs du shield (4 A + 7 D)
-    pg.goto(page_path.as_uri())
+    start(pg)
     for t in ["temp", "pot", "light", "button", "pir", "ultra", "buzzer", "servo", "cservo"]: add(pg, t)
     res["11 modules ajoutés"] = pg.evaluate("VB_TEST.insts().length")
     pg.click('.cat-btn[data-fam="2"]')
@@ -138,7 +147,7 @@ with sync_playwright() as p:
     res["montages à 11 modules avec croisement (sur 15)"] = bad11
     pg.locator("#wiring svg").screenshot(path="onze.png")
     # contrôleur de moteurs I2C et pompe commandée par relais
-    pg.goto(page_path.as_uri())
+    start(pg)
     for t in ["mdrv", "relayp", "joy"]: add(pg, t)
     I = pg.evaluate("VB_TEST.insts().map(i=>i.uid)")
     pg.click('[data-mod="%s"]' % I[2]); pg.click('[data-conn="D5"]')
@@ -158,7 +167,7 @@ with sync_playwright() as p:
     res["croisements (moteurs + pompe)"] = pg.get_attribute("#wiring svg", "data-crossings")
     pg.locator("#wiring svg").screenshot(path="moteurs-pompe.png")
     res["catégorie Variables en dernier"] = [c["name"] for c in pg.evaluate("window.__toolbox").get("contents")][-1]
-    pg.goto(page_path.as_uri()); add(pg, "disp4")
+    start(pg); add(pg, "disp4")
     tb = json.dumps(pg.evaluate("window.__toolbox"))
     res["afficheur 4 digits : blocs"] = [x for x in ["vb_disp_num", "vb_disp_pos", "vb_disp_two", "vb_disp_clear", "vb_disp_bright"] if x in tb]
     add(pg, "led"); add(pg, "buzzer")

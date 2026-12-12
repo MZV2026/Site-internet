@@ -436,3 +436,10 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Hauteurs** : espace de programmation à 680 px de zone de blocs ; la colonne de droite (code + « À savoir ») prend exactement la même hauteur (mesuré : 759 px de chaque côté), les cartes d'aide défilent à l'intérieur de leur cadre. Sur tablette et téléphone (moins de 900 px de large), la mise en page en une colonne est inchangée.
 - Version des scripts : `?v=20261212a`.
 - Tests : générateur 27/27 ; navigateur : tous les contrôles conformes (listes, refus, retrait, croisements), aucune erreur JavaScript ; captures à 1280 et 1366 px de large.
+
+## 12 décembre 2026 — Montage vide au démarrage
+
+- **Demande de l'enseignant** : à l'ouverture, n'afficher que la carte Arduino et le shield, sans le capteur de luminosité (A0) ni la DEL (D4) ajoutés jusqu'ici par défaut. L'enseignant a aussi approuvé la note dépliable « Pour le professeur » du cadre d'aide.
+- Au chargement : 0 module, code vide (`setup` et `loop` sans instruction). Le message de câblage invite à ajouter les modules avec les menus ; la zone « Affectation des ports » affiche un encadré en pointillés « Aucun module pour l'instant… ».
+- Tests : la page est d'abord vérifiée vide (0 module, messages présents), puis chaque scénario part d'un montage de test luminosité A0 + DEL D4 ajouté par le script (`VB_TEST.addInst`). Tous les contrôles conformes, aucune erreur JavaScript ; générateur 27/27.
+- Version des scripts : `?v=20261212b`.
