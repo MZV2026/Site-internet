@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
 <script src="grove-modules.js?v=20261212c"></script>
-<script src="vaublocks-scene.js?v=20261212g"></script>
+<script src="vaublocks-scene.js?v=20261212h"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -133,7 +133,7 @@ Blockly.setLocale(Blockly.Msg);
 // blocs des modules Grove : même bleu que les modules du schéma de câblage (#1565c0) ; le turquoise et le terracotta passent aux autres catégories
 const VB_COL={start:['#008e96','#33a5ac','#006a70'],capteur:['#1565c0','#3d83d1','#0d47a1'],actionneur:['#1565c0','#3d83d1','#0d47a1'],logic:['#e53157','#ec6683','#b8203f'],math:['#e53157','#ec6683','#b8203f'],loop:['#c99a2a','#ddb859','#9f7816'],variable:['#982a58','#b05a7c','#741d42'],
 // mode Scène : catégories inspirées de Scratch, dans les teintes adoucies de la charte (Mouvement distinct du bleu Grove)
-events:['#008e96','#33a5ac','#006a70'],motion:['#5b6fd6','#8191e2','#4053b5'],looks:['#8e5bc4','#a97fd3','#6f3fa3'],sensing:['#2b9fbf','#58b6d1','#1d7f9a']};
+events:['#008e96','#33a5ac','#006a70'],motion:['#5b6fd6','#8191e2','#4053b5'],looks:['#8e5bc4','#a97fd3','#6f3fa3'],sensing:['#2b9fbf','#58b6d1','#1d7f9a'],sound:['#c2549f','#d47db6','#9c3b7e']};
 const vbBlockStyles={},vbCatStyles={};Object.keys(VB_COL).forEach(k=>{const [p,s2,t]=VB_COL[k];vbBlockStyles[k+'_blocks']={colourPrimary:p,colourSecondary:s2,colourTertiary:t};vbCatStyles[k+'_category']={colour:p};});
 vbBlockStyles.grove_blocks=vbBlockStyles.capteur_blocks;vbCatStyles.grove_category=vbCatStyles.capteur_category;
 const vaublocksTheme=Blockly.Theme.defineTheme('vaublocksTheme',{base:Blockly.Themes.Zelos,blockStyles:vbBlockStyles,categoryStyles:vbCatStyles,

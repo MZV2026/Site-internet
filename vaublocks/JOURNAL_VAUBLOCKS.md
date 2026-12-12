@@ -484,3 +484,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 
 - Le chapeau de Vauby ressemblait à un croissant ; il est redessiné en vrai tricorne vu de face (pointe avant vers le bas, deux cornes sur les côtés, bord doré). Script `?v=20261212f`.
 - Mode Scène aligné sur la nouvelle charte vauban.lu : polices Asap / Fira Sans et turquoise #008e96 dans la scène et le panneau des lutins. Script `?v=20261212g`.
+
+## 12 décembre 2026 — Bibliothèque de sons (mode Scène)
+
+- **18 sons libres de droits**, créés par synthèse dans le navigateur (Web Audio) : aucun fichier téléchargé, aucune licence à vérifier. Pop, Bip, Clic, Saut, Pièce, Bulle, Ding, Laser, Woosh, Tambour, Explosion, Alarme, Moteur, Cloche, Victoire, Défaite, Fanfare, Mélodie joyeuse (4 s). Volumes égalisés (crête à 70 %).
+- **Import** de ses propres sons (MP3, WAV, OGG, 2 Mo au maximum), enregistrés dans le projet `.vaub`.
+- **Panneau des lutins** : ligne « Sons de … » (▶ écouter, ✕ retirer, ＋ Son). Vauby démarre avec Pop et Fanfare ; les autres lutins avec Pop.
+- **Nouvelle catégorie de blocs « Son »** (rose #c2549f) : jouer le son, jouer le son jusqu’au bout, arrêter tous les sons, jouer la note (do à mi aigu) pendant … secondes avec piano / flûte / orgue / synthé, mettre / ajouter au volume, volume. Le bouton Stop coupe aussi les sons.
+- Tests : `tests/test-sons.py` (bibliothèque, ajout, « jusqu’au bout » attend la fin du son) ; tests Scène conformes ; les 18 sons produisent bien un signal. Script `?v=20261212h`.
