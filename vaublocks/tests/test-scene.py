@@ -37,7 +37,7 @@ with sync_playwright() as p:
     setprog([chain(blk("sc_key","k",fields={"KEY":"ArrowLeft"}),blk("sc_point_dir","k",inputs={"DIR":N(-90)}),blk("sc_move","k",inputs={"STEPS":N(30)}))])
     pg.focus("#stage canvas"); pg.keyboard.press("ArrowLeft"); frames(3); print("2. flèche gauche :", sp())
     # 3. labyrinthe : couleur noire touchée contre un mur
-    pg.click('[data-lib="backdrop"]'); pg.click('.sc-lib [data-item="4"]'); pg.wait_for_timeout(300)
+    pg.click('[data-lib="backdrop"]'); pg.click('.sc-lib [data-item="5"]'); pg.wait_for_timeout(300)
     r = pg.evaluate("()=>{const t=VBScene._test,s=t.project().sprites[0];s.x=-134;s.y=60;const mur=t.touchingColor(s,'#000000');s.size=50;s.x=-174;s.y=110;const libre=t.touchingColor(s,'#000000');s.x=160;s.y=-125;s.size=40;const arr=t.touchingColor(s,'#2e9e4f');s.size=100;return [mur,libre,arr];}")
     print("3. noir touché (mur / couloir) , vert touché (arrivée) :", r)
     # 4. message + variable + dire

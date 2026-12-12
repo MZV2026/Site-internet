@@ -466,3 +466,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Tests** : nouveau `vaublocks/tests/test-scene.py` (Blockly simulé) : boucle, touche, couleur touchée dans le labyrinthe, messages et variables, deux lutins, stop, retour au mode carte, sans erreur JavaScript. En ligne avec le vrai Blockly 12.3.1 : les 67 blocs se créent sans erreur, un script drapeau + répéter + avancer + costume suivant s'exécute. Câblage : résultats inchangés ; générateur 27/27.
 - **Pas encore fait** : sons, clones, stylo, scripts de l'arrière-plan, lien avec la carte (joystick Grove → lutin, via le mode LIVE). Dans le labyrinthe fourni, mettre Vauby à 50 % de taille pour qu'il passe dans les couloirs.
 
+## 12 décembre 2026 — Nouveaux personnages ; Vauby devient un ingénieur du XVIIe siècle
+
+- **Personnage principal** (proposé par défaut) : Vauby, petit ingénieur inspiré de l'époque et du métier de Vauban (tricorne bordé d'or, perruque, justaucorps bleu, plan roulé, compas). Dessin original, sans portrait. 3 costumes : « plan », « marche », « compas » (bras levé, bouche ouverte).
+- L'ancien robot Vauby devient **Robo** (2 costumes).
+- **Bibliothèque** : 6 personnages de plus, 2 costumes chacun (animation) : Drony (drone), Rovi (rover à chenilles), Gloup (goutte, costume aplati), Stella (astronaute, saut), Roux (renard bricoleur), Pixel (héros 8-bit, marche). Total : 13 lutins.
+- **Nouvel arrière-plan « Citadelle »** : fort en étoile vu de dessus (fossé en eau, remparts, cour, bâtiments). 6 arrière-plans au total.
+- Version du script : `?v=20261212e`. Tests Scène conformes, sans erreur JavaScript.
+
