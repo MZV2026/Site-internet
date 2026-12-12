@@ -105,3 +105,16 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
   - deux vrais demi-anneaux de même rayon (64), chacun centré sur sa propre moitié, séparés par un espace de 5 unités, autour d'un trou circulaire (rayon 22, proportions de l'original) ; suppression du disque clair qui était posé par-dessus et déformait le trou ;
   - les six pistes turquoise s'arrêtent au bord extérieur de chaque demi-cercle : plus rien dans l'espace central ni dans le trou ;
   - couleurs, texte et séparateur inchangés.
+
+## 12 décembre 2026 — Charte graphique alignée sur vauban.lu
+
+- **Demande de l'enseignant** : faire correspondre la charte graphique à celle de https://www.vauban.lu/.
+- **Relevé** (styles calculés de la page d'accueil, dans le Chrome de l'enseignant via l'extension Claude) :
+  - polices : **Asap** (titres, graisse 500) et **Fira Sans** (texte) ;
+  - texte **#4c4143**, taupe **#9f8d83**, fond beige **#f2ebe5**, bleu des boutons et du bandeau **#006896**, jaune du bouton Menu **#fecc00** ;
+  - couleurs des cycles : maternelle #e53157, élémentaire #982a58, collège #7fc6ca, lycée #008e96 ;
+  - boutons arrondis, texte 14 px graisse 500.
+- **Appliqué** au portail (`index.html`, `styles.css`), aux pages Systèmes intelligents (et sous-pages, fiches capteurs comprises), Tutoriels, Maquette Designer et VAUBLOCKS : Google Fonts remplacé (DM Sans / Manrope / Poppins → Fira Sans / Asap), turquoises → bleu Vauban (#006896, #005a82 au survol), bruns → #4c4143, fonds → #f2ebe5, jaunes → #fecc00 ; titres en graisse 600 au lieu de 800, sans lettres resserrées. Les barres de couleur des tuiles de l'accueil reprennent les couleurs lycée, collège et jaune.
+- **Logo** : symbole et texte inchangés (d'après l'original de l'enseignant) ; seules les couleurs passent aux valeurs exactes de Vauban (#4c4143, #9f8d83, pistes #006896).
+- **Non modifiés** : pages d'activités 4e et 5e EIST (identité propre), page de suivi, dessins des modules Grove (couleurs réelles du matériel).
+- `styles.css?v=4`, scripts VAUBLOCKS `?v=20261212c`.

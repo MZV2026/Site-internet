@@ -474,3 +474,8 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Nouvel arrière-plan « Citadelle »** : fort en étoile vu de dessus (fossé en eau, remparts, cour, bâtiments). 6 arrière-plans au total.
 - Version du script : `?v=20261212e`. Tests Scène conformes, sans erreur JavaScript.
 
+## 12 décembre 2026 — Charte vauban.lu dans VAUBLOCKS
+
+- Charte du site alignée sur vauban.lu (détail dans `JOURNAL_PROJET.md`) : polices Asap / Fira Sans, couleurs d'interface Vauban.
+- Couleurs des blocs : **Capteurs et Actionneurs Grove inchangés (#1565c0)**, pour rester identiques aux modules du câblage et ne pas se confondre avec le bleu Vauban ; Démarrage → turquoise lycée #008e96 ; Logique et Maths → rouge Vauban #e53157 ; Variables → prune #982a58 ; Contrôle reste or #c99a2a (le jaune #fecc00 rendrait le texte blanc illisible).
+- Tests : générateur 27/27 ; navigateur : tous les contrôles conformes, aucune erreur JavaScript.

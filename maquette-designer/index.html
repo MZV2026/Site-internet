@@ -3,32 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf8f5">
+  <meta name="theme-color" content="#f2ebe5">
   <meta name="description" content="Maquette Designer : dessiner un châssis de robot en 2D à l'échelle, y implanter les composants (Arduino, modules Grove, moteurs, piles) et l'exporter en STL, en SVG ou l'imprimer à l'échelle 1.">
   <title>Maquette Designer · VAUBAN Espace Technologie</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=3">
+  <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v=4">
   <style>
     .page-intro{padding:30px 0 18px}
     .breadcrumb{font-size:13px;color:#8a7b72;margin:0 0 18px}
-    .breadcrumb a{color:#078f91;text-decoration:none}
+    .breadcrumb a{color:#005a82;text-decoration:none}
     .page-intro h1{font-size:clamp(32px,3.6vw,50px);margin-bottom:10px}
     .page-intro p{font-size:17px;color:#756e69;max-width:900px;line-height:1.5;margin:0}
     .md{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding-bottom:40px;align-items:start}
     .side{display:flex;flex-direction:column;gap:12px}
     .box{background:#fff;border:1px solid #eee9e5;border-radius:16px;box-shadow:0 6px 14px rgba(70,48,39,.07);padding:14px}
-    .box h2{font:800 15px/1.2 Manrope,sans-serif;margin:0 0 10px;color:#4a3029;display:flex;align-items:center;gap:8px}
-    .box h2 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#07999b;color:#fff;font-size:12px}
+    .box h2{font:600 15px/1.2 Asap,sans-serif;margin:0 0 10px;color:#4c4143;display:flex;align-items:center;gap:8px}
+    .box h2 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#006896;color:#fff;font-size:12px}
     .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
     .row.one{grid-template-columns:1fr}
     label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#7a6f68}
-    .f input,.f select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:#49352f;padding:6px 8px;border:1px solid #ddd3ca;border-radius:8px;background:#fff;min-width:0}
+    .f input,.f select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:#4c4143;padding:6px 8px;border:1px solid #ddd3ca;border-radius:8px;background:#fff;min-width:0}
     .btns{display:flex;flex-wrap:wrap;gap:6px}
-    .md button{font:600 13px "DM Sans",sans-serif;padding:7px 10px;border-radius:9px;border:1px solid #d7cdc4;background:#f6f2ee;color:#49352f;cursor:pointer}
+    .md button{font:600 13px "Fira Sans",sans-serif;padding:7px 10px;border-radius:9px;border:1px solid #d7cdc4;background:#f6f2ee;color:#4c4143;cursor:pointer}
     .md button:hover{background:#efe8e1}
-    .md button.main{background:#07999b;border-color:#07999b;color:#fff}
+    .md button.main{background:#006896;border-color:#006896;color:#fff}
     .md button.main:hover{background:#06898b}
     .md button:disabled{opacity:.45;cursor:not-allowed}
     .md button.danger{color:#a23b2a}
@@ -40,12 +40,12 @@
     .legend{font-size:12px;color:#7a6f68;display:flex;gap:6px 12px;flex-wrap:wrap;min-width:0}
     .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
     #plan{width:100%;height:min(68vh,640px);display:block;background:#fbf9f6;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
-    #plan:focus{outline:2px solid #07999b;outline-offset:2px}
+    #plan:focus{outline:2px solid #006896;outline-offset:2px}
     #plan .comp,#plan .hole,#plan .slot{cursor:grab}
     #plan .dragging{cursor:grabbing}
     .sel-empty{font-size:13px;color:#8a7b72}
     .info{font-size:13px;color:#5f5853;line-height:1.5}
-    .info strong{color:#49352f}
+    .info strong{color:#4c4143}
     #checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}
     #checks li{padding:6px 8px;border-radius:8px;background:#fdf1e6;color:#8a4b17;cursor:pointer}
     #checks li.block{background:#fbe6e2;color:#9a2f20}
@@ -55,7 +55,7 @@
     .lib .sub{font-size:11px;color:#b3a396;font-style:italic;margin:4px 6px 0}.lib button{display:flex;justify-content:space-between;gap:8px;text-align:left;background:none;border:0;padding:5px 6px;font-weight:500}
     .lib button small{color:#9a928b;font-weight:400;white-space:nowrap}
     .lib button:hover,.lib button:focus-visible{background:#e3f1fb;outline:none}
-    .libprev{min-height:96px;margin-top:8px;border-radius:10px;background:#faf8f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;font-size:12px;color:#7a6f68}
+    .libprev{min-height:96px;margin-top:8px;border-radius:10px;background:#f2ebe5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;font-size:12px;color:#7a6f68}
     .libprev svg{max-width:100%;height:auto}
     #printSheet{display:none}
     @media (max-width:980px){.md{grid-template-columns:1fr}.stage{position:static;order:-1}#plan{height:62vh}}
@@ -73,17 +73,17 @@
     <svg class="brand-logo" viewBox="0 0 760 142" role="img" aria-labelledby="brand-title brand-desc">
       <title id="brand-title">VAUBAN Espace Technologie</title>
       <desc id="brand-desc">Deux demi-cercles bicolores séparés par un fin espace, autour d'un trou central, prolongés de part et d'autre par des pistes électroniques turquoise, avec le nom VAUBAN Espace Technologie.</desc>
-      <g class="brand-circuits" fill="none" stroke="#07999b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <g class="brand-circuits" fill="none" stroke="#006896" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M36 34 L58 34 L70 46 L66.4 46 M6 68 L62.5 68 M20 104 L56 104 L68 92 L67.2 92 M187.6 46 L198 46 L216 28 L230 28 M191.5 68 L212 68 L228 52 L234 52 M186.8 92 L206 92 L222 108 L230 108"/>
-        <circle cx="36" cy="34" r="4.5" fill="#07999b"/><circle cx="6" cy="68" r="4.5" fill="#07999b"/><circle cx="20" cy="104" r="4.5" fill="#07999b"/><circle cx="230" cy="28" r="4.5" fill="#07999b"/><circle cx="234" cy="52" r="4.5" fill="#07999b"/><circle cx="230" cy="108" r="4.5" fill="#07999b"/>
+        <circle cx="36" cy="34" r="4.5" fill="#006896"/><circle cx="6" cy="68" r="4.5" fill="#006896"/><circle cx="20" cy="104" r="4.5" fill="#006896"/><circle cx="230" cy="28" r="4.5" fill="#006896"/><circle cx="234" cy="52" r="4.5" fill="#006896"/><circle cx="230" cy="108" r="4.5" fill="#006896"/>
       </g>
       <g class="brand-mark">
-        <path d="M124.5 4A64 64 0 0 0 124.5 132V90A22 22 0 0 1 124.5 46Z" fill="#4a4141"/>
-        <path d="M129.5 4A64 64 0 0 1 129.5 132V90A22 22 0 0 0 129.5 46Z" fill="#a8958a"/>
+        <path d="M124.5 4A64 64 0 0 0 124.5 132V90A22 22 0 0 1 124.5 46Z" fill="#4c4143"/>
+        <path d="M129.5 4A64 64 0 0 1 129.5 132V90A22 22 0 0 0 129.5 46Z" fill="#9f8d83"/>
       </g>
       <path d="M246 15V127" stroke="#b7aaa0" stroke-width="1.5"/>
-      <text x="266" y="72" font-family="Georgia,'Times New Roman',serif" font-size="65" letter-spacing="2.5" fill="#49352f">VAUBAN</text>
-      <text x="269" y="119" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="600" letter-spacing="1.1" fill="#493f40">ESPACE TECHNOLOGIE</text>
+      <text x="266" y="72" font-family="Georgia,'Times New Roman',serif" font-size="65" letter-spacing="2.5" fill="#4c4143">VAUBAN</text>
+      <text x="269" y="119" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="600" letter-spacing="1.1" fill="#4c4143">ESPACE TECHNOLOGIE</text>
     </svg>
   </a>
   <nav class="nav" aria-label="Navigation principale">
@@ -128,7 +128,7 @@
         <h2><span class="num">2</span>Composants</h2>
         <div class="lib" id="lib"></div>
         <div class="libprev" id="libprev">Passe la souris sur un composant pour voir son dessin à l'échelle.</div>
-        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#49352f"><input type="checkbox" id="fix" checked> Percer les trous de fixation (Arduino)</label>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="fix" checked> Percer les trous de fixation (Arduino)</label>
       </section>
 
       <section class="box">
@@ -145,7 +145,7 @@
           <button type="button" class="main" id="expSVG">SVG (découpe laser)</button>
           <button type="button" class="main" id="expPrint">Imprimer à l'échelle 1</button>
         </div>
-        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#49352f"><input type="checkbox" id="engrave" checked> SVG : graver l'emplacement des composants (trait bleu)</label>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="engrave" checked> SVG : graver l'emplacement des composants (trait bleu)</label>
         <div class="btns" style="margin-top:10px"><button type="button" id="save">Enregistrer le projet</button><button type="button" id="openBtn">Ouvrir un projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div>
       </section>
     </div>

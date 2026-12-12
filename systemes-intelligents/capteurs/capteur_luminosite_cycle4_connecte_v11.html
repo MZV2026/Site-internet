@@ -4,27 +4,27 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Capteur de luminosité — Technologie Cycle 4</title>
 <style>
-:root{--navy:#18354d;--teal:#087f8c;--mint:#e8f7f5;--yellow:#ffd45b;--orange:#ee795d;--paper:#f3f7fa;--line:#d9e4eb;--muted:#617587;--blue:#2e91bb}
+:root{--navy:#00506f;--teal:#005a82;--mint:#e6f0f5;--yellow:#fecc00;--orange:#ee795d;--paper:#f3f7fa;--line:#d9e4eb;--muted:#617587;--blue:#2e91bb}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:linear-gradient(120deg,#075b6b,#1096a0);color:#fff;padding:36px 20px 30px}.wrap{max-width:1100px;margin:auto;padding:0 20px}
-.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.76rem;font-weight:800;opacity:.85}h1{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.04;margin:.4rem 0}header p{max-width:780px;color:#e4ffff;margin:.8rem 0 0}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.76rem;font-weight:600;opacity:.85}h1{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.04;margin:.4rem 0}header p{max-width:780px;color:#e4ffff;margin:.8rem 0 0}
 nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}nav .wrap{display:flex;gap:8px;overflow:auto;padding-top:10px;padding-bottom:10px}nav a{white-space:nowrap;text-decoration:none;color:var(--teal);font-weight:750;background:var(--mint);padding:8px 12px;border-radius:99px;font-size:.9rem}
 main{padding:24px 0 55px}.section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);margin:18px 0;box-shadow:0 8px 24px #18354d09}
 .kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);font-weight:850}h2{font-size:1.65rem;margin:.25rem 0 1rem}h3{margin:.15rem 0 .55rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{border:1px solid var(--line);background:#f7fafc;border-radius:14px;padding:17px}.real-photo{display:block;width:100%;height:190px;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:12px}
 .callout{background:#fff8e4;border-left:5px solid var(--yellow);border-radius:8px;padding:13px 16px;margin:16px 0}
-.pill{display:inline-block;border-radius:99px;background:var(--mint);color:#075c68;font-weight:800;padding:5px 10px;font-size:.84rem}
-.controls{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin:15px 0}input[type=range]{width:100%;accent-color:var(--teal)}output{font-size:1.45rem;color:var(--teal);font-weight:900;font-variant-numeric:tabular-nums}
-.chart-wrap{background:#fbfdfe;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}svg{display:block;width:100%;height:auto}.chart-grid{stroke:#dce6ec;stroke-width:1}.chart-axis{stroke:#526b7c;stroke-width:1.5}.chart-line{fill:none;stroke:#e97950;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#087f8c;stroke:#fff;stroke-width:3}
-.chart-label{font:13px system-ui;fill:#536b7d}.chart-strong{font:700 13px system-ui;fill:#18354d}
+.pill{display:inline-block;border-radius:99px;background:var(--mint);color:#075c68;font-weight:600;padding:5px 10px;font-size:.84rem}
+.controls{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin:15px 0}input[type=range]{width:100%;accent-color:var(--teal)}output{font-size:1.45rem;color:var(--teal);font-weight:600;font-variant-numeric:tabular-nums}
+.chart-wrap{background:#fbfdfe;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}svg{display:block;width:100%;height:auto}.chart-grid{stroke:#dce6ec;stroke-width:1}.chart-axis{stroke:#526b7c;stroke-width:1.5}.chart-line{fill:none;stroke:#e97950;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#005a82;stroke:#fff;stroke-width:3}
+.chart-label{font:13px system-ui;fill:#536b7d}.chart-strong{font:700 13px system-ui;fill:#00506f}
 .zoom{background:linear-gradient(135deg,#e8f5f8,#f4fbfa);border-radius:16px;padding:20px;min-height:250px;display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:center}
 .sensor-body{height:150px;max-width:330px;margin:auto;background:#1a6684;border-radius:18px;position:relative;box-shadow:inset 0 -12px #124e68,0 12px 22px #17354d25}
-.sensor-window{position:absolute;left:50%;top:23px;transform:translateX(-50%);width:88px;height:58px;border-radius:50%;background:radial-gradient(ellipse,#e7faff 0 24%,#72b8ca 26% 46%,#17354d 48%);border:6px solid #a8d9df}
+.sensor-window{position:absolute;left:50%;top:23px;transform:translateX(-50%);width:88px;height:58px;border-radius:50%;background:radial-gradient(ellipse,#e7faff 0 24%,#72b8ca 26% 46%,#00506f 48%);border:6px solid #a8d9df}
 .sensor-legs{position:absolute;bottom:-24px;left:24%;right:24%;display:flex;justify-content:space-between}.sensor-legs i{width:7px;height:28px;background:#8a9aa5}
-.zoom-caption{text-align:center;font-weight:800;color:#126e7b;margin-top:28px}.zoom-list{font-size:.95rem}.zoom-list li{margin:8px 0}
-.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0}.node{padding:13px 15px;min-width:145px;text-align:center;border:1px solid #b8dfe0;background:var(--mint);border-radius:12px;font-weight:800}.arrow{font-size:1.5rem;color:var(--orange);font-weight:900}
-pre{white-space:pre-wrap;background:#142d43;color:#e8f6ff;border-radius:12px;padding:17px;font: .92rem/1.7 ui-monospace,Consolas,monospace;overflow:auto}
-button{border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:800;padding:10px 15px;cursor:pointer}button.alt{background:#e6eef3;color:var(--navy)}button:disabled{opacity:.5;cursor:not-allowed}
-.sim-stage{background:#142d43;border-radius:15px;padding:18px;color:white;min-height:185px;display:flex;align-items:center;justify-content:space-around;gap:18px;flex-wrap:wrap}
+.zoom-caption{text-align:center;font-weight:600;color:#126e7b;margin-top:28px}.zoom-list{font-size:.95rem}.zoom-list li{margin:8px 0}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0}.node{padding:13px 15px;min-width:145px;text-align:center;border:1px solid #b8dfe0;background:var(--mint);border-radius:12px;font-weight:600}.arrow{font-size:1.5rem;color:var(--orange);font-weight:600}
+pre{white-space:pre-wrap;background:#00506f;color:#e8f6ff;border-radius:12px;padding:17px;font: .92rem/1.7 ui-monospace,Consolas,monospace;overflow:auto}
+button{border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:600;padding:10px 15px;cursor:pointer}button.alt{background:#e6eef3;color:var(--navy)}button:disabled{opacity:.5;cursor:not-allowed}
+.sim-stage{background:#00506f;border-radius:15px;padding:18px;color:white;min-height:185px;display:flex;align-items:center;justify-content:space-around;gap:18px;flex-wrap:wrap}
 .led-unit{text-align:center;min-width:100px}.led{width:48px;height:48px;border-radius:50%;margin:8px auto;background:#394c5d;border:4px solid #718391;transition:.1s}.led.on{background:#ff3434;box-shadow:0 0 12px #ff3939,0 0 32px #ff3439}
 .speaker{font-size:48px;filter:grayscale(1);opacity:.35}.speaker.on{filter:none;opacity:1;animation:pulse .45s infinite alternate}
 @keyframes pulse{to{transform:scale(1.12)}}
@@ -35,9 +35,9 @@ button{border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight
 .simulation-light-control output{font-size:1.25rem;font-weight:850;min-width:58px}
 @media(max-width:650px){.simulation-light-control{grid-template-columns:1fr}}
 .output-scenes{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:14px}
-.output-scene{background:#142d43;border-radius:14px;padding:14px;color:#f5f8fb;min-width:0;overflow:hidden}
+.output-scene{background:#00506f;border-radius:14px;padding:14px;color:#f5f8fb;min-width:0;overflow:hidden}
 .scene-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.scene-state{font-size:.85rem;font-weight:800;color:#ffe28a}
+.scene-state{font-size:.85rem;font-weight:600;color:#ffe28a}
 .entry-scene{width:100%;height:auto;display:block;border-radius:10px}
 .entry-lamp{transform-origin:210px 84px}
 .lamp-halo{opacity:0;transition:opacity .12s}
@@ -46,17 +46,17 @@ button{border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight
 .scene-caption{font-size:.88rem;color:#d7e2e9;margin:9px 2px 2px}
 .alarm-scene{display:flex;flex-direction:column}
  .alarm-daylight{position:absolute;inset:0;border-radius:10px;background:linear-gradient(145deg,#74c9f3,#d8f2ff 70%,#fff1b0);opacity:0;z-index:0;pointer-events:none;transition:opacity .12s}
-.alarm-sun{position:absolute;top:12px;right:16px;width:68px;height:68px;opacity:0;z-index:1;filter:drop-shadow(0 0 12px #ffe36e);transition:opacity .12s,transform .12s;transform:translateY(12px) scale(.8);pointer-events:none}
+.alarm-sun{position:absolute;top:12px;right:16px;width:68px;height:68px;opacity:0;z-index:1;filter:drop-shadow(0 0 12px #ffe066);transition:opacity .12s,transform .12s;transform:translateY(12px) scale(.8);pointer-events:none}
 .alarm-sun svg{width:100%;height:100%}
 .alarm-ambient-dim{position:absolute;inset:0;border-radius:10px;background:#071321;opacity:.50;z-index:0;pointer-events:none;transition:opacity .12s}
 .alarm-rays,.alarm-beacon,.alarm-waves{z-index:2}\n.alarm-sun{z-index:1}
-.alarm-visual{position:relative;min-height:175px;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#294960,#142d43 70%);border-radius:10px}
+.alarm-visual{position:relative;min-height:175px;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#294960,#00506f 70%);border-radius:10px}
 .alarm-beacon{position:relative;width:92px;height:110px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:2}
 .beacon-dome{width:76px;height:72px;border-radius:48px 48px 17px 17px;background:linear-gradient(90deg,#6f2630,#a9434c 48%,#67232c);border:4px solid #d2a4a4;box-shadow:inset 0 8px 12px #ffffff30}
 .beacon-base{width:92px;height:15px;background:#c0cbd1;border-radius:5px 5px 10px 10px;box-shadow:0 5px 0 #718391}
 #speaker.on .beacon-dome{background:linear-gradient(90deg,#ffb52c,#fff08a 48%,#ff6b24);box-shadow:0 0 18px #ffb52c,0 0 42px #ff8a22;animation:beaconFlash .45s infinite alternate}
 @keyframes beaconFlash{to{filter:brightness(1.5);transform:scale(1.06)}}
-.alarm-waves{position:absolute;color:#ffcf69;font-size:34px;font-weight:900;opacity:.18;letter-spacing:-8px}
+.alarm-waves{position:absolute;color:#ffcf69;font-size:34px;font-weight:600;opacity:.18;letter-spacing:-8px}
 .wave-left{left:17%;transform:rotate(180deg)}.wave-right{right:17%}
 #speaker.on .alarm-waves{opacity:1;animation:wavePulse .5s infinite alternate}
 @keyframes wavePulse{to{transform:scale(1.18);text-shadow:0 0 12px #ffb52c}}
@@ -66,8 +66,8 @@ button{border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight
 .output-controls input{max-width:180px}
 @media(max-width:720px){.output-scenes{grid-template-columns:1fr}.output-controls{align-items:flex-start;flex-direction:column}}
 
-.status{font-weight:800;color:#ffe28a}.quiz-q{border-top:1px solid var(--line);padding:15px 0}.quiz-q:first-child{border-top:0}.option{display:block;padding:8px 11px;background:#f5f8fa;border:1px solid var(--line);border-radius:9px;margin:7px 0;cursor:pointer}.feedback{font-weight:750;min-height:1.4em}.good{color:#16754a}.bad{color:#b44b36}
-details{border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin:10px 0}summary{font-weight:800;cursor:pointer}footer{padding:22px 0;background:#eaf1f5;color:var(--muted);font-size:.88rem}
+.status{font-weight:600;color:#ffe28a}.quiz-q{border-top:1px solid var(--line);padding:15px 0}.quiz-q:first-child{border-top:0}.option{display:block;padding:8px 11px;background:#f5f8fa;border:1px solid var(--line);border-radius:9px;margin:7px 0;cursor:pointer}.feedback{font-weight:750;min-height:1.4em}.good{color:#16754a}.bad{color:#b44b36}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin:10px 0}summary{font-weight:600;cursor:pointer}footer{padding:22px 0;background:#eaf1f5;color:var(--muted);font-size:.88rem}
 @media(max-width:720px){.grid,.zoom{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.sim-stage{justify-content:center}}
 @media print{nav,button{display:none}.section{break-inside:avoid;box-shadow:none}}
 </style></head>
@@ -97,7 +97,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin
 <text class="chart-label" x="80" y="286" text-anchor="middle">0</text><text class="chart-label" x="375" y="286" text-anchor="middle">50</text><text class="chart-label" x="670" y="286" text-anchor="middle">100</text>
 <text class="chart-label" x="68" y="270" text-anchor="end">0</text><text class="chart-label" x="68" y="230" text-anchor="end">20</text><text class="chart-label" x="68" y="170" text-anchor="end">50</text><text class="chart-label" x="68" y="110" text-anchor="end">75</text><text class="chart-label" x="68" y="50" text-anchor="end">105</text>
 <text class="chart-strong" x="375" y="322" text-anchor="middle">Lumière reçue (niveau simulé en %)</text><text class="chart-strong" transform="translate(18 155) rotate(-90)" text-anchor="middle">Résistance (kΩ)</text>
-<path id="curve" class="chart-line" d="M80 45 Q240 60 375 180 T670 258"/><line id="guide" x1="316" y1="265" x2="316" y2="177" stroke="#087f8c" stroke-dasharray="5 5" stroke-width="2"/><circle id="point" class="chart-dot" cx="316" cy="177" r="8"/><text id="pointText" class="chart-strong" x="330" y="165">R : 35 kΩ</text></svg>
+<path id="curve" class="chart-line" d="M80 45 Q240 60 375 180 T670 258"/><line id="guide" x1="316" y1="265" x2="316" y2="177" stroke="#005a82" stroke-dasharray="5 5" stroke-width="2"/><circle id="point" class="chart-dot" cx="316" cy="177" r="8"/><text id="pointText" class="chart-strong" x="330" y="165">R : 35 kΩ</text></svg>
 </div>
 <div class="result"><span class="pill" id="lightState">Éclairage modéré</span><strong>Résistance estimée : <output id="sensorValue">35</output> kΩ</strong></div>
 </div>
@@ -137,7 +137,7 @@ Fin Répéter</pre></div>
 <p><small>Fais varier l'éclairement dans le bloc de simulation pour observer le changement d'état du système.</small></p></div>
 </div>
 
-<div class="card" id="outputs-panel" style="margin:20px 0;border:2px solid #18354d">
+<div class="card" id="outputs-panel" style="margin:20px 0;border:2px solid #00506f">
 <h3>Observer les sorties du système</h3>
 <p>Ce tableau de bord reste au même endroit, que tu utilises la simulation ou le capteur réel. La DEL clignote et l'alarme sonne lorsque la condition est vraie.</p>
 <div class="simulation-light-control">
@@ -157,8 +157,8 @@ Fin Répéter</pre></div>
       <rect id="houseDaylight" width="420" height="220" rx="12" fill="#79c9f2" opacity="0"/>
       <rect id="ambientDim" width="420" height="220" rx="12" fill="#071321" opacity=".9"/>
       <g id="houseSun" opacity="0" transform="translate(350 43)">
-        <circle r="19" fill="#ffe36e"/>
-        <g stroke="#ffe36e" stroke-width="4" stroke-linecap="round">
+        <circle r="19" fill="#ffe066"/>
+        <g stroke="#ffe066" stroke-width="4" stroke-linecap="round">
           <path d="M0 -30 V-25 M0 25 V30 M-30 0 H-25 M25 0 H30 M-21 -21 L-17 -17 M17 17 L21 21 M21 -21 L17 -17 M-17 17 L-21 21"/>
         </g>
       </g>
@@ -184,7 +184,7 @@ Fin Répéter</pre></div>
       <div id="alarmDaylight" class="alarm-daylight"></div>
       <div id="alarmAmbientDim" class="alarm-ambient-dim"></div>
       <div id="alarmSun" class="alarm-sun" aria-hidden="true">
-        <svg viewBox="0 0 80 80"><g stroke="#ffe36e" stroke-width="5" stroke-linecap="round"><path d="M40 3V13 M40 67V77 M3 40H13 M67 40H77 M14 14L21 21 M59 59L66 66 M66 14L59 21 M21 59L14 66"/></g><circle cx="40" cy="40" r="17" fill="#ffe36e"/></svg>
+        <svg viewBox="0 0 80 80"><g stroke="#ffe066" stroke-width="5" stroke-linecap="round"><path d="M40 3V13 M40 67V77 M3 40H13 M67 40H77 M14 14L21 21 M59 59L66 66 M66 14L59 21 M21 59L14 66"/></g><circle cx="40" cy="40" r="17" fill="#ffe066"/></svg>
       </div>
       <div class="alarm-rays"></div>
       <div id="speaker" class="alarm-beacon" aria-label="Alarme inactive">
@@ -203,7 +203,7 @@ Fin Répéter</pre></div>
 <p><small>Le son est généré par le navigateur. Le navigateur peut demander une autorisation audio ou bloquer le son si l'appareil est en mode silencieux.</small></p>
 </div>
 
-<div class="card" id="real-mode" style="margin:18px 0;border:2px solid #087f8c">
+<div class="card" id="real-mode" style="margin:18px 0;border:2px solid #005a82">
   <div class="kicker">Mode matériel · Arduino + Grove</div>
   <h3>Mesurer la luminosité avec le capteur réel</h3>
   <p>Connecte l'Arduino Uno au port USB. Le capteur de luminosité Grove doit être branché sur l'entrée <strong>A0</strong> du Grove Base Shield.</p>
@@ -229,7 +229,7 @@ void loop() {
       <p><button type="button" id="connectArduino">Connecter l'Arduino</button> <button type="button" class="alt" id="disconnectArduino" disabled>Déconnecter</button></p>
       <p id="serialStatus" role="status" class="pill">Arduino non connecté</p>
       <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:12px">
-        <div><small>Valeur analogique reçue</small><div style="font-size:2.2rem;font-weight:900;color:#087f8c" id="realValue">—</div><small>de 0 à 1023</small></div>
+        <div><small>Valeur analogique reçue</small><div style="font-size:2.2rem;font-weight:600;color:#005a82" id="realValue">—</div><small>de 0 à 1023</small></div>
         <div><small>État du système</small><div id="realDecision" style="font-weight:850">En attente de mesure</div></div>
       </div>
     </div>
@@ -271,7 +271,7 @@ let serialPort=null, serialReader=null, serialBuffer='', realMode=false, realSam
 function setSerialStatus(message, connected=false){
  const el=document.getElementById('serialStatus');
  el.textContent=message;
- el.style.background=connected?'#e8f7f5':'#fff0e9';
+ el.style.background=connected?'#e6f0f5':'#fff0e9';
 }
 function updateRealChart(){
  const points=realSamples.map((v,i)=>{
@@ -429,7 +429,7 @@ function updateDecision(){
  const active=value>Number(threshold.value);
  document.getElementById('thresholdValue').textContent=threshold.value;
  document.getElementById('decision').textContent=active?'Condition vraie : actions activées':'Condition fausse : sorties arrêtées';
- document.getElementById('decision').style.background=active?'#fff0e9':'#e8f7f5';
+ document.getElementById('decision').style.background=active?'#fff0e9':'#e6f0f5';
  if(realMode) document.getElementById('realDecision').textContent=active?'Condition vraie : actions activées':'Condition fausse : sorties arrêtées';
  if(running){if(active)activateOutputs();else deactivateOutputs();}
 }
