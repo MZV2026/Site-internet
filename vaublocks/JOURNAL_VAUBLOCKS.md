@@ -518,3 +518,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Vauby** : visage plus carré, sourcils épais, fine moustache, plus de joues rosées, perruque plus courte ; justaucorps bleu plus sombre. Il reste le personnage par défaut.
 - **Margot**, ingénieure du XVIIe siècle (nouveau) : chignon avec ruban vert, robe bordeaux à ceinture verte, boucles d’oreilles en perle, cils ; mêmes accessoires que Vauby (plan, compas) et mêmes 3 costumes (plan, marche, compas). Sons de départ : Pop et Harpe.
 - Gabarit humain enrichi (options visage carré, sourcils épais, moustache, cils, jupe dessinée derrière les bras). 16 lutins. Tests Scène conformes. Script `?v=20261212l`.
+
+## 12 décembre 2026 — Costume d’époque pour Vauby et Margot
+
+- **Retour de l’enseignant** : Vauby encore plus masculin et costume plus d’époque ; Margot : garder la tête, même costume que Vauby avec une autre couleur.
+- **Costume Louis XIV commun** (option `coat` du gabarit) : justaucorps long jusqu’aux genoux, rangée de boutons dorés, grands parements de manches bordés d’or, poches à rabat, baudrier en écharpe, cravate de dentelle, bas blancs, souliers à boucle dorée.
+- **Vauby** : bleu roi, parements et baudrier rouges ; visage plus masculin (mâchoire marquée, yeux plus petits, moustache en croc, mouche sous la lèvre, sillons des joues) ; perruque plus fournie sous le tricorne.
+- **Margot** : même tête (chignon, ruban, perles, cils), même costume en bordeaux avec parements et baudrier verts.
+- Tests Scène conformes. Script `?v=20261212m`.
