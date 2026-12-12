@@ -501,3 +501,12 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Bloc « jouer la note »** : 8 instruments réalistes (piano, guitare, harpe, violon, flûte, trompette, xylophone, orgue) et 13 notes, de do grave à sol aigu.
 - **Panneau « Lutins, arrière-plans et sons »** en 3 onglets colorés avec compteurs : 🧍 Lutins (lutins, réglages, costumes), 🏞️ Arrière-plans, 🔊 Sons (choix du lutin, sons, bibliothèque classée par famille). Étape 1 du bandeau renommée « Lutins, décor et sons ».
 - Sons du projet préparés en arrière-plan à l’ouverture du mode Scène (le plus long, la mélodie, se calcule en 0,2 s). Tests Scène et Sons conformes, aucune valeur invalide dans les 39 sons. Script `?v=20261212i`.
+
+## 12 décembre 2026 — Personnages plus chaleureux, deux collégiens
+
+- **Retour de l’enseignant** : rendre les personnages plus « humains », couleurs plus chaudes, dessins plus réalistes.
+- **Gabarit humain commun** (proportions enfant, dégradés de peau et de vêtements, yeux avec iris et reflet, sourcils, nez, joues rosées, ombre au sol) ; 3 costumes chacun : debout, marche, coucou (bras levé, bouche ouverte).
+- Personnages redessinés avec ce gabarit : **Vauby** (ingénieur XVIIe : tricorne avec cocarde, perruque, justaucorps, plan / compas) et **Stella** (le visage se voit maintenant derrière la visière).
+- **Nouveaux** : **Léa** (cheveux auburn, pull corail, jean) et **Tom** (cheveux bouclés, sweat jaune).
+- Robo, Drony, Rovi, Gloup et Roux : volumes en dégradé, reflets, contours colorés au lieu de noirs, teintes plus chaudes ; Pixel : palette plus chaude avec ombres en pixels.
+- 15 lutins dans la bibliothèque. Tests Scène conformes. Script `?v=20261212j`.
