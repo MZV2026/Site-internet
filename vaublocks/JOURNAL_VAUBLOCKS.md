@@ -511,3 +511,10 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Robo, Drony, Rovi, Gloup et Roux : volumes en dégradé, reflets, contours colorés au lieu de noirs, teintes plus chaudes ; Pixel : palette plus chaude avec ombres en pixels.
 - 15 lutins dans la bibliothèque. Tests Scène conformes. Script `?v=20261212j`.
 - Correction : la bibliothèque (sons, lutins, arrière-plans) s’ouvrait par-dessus le panneau et était coupée en bas ; elle s’affiche maintenant dans le panneau, sous les onglets, qui s’agrandit pour tout montrer (39 sons visibles). Script `?v=20261212k`.
+
+## 12 décembre 2026 — Vauby plus masculin, Margot pour la parité
+
+- **Retour de l’enseignant** : Vauby faisait trop féminin ; demande d’un personnage masculin et d’un personnage féminin.
+- **Vauby** : visage plus carré, sourcils épais, fine moustache, plus de joues rosées, perruque plus courte ; justaucorps bleu plus sombre. Il reste le personnage par défaut.
+- **Margot**, ingénieure du XVIIe siècle (nouveau) : chignon avec ruban vert, robe bordeaux à ceinture verte, boucles d’oreilles en perle, cils ; mêmes accessoires que Vauby (plan, compas) et mêmes 3 costumes (plan, marche, compas). Sons de départ : Pop et Harpe.
+- Gabarit humain enrichi (options visage carré, sourcils épais, moustache, cils, jupe dessinée derrière les bras). 16 lutins. Tests Scène conformes. Script `?v=20261212l`.

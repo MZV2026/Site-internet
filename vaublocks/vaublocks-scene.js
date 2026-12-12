@@ -26,22 +26,28 @@ const leg=(x1,y1,x2,y2)=>'<path d="M'+x1+' '+y1+' L'+x2+' '+y2+'" stroke="'+o.bo
 d+=pose==='b'?leg(41,88,34,112)+leg(50,88,57,110)+shoe(32,115)+shoe(59,113):leg(40,88,40,113)+leg(50,88,50,113)+shoe(39,116)+shoe(51,116);
 d+=o.hairBack||'';
 const arm=(x1,y1,cx,cy,x2,y2)=>'<path d="M'+x1+' '+y1+' Q'+cx+' '+cy+' '+x2+' '+y2+'" stroke="'+o.top[1]+'" stroke-width="8.5" fill="none" stroke-linecap="round"/><circle cx="'+x2+'" cy="'+y2+'" r="4.6" fill="url(#sk)"/>';
+d+=o.skirt?'<path d="M28 86 L22 108 Q45 113 68 108 L62 86 Z" fill="'+o.skirt[0]+'" stroke="'+o.skirt[1]+'" stroke-width="1.5"/>':'';
 d+='<path d="M29 62 Q45 55 61 62 L64 92 Q45 97 26 92 Z" fill="url(#tp)" stroke="'+o.top[2]+'" stroke-width="1.5"/>'+(o.torso||'');
 d+=(pose==='b'?arm(30,64,20,76,25,88):arm(30,64,20,76,22,88))+(pose==='c'?arm(60,64,72,56,72,40):pose==='b'?arm(60,64,70,76,63,88):arm(60,64,70,76,68,88))+(o.hands?o.hands(pose):'');
-d+='<rect x="41" y="53" width="8" height="8" fill="'+o.skin[1]+'"/><circle cx="26.5" cy="40" r="4" fill="url(#sk)"/><circle cx="63.5" cy="40" r="4" fill="url(#sk)"/><circle cx="45" cy="38" r="19" fill="url(#sk)"/>';
+d+='<rect x="41" y="53" width="8" height="8" fill="'+o.skin[1]+'"/><circle cx="26.5" cy="40" r="4" fill="url(#sk)"/><circle cx="63.5" cy="40" r="4" fill="url(#sk)"/>'+(o.square?'<path d="M26.5 34 Q26.5 18 45 18 Q63.5 18 63.5 34 L62.5 45 Q60 56 45 57.5 Q30 56 27.5 45 Z" fill="url(#sk)"/>':'<circle cx="45" cy="38" r="19" fill="url(#sk)"/>');
 const ey=pose==='c'?38.4:39.6,eye=x=>'<ellipse cx="'+x+'" cy="39" rx="3.6" ry="4.2" fill="#fff"/><circle cx="'+x+'" cy="'+ey+'" r="2.7" fill="'+(o.iris||'#6b4226')+'"/><circle cx="'+x+'" cy="'+ey+'" r="1.3" fill="#2a1a12"/><circle cx="'+(x+1)+'" cy="'+(ey-1)+'" r=".9" fill="#fff"/>';
-d+=eye(38)+eye(52)+'<path d="M34 32.5 Q38 30.5 41.5 32.5 M48.5 32.5 Q52 30.5 56 32.5" stroke="'+o.hair[1]+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
-d+='<path d="M44 43 Q45 45.5 46.5 43.5" stroke="'+o.skin[2]+'" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="33" cy="46" r="3.4" fill="#f08a7a" opacity=".45"/><circle cx="57" cy="46" r="3.4" fill="#f08a7a" opacity=".45"/>';
+d+=eye(38)+eye(52)+(o.brows==='thick'?'<path d="M33.5 32.2 L41.5 31.4 M48.5 31.4 L56.5 32.2" stroke="'+o.hair[1]+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>':'<path d="M34 32.5 Q38 30.5 41.5 32.5 M48.5 32.5 Q52 30.5 56 32.5" stroke="'+o.hair[1]+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
+d+='<path d="M44 43 Q45 45.5 46.5 43.5" stroke="'+o.skin[2]+'" stroke-width="1.3" fill="none" stroke-linecap="round"/>'+(o.cheeks===false?'':'<circle cx="33" cy="46" r="3.4" fill="#f08a7a" opacity=".45"/><circle cx="57" cy="46" r="3.4" fill="#f08a7a" opacity=".45"/>')+(o.lashes?'<path d="M34 35.5 L33 34 M56 35.5 L57 34" stroke="#2a1a12" stroke-width="1.1" stroke-linecap="round"/>':'');
 d+=pose==='c'?'<path d="M40 48.5 Q45 54 50 48.5 Z" fill="#a8463a"/>':'<path d="M40.5 48.5 Q45 52 49.5 48.5" stroke="#a8463a" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-return S(90,124,d+(o.hairFront||'')+(o.hat||''));}
+return S(90,124,d+(o.mustache?'<path d="M39.5 46.6 Q42.5 44.6 45 46 Q47.5 44.6 50.5 46.6 Q47.5 47.8 45 47 Q42.5 47.8 39.5 46.6 Z" fill="'+o.hair[1]+'"/>':'')+(o.hairFront||'')+(o.hat||''));}
 // Vauby, petit ingénieur du XVIIe siècle (inspiré de l'époque et du métier de Vauban, sans portrait)
-const vauby=pose=>human({skin:['#fbdcc4','#efb894','#c98d6c'],hair:['#8a5c34','#4e321c'],top:['#5a7fd0','#2f4f9a','#1f3670'],bottom:'#e6d5b4',shoe:'#3a2618',iris:'#5a3b22',
+const vauby=pose=>human({skin:['#fbdcc4','#efb894','#c98d6c'],hair:['#8a5c34','#4e321c'],top:['#4f74c4','#294688','#1b3266'],bottom:'#e6d5b4',shoe:'#3a2618',iris:'#5a3b22',square:true,brows:'thick',cheeks:false,mustache:true,
 defs:LG('hat','#4a3528','#1e140e'),
-hairBack:'<g fill="url(#hr)"><circle cx="26" cy="44" r="9"/><circle cx="24" cy="56" r="8.5"/><circle cx="64" cy="44" r="9"/><circle cx="66" cy="56" r="8.5"/><circle cx="29" cy="64" r="6"/><circle cx="61" cy="64" r="6"/></g>',
+hairBack:'<g fill="url(#hr)"><circle cx="25.5" cy="38" r="7"/><circle cx="24.5" cy="47" r="6.5"/><circle cx="64.5" cy="38" r="7"/><circle cx="65.5" cy="47" r="6.5"/></g>',
 torso:'<path d="M40 60 L50 60 L45 71 Z" fill="#fff" stroke="#e2dcd2" stroke-width="1"/><rect x="26.5" y="80" width="37" height="4.5" fill="#d64545" opacity=".9"/><circle cx="45" cy="74" r="1.7" fill="#f2c230"/><circle cx="45" cy="88" r="1.7" fill="#f2c230"/>',
 hands:p=>p==='c'?'<path d="M72 36 L66 22 M72 36 L79 22" stroke="#8a7b72" stroke-width="2.2" stroke-linecap="round"/><circle cx="72" cy="35" r="2.2" fill="#f2c230"/>':'<rect x="9" y="83" width="26" height="9" rx="4.5" fill="#f2e6c9" stroke="#a07a4e" stroke-width="1.4" transform="rotate(-25 22 88)"/><circle cx="11" cy="92" r="3" fill="#e6d3a8" stroke="#a07a4e" stroke-width="1.2"/>',
 hairFront:'<path d="M28 30 Q45 21 62 30 L62 33 Q45 28 28 33 Z" fill="url(#hr)"/>',
 hat:'<path d="M28 20 Q45 3 62 20 Z" fill="#2a1d18"/><path d="M7 20 Q25 22 45 31 Q65 22 83 20 Q73 9 45 9 Q17 9 7 20 Z" fill="url(#hat)" stroke="#e8b923" stroke-width="2" stroke-linejoin="round"/><circle cx="45" cy="26" r="2.6" fill="#f4f1ea" stroke="#d64545" stroke-width="1.2"/>'},pose);
+const margot=pose=>human({skin:['#fde0ca','#f0b994','#c98d6c'],hair:['#5a3a26','#2e1c12'],top:['#cf6a7e','#9c3a52','#6b1f31'],bottom:'#f1e4cf',shoe:'#5a2a1e',iris:'#3f6a8a',lashes:true,skirt:['#8f2f45','#6b1f31'],
+hairBack:'<g fill="url(#hr)"><circle cx="45" cy="15" r="9"/><path d="M25 38 Q24 52 30 56 L33 40 Z M65 38 Q66 52 60 56 L57 40 Z"/></g><path d="M38 12 Q45 7 52 12" stroke="#2f7d6d" stroke-width="3" fill="none" stroke-linecap="round"/>',
+torso:'<path d="M37 59 Q45 67 53 59" stroke="#fbe9dd" stroke-width="2.4" fill="none"/><path d="M38 61 Q45 70 52 61" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/><rect x="26.5" y="80" width="37" height="4.5" fill="#2f7d6d" opacity=".9"/><circle cx="45" cy="74" r="1.7" fill="#f2c230"/>',
+hands:p=>p==='c'?'<path d="M72 36 L66 22 M72 36 L79 22" stroke="#8a7b72" stroke-width="2.2" stroke-linecap="round"/><circle cx="72" cy="35" r="2.2" fill="#f2c230"/>':'<rect x="9" y="83" width="26" height="9" rx="4.5" fill="#f2e6c9" stroke="#a07a4e" stroke-width="1.4" transform="rotate(-25 22 88)"/><circle cx="11" cy="92" r="3" fill="#e6d3a8" stroke="#a07a4e" stroke-width="1.2"/>',
+hairFront:'<path d="M26 36 Q27 18 45 18 Q63 18 64 36 Q58 25 47 26 Q38 24 30 30 Q27 33 26 36 Z" fill="url(#hr)"/><circle cx="26.5" cy="44.5" r="1.6" fill="#f7f3ea" stroke="#d8cfc0" stroke-width=".6"/><circle cx="63.5" cy="44.5" r="1.6" fill="#f7f3ea" stroke="#d8cfc0" stroke-width=".6"/>'},pose);
 const lea=pose=>human({skin:['#fde2cc','#f2bd9a','#cc916f'],hair:['#c4743a','#7a3d18'],top:['#f59a6e','#dd6a3e','#a84a29'],bottom:'#5079bd',shoe:'#f4f1ea',iris:'#3f7a4a',
 hairBack:'<path d="M24 36 Q20 74 34 76 L56 76 Q70 74 66 36 Z" fill="url(#hr)"/>',torso:'<path d="M37 59 Q45 66 53 59" stroke="#fbe3d4" stroke-width="2" fill="none"/>',
 hairFront:'<path d="M25 37 Q28 17 45 17 Q63 17 65 37 Q60 26 51 27 Q44 31 36 27 Q29 28 25 37 Z" fill="url(#hr)"/><rect x="55" y="22" width="9" height="4" rx="2" fill="#f6c90e" transform="rotate(20 59 24)"/>'},pose);
@@ -65,6 +71,7 @@ const pixel=b=>S(96,120,'<rect x="24" y="0" width="48" height="12" fill="#c4512b
 (b?'<rect x="6" y="96" width="24" height="24" fill="#3b2a24"/><rect x="60" y="96" width="24" height="18" fill="#3b2a24"/>':'<rect x="12" y="96" width="24" height="24" fill="#3b2a24"/><rect x="60" y="96" width="24" height="24" fill="#3b2a24"/>'));
 const LIB_SPRITES=[
 {name:'Vauby',sounds:['pop','fanfare'],costumes:[['Vauby-plan',vauby('a')],['Vauby-marche',vauby('b')],['Vauby-compas',vauby('c')]]},
+{name:'Margot',sounds:['pop','harpe'],costumes:[['Margot-plan',margot('a')],['Margot-marche',margot('b')],['Margot-compas',margot('c')]]},
 {name:'Léa',costumes:[['Léa',lea('a')],['Léa-marche',lea('b')],['Léa-coucou',lea('c')]]},
 {name:'Tom',costumes:[['Tom',tom('a')],['Tom-marche',tom('b')],['Tom-coucou',tom('c')]]},
 {name:'Stella',costumes:[['Stella',stella('a')],['Stella-marche',stella('b')],['Stella-coucou',stella('c')]]},
