@@ -6,7 +6,7 @@
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, Maquette Designer et Tutoriels. **VAUBLOCKS a son propre journal : [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).**
 
-## Tâches restantes (mise à jour : 17 décembre 2026)
+## Tâches restantes (mise à jour : 18 décembre 2026)
 
 Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
@@ -41,7 +41,7 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
-## 18 décembre 2026 — Maquette Designer : modifier un châssis, enregistrer son projet, fiche de conception (Claude) — sur la branche de travail, pas encore en ligne
+## 18 décembre 2026 — Maquette Designer : modifier un châssis, enregistrer son projet, fiche de conception (Claude) — mis en ligne le 18 décembre avec l'accord de l'enseignant
 
 - **Demandes de l'enseignant** : modifier un châssis existant (par exemple arrondir l'avant d'un gabarit) ; enregistrer toute la conception sur l'ordinateur pour la reprendre à la séance suivante sans identification ; imprimer une fiche d'une page avec titre, les 3 vues nommées, l'inventaire des pièces et, au choix, un mode d'emploi d'assemblage.
 - **Modifier un châssis existant** : la fonction existait déjà (forme « Contour libre ») mais était peu visible. Nouveau bouton « ✎ Modifier la forme de ce châssis » dans la colonne Châssis : le contour actuel (gabarit, rectangle arrondi, disque) devient modifiable sans rien perdre (composants, perçages, arrondis des coins). Ensuite : losange d'un côté → « Demi-cercle » ou courbure en mm ; rond d'un coin → rayon d'arrondi. Aide ajoutée dans le panneau ; option du menu renommée « Contour libre (modifiable) ».
